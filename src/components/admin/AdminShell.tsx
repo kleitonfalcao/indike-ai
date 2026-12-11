@@ -14,6 +14,7 @@ import {
   Sun,
 } from 'lucide-react';
 import { Badge, Button, Card } from '@/components/ui/Primitives';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import { Modal } from '@/components/ui/Modal';
 import { ShareLinkPanel } from '@/components/ui/ShareLinkPanel';
 import { useTheme } from '@/components/ui/ThemeProvider';
@@ -166,8 +167,11 @@ export function AdminShell() {
       <header className="sticky top-0 z-30 border-b border-[var(--color-border)] bg-[var(--color-surface)]">
         <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
           <div className="flex items-center gap-2.5">
-            <span className="text-lg font-bold tracking-tight text-[var(--color-text)]">
-              {tenant.name}
+            <span className="hidden sm:inline-flex">
+              <BrandLogo variant="wordmark" tenantName={tenant.name} heightClass="h-7" priority />
+            </span>
+            <span className="inline-flex sm:hidden">
+              <BrandLogo variant="icon" tenantName={tenant.name} heightClass="h-8" priority />
             </span>
             <Badge tone="primary">Painel</Badge>
           </div>

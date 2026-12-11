@@ -5,6 +5,7 @@ import { createSupabaseAdminClient } from '@/lib/supabase/server';
 import { DEFAULT_TENANT_SETTINGS } from '@/lib/constants';
 import { PublicCaptureView } from '@/components/public/PublicCaptureView';
 import { Badge, Card } from '@/components/ui/Primitives';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import type { PublicReferrerInfo, TenantSettings } from '@/types/domain';
 
 interface HomePageProps {
@@ -66,7 +67,18 @@ export async function generateMetadata({ searchParams }: HomePageProps): Promise
   return {
     title,
     description,
-    openGraph: { title, description, type: 'website' },
+    openGraph: {
+      title,
+      description,
+      type: 'website',
+      images: [{ url: '/brand/indike-og.png', width: 1200, height: 630, alt: info.tenantName }],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title,
+      description,
+      images: ['/brand/indike-og.png'],
+    },
   };
 }
 
@@ -112,7 +124,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
     <main className="flex min-h-screen items-center justify-center bg-[var(--color-bg)] px-4 py-10">
       <div className="max-w-lg w-full space-y-6">
         <Card className="p-6 sm:p-8 space-y-5">
-          <Badge tone="primary">Indike · Clube de Vantagens</Badge>
+          <div className="flex items-center justify-between gap-3">
+            <BrandLogo variant="wordmark" heightClass="h-9" priority />
+            <Badge tone="primary">Clube de Vantagens</Badge>
+          </div>
           <div className="space-y-2">
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--color-text)]">
               Árvore de Indicação &amp; Prospecção Contínua

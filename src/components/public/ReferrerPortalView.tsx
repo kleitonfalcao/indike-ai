@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import { ArrowLeft, KeyRound, Moon, Sun, Users, Wallet } from 'lucide-react';
 import { Badge, Button, Card, InputField } from '@/components/ui/Primitives';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import { ShareLinkPanel } from '@/components/ui/ShareLinkPanel';
 import { useTheme } from '@/components/ui/ThemeProvider';
 import {
@@ -134,9 +135,12 @@ export function ReferrerPortalView({ initialRef }: ReferrerPortalViewProps) {
           </section>
         ) : (
           <Card className="p-6 space-y-5">
-            <div className="space-y-1.5">
-              <div className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
-                <KeyRound className="h-5 w-5" />
+            <div className="space-y-2">
+              <div className="flex items-center justify-between gap-3">
+                <BrandLogo variant="wordmark" heightClass="h-8" priority />
+                <div className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
+                  <KeyRound className="h-5 w-5" />
+                </div>
               </div>
               <h1 className="text-xl font-bold text-[var(--color-text)]">
                 Área do Indicador

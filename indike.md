@@ -11,7 +11,7 @@ supabase/
   migrations/           → `001_initial_schema.sql` (tenants, people, sales, bonus_installments + RLS)
 src/
   app/                  → Pages (`/`, `/portal`, `/login`, `/dashboard`) & `/api/v1` REST routes
-  components/ui/        → `Primitives.tsx`, `Modal.tsx`, `ThemeProvider.tsx`, `ShareLinkPanel.tsx`
+  components/ui/        → `Primitives.tsx`, `BrandLogo.tsx`, `Modal.tsx`, `ThemeProvider.tsx`, `ShareLinkPanel.tsx`
   components/public/    → `PublicCaptureView.tsx` (`?ref=CODE`), `ReferrerPortalView.tsx` (PIN 4 dígitos)
   components/admin/     → `AdminShell.tsx`, `DashboardOverview.tsx`, `DashboardDrilldownModals.tsx`,
                           `NetworkView.tsx`, `NetworkTreePanel.tsx`, `PersonModal.tsx`,
@@ -39,6 +39,8 @@ PATCH /api/v1/installments/[id] → Toggle paid / update due date & amount
 GET/POST /api/v1/backup      → Export JSON/CSV & import JSON backup
 
 ## Key Files
+public/brand/                → Transparent light/dark Indike logos (`indike-logo-*`, `indike-icon-*`) & Open Graph (`indike-og.png`)
+src/app/icon.png             → Favicon & `apple-icon.png` (from Indike Logo perfil)
 src/styles/design-system.css → All CSS design tokens (Mineral Graphite `#1C1D1F` & Copper `#A86544`)
 src/lib/design-system.ts     → Typed design tokens reference
 supabase/migrations/001_initial_schema.sql → Multi-tenant schema, indexes & RLS policies

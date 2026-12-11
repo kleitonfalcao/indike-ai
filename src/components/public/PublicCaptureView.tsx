@@ -11,7 +11,8 @@ import {
   Sun,
   TrendingUp,
 } from 'lucide-react';
-import { Badge, Button, Card, InputField } from '@/components/ui/Primitives';
+import { Button, Card, InputField } from '@/components/ui/Primitives';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import { ShareLinkPanel } from '@/components/ui/ShareLinkPanel';
 import { useTheme } from '@/components/ui/ThemeProvider';
 import { CREDIT_RANGES, INTEREST_GOALS } from '@/lib/constants';
@@ -126,7 +127,7 @@ export function PublicCaptureView({ referrer }: PublicCaptureViewProps) {
       <div className="mx-auto max-w-xl space-y-6">
         <header className="flex items-center justify-between gap-3">
           <div>
-            <Badge tone="primary">{referrer.tenantName}</Badge>
+            <BrandLogo variant="wordmark" tenantName={referrer.tenantName} heightClass="h-8" priority />
             <p className="mt-1 text-xs text-[var(--color-text-muted)]">
               Convite exclusivo · Clube de Vantagens
             </p>

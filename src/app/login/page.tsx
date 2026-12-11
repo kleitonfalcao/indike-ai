@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { AlertTriangle, Lock, Moon, Sun } from 'lucide-react';
 import { Badge, Button, Card, InputField } from '@/components/ui/Primitives';
+import { BrandLogo } from '@/components/ui/BrandLogo';
 import { useTheme } from '@/components/ui/ThemeProvider';
 import {
   createSupabaseBrowserClient,
@@ -79,7 +80,10 @@ export default function LoginPage() {
     <main className="flex min-h-screen items-center justify-center bg-[var(--color-bg)] px-4 py-8">
       <div className="w-full max-w-md space-y-5">
         <div className="flex items-center justify-between">
-          <Badge tone="primary">Indike · Painel do Consultor</Badge>
+          <div className="flex items-center gap-2.5">
+            <BrandLogo variant="wordmark" heightClass="h-8" priority />
+            <Badge tone="primary">Consultor</Badge>
+          </div>
           <button
             type="button"
             onClick={toggleTheme}
