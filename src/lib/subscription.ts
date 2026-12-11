@@ -16,11 +16,11 @@ export function evaluateSubscription(
 
   if (isSuperAdmin) {
     return {
-      status: 'active',
+      status,
       expiresAt: expiresIso,
-      daysRemaining: Math.max(365, diffDays),
+      daysRemaining: Math.max(0, diffDays),
       isBlocked: false,
-      isExpiringSoon: false,
+      isExpiringSoon: diffDays <= EXPIRING_SOON_DAYS,
     };
   }
 
