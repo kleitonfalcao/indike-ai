@@ -1,0 +1,50 @@
+# 🗺️ Indike — Project Map
+
+## Stack
+- Frontend: Next.js 15 (App Router), React 19, TypeScript (strict), Tailwind CSS v4
+- Backend: Next.js API Routes (`/api/v1/...`), Zod validation, Node scrypt PIN hashing
+- Database & Auth: Supabase (PostgreSQL + Auth + Row Level Security)
+- Infra: Vercel (deploy)
+
+## Folder Structure
+supabase/
+  migrations/           → `001_initial_schema.sql` (tenants, people, sales, bonus_installments + RLS)
+src/
+  app/                  → Pages (`/`, `/portal`, `/login`, `/dashboard`) & `/api/v1` REST routes
+  components/ui/        → `Primitives.tsx`, `Modal.tsx`, `ThemeProvider.tsx`, `ShareLinkPanel.tsx`
+  components/public/    → `PublicCaptureView.tsx` (`?ref=CODE`), `ReferrerPortalView.tsx` (PIN 4 dígitos)
+  components/admin/     → `AdminShell.tsx`, `DashboardOverview.tsx`, `DashboardDrilldownModals.tsx`,
+                          `NetworkView.tsx`, `NetworkTreePanel.tsx`, `PersonModal.tsx`,
+                          `PersonIdentityFields.tsx`, `PersonFunnelSection.tsx`, `PersonAddressFields.tsx`,
+                          `PersonSalesTab.tsx`, `SaleCreateForm.tsx`, `SettingsView.tsx`, `SettingsBackupSection.tsx`
+  lib/                  → `masks.ts`, `bonus.ts`, `tree.ts`, `constants.ts`, `validators.ts`,
+                          `dashboardMetrics.ts`, `design-system.ts`, `supabase/`, `server/`
+  types/                → `domain.ts` (shared TypeScript interfaces)
+  styles/               → `design-system.css` (Mineral Graphite & Copper tokens, light/dark)
+
+## Routes / Pages
+GET  /                       → Public capture (`?ref=CODE` + Open Graph) or Indike entry page
+GET  /portal                 → Referrer self-service portal (WhatsApp + 4-digit PIN)
+GET  /login                  → Consultant login & first-access signup
+GET  /dashboard              → Consultant admin panel (Dashboard, Network, Settings)
+GET  /api/v1/public/referrer → Safe public metadata for `?ref=CODE`
+POST /api/v1/public/register → Public lead/referrer capture with deduplication & 4-digit PIN
+POST /api/v1/public/portal   → Referrer PIN auth & anonymized network/bonus summary
+GET/PATCH /api/v1/tenant     → Consultant tenant auto-provisioning & White-Label settings
+GET/POST /api/v1/people      → List & create participants
+GET/PATCH/DELETE /api/v1/people/[id] → Edit participant, promote consultant, soft delete
+GET/POST /api/v1/sales       → List & register sales (1:N) + 1x–12x installments
+PATCH/DELETE /api/v1/sales/[id] → Update quota status (active/paused/cancelled/paid_off)
+PATCH /api/v1/installments/[id] → Toggle paid / update due date & amount
+GET/POST /api/v1/backup      → Export JSON/CSV & import JSON backup
+
+## Key Files
+src/styles/design-system.css → All CSS design tokens (Mineral Graphite `#1C1D1F` & Copper `#A86544`)
+src/lib/design-system.ts     → Typed design tokens reference
+supabase/migrations/001_initial_schema.sql → Multi-tenant schema, indexes & RLS policies
+.env.example                 → Required Supabase & app environment variables
+
+## Database Tables
+tenants · people · sales · bonus_installments
+
+## Last updated: 2026-12-11

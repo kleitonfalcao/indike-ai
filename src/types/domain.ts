@@ -1,0 +1,181 @@
+/**
+ * Shared TypeScript domain types for Indike.
+ */
+
+export type BonusRuleMode = 'fixed' | 'percent_sale' | 'percent_commission';
+
+export type PersonIntent = 'referrer' | 'buyer';
+
+export type FunnelStage =
+  | 'new'
+  | 'contacted'
+  | 'negotiating'
+  | 'closed'
+  | 'cold'
+  | 'referrer_only';
+
+export type SaleStatus = 'active' | 'paused' | 'cancelled' | 'paid_off';
+
+export type CustomFieldType = 'text' | 'checkbox' | 'select';
+
+export interface CustomFieldDefinition {
+  id: string;
+  label: string;
+  type: CustomFieldType;
+  options?: string[];
+  required?: boolean;
+}
+
+export interface WhatsappTemplate {
+  id: string;
+  title: string;
+  body: string;
+}
+
+export interface VisibleKpis {
+  registrations: boolean;
+  salesCount: boolean;
+  salesVolume: boolean;
+  bonusPending: boolean;
+  bonusPaid: boolean;
+  promotedConsultants: boolean;
+}
+
+export interface DefaultBonusSettings {
+  mode: BonusRuleMode;
+  value: number;
+  defaultInstallments: number;
+  defaultCommissionRate: number;
+}
+
+export interface TenantSettings {
+  defaultBonus: DefaultBonusSettings;
+  roles: string[];
+  customFields: CustomFieldDefinition[];
+  visibleKpis: VisibleKpis;
+  whatsappTemplates: WhatsappTemplate[];
+}
+
+export interface TenantRecord {
+  id: string;
+  owner_user_id: string;
+  name: string;
+  slug: string;
+  root_person_id: string | null;
+  settings: TenantSettings;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface PersonAddress {
+  cep?: string;
+  street?: string;
+  number?: string;
+  complement?: string;
+  neighborhood?: string;
+  city?: string;
+  state?: string;
+}
+
+export interface DuplicateAlert {
+  attemptedByCode: string;
+  attemptedByName: string;
+  attemptedAt: string;
+  intent: PersonIntent;
+}
+
+export interface PersonRecord {
+  id: string;
+  tenant_id: string;
+  referral_code: string;
+  parent_id: string | null;
+  is_root: boolean;
+  full_name: string;
+  phone: string;
+  email: string | null;
+  cpf: string | null;
+  pix_key: string | null;
+  role_name: string;
+  intent: PersonIntent;
+  interest_goal: string | null;
+  credit_range: string | null;
+  funnel_stage: FunnelStage;
+  contacted: boolean;
+  next_followup_at: string | null;
+  notes: string | null;
+  is_promoted_consultant: boolean;
+  promoted_at: string | null;
+  address: PersonAddress;
+  custom_data: Record<string, string | boolean>;
+  lgpd_consent_at: string | null;
+  duplicate_alert: DuplicateAlert | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface SaleRecord {
+  id: string;
+  tenant_id: string;
+  buyer_person_id: string;
+  beneficiary_person_id: string | null;
+  sale_date: string;
+  credit_value: number;
+  commission_rate: number | null;
+  commission_value: number | null;
+  bonus_rule_mode: BonusRuleMode;
+  bonus_rule_value: number;
+  bonus_total: number;
+  installments_count: number;
+  status: SaleStatus;
+  notes: string | null;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface BonusInstallmentRecord {
+  id: string;
+  tenant_id: string;
+  sale_id: string;
+  beneficiary_person_id: string | null;
+  installment_number: number;
+  total_installments: number;
+  amount: number;
+  due_date: string;
+  is_paid: boolean;
+  paid_at: string | null;
+  is_cancelled: boolean;
+  created_at: string;
+  updated_at: string;
+}
+
+export interface ApiSuccess<T> {
+  data: T;
+  message: string;
+  statusCode: number;
+}
+
+export interface ApiError {
+  error: string;
+  details?: unknown;
+  statusCode: number;
+}
+
+export interface PublicReferrerInfo {
+  tenantName: string;
+  referrerCode: string;
+  whatsappTemplates: WhatsappTemplate[];
+}
+
+export interface ReferrerPortalSummary {
+  tenantName: string;
+  firstName: string;
+  referralCode: string;
+  hasPixKey: boolean;
+  directReferralsCount: number;
+  totalNetworkCount: number;
+  pendingBonusTotal: number;
+  paidBonusTotal: number;
+  pendingInstallmentsCount: number;
+  paidInstallmentsCount: number;
+  whatsappTemplates: WhatsappTemplate[];
+}

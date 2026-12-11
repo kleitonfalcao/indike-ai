@@ -1,0 +1,200 @@
+'use client';
+
+import { useState, type FormEvent } from 'react';
+import { useRouter } from 'next/navigation';
+import Link from 'next/link';
+import { AlertTriangle, Lock, Moon, Sun } from 'lucide-react';
+import { Badge, Button, Card, InputField } from '@/components/ui/Primitives';
+import { useTheme } from '@/components/ui/ThemeProvider';
+import {
+  createSupabaseBrowserClient,
+  isSupabaseConfigured,
+} from '@/lib/supabase/browser';
+
+export default function LoginPage() {
+  const router = useRouter();
+  const { theme, toggleTheme } = useTheme();
+  const configured = isSupabaseConfigured();
+
+  const [mode, setMode] = useState<'login' | 'signup'>('login');
+  const [fullName, setFullName] = useState('');
+  const [email, setEmail] = useState('');
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
+  const [info, setInfo] = useState('');
+  const [isLoading, setIsLoading] = useState(false);
+
+  async function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    setError('');
+    setInfo('');
+
+    if (!configured) {
+      setError('Configure o arquivo .env.local com as credenciais do Supabase primeiro.');
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      const supabase = createSupabaseBrowserClient();
+      if (mode === 'login') {
+        const { error: signInError } = await supabase.auth.signInWithPassword({
+          email: email.trim(),
+          password,
+        });
+        if (signInError) {
+          setError('E-mail ou senha incorretos.');
+          return;
+        }
+        router.push('/dashboard');
+        router.refresh();
+      } else {
+        const { data, error: signUpError } = await supabase.auth.signUp({
+          email: email.trim(),
+          password,
+          options: {
+            data: { full_name: fullName.trim() || 'Consultor Principal' },
+          },
+        });
+        if (signUpError) {
+          setError(signUpError.message);
+          return;
+        }
+        if (data.session) {
+          router.push('/dashboard');
+          router.refresh();
+        } else {
+          setInfo('Conta criada! Verifique seu e-mail para confirmar o acesso e faça login.');
+          setMode('login');
+        }
+      }
+    } catch {
+      setError('Não foi possível conectar ao servidor de autenticação.');
+    } finally {
+      setIsLoading(false);
+    }
+  }
+
+  return (
+    <main className="flex min-h-screen items-center justify-center bg-[var(--color-bg)] px-4 py-8">
+      <div className="w-full max-w-md space-y-5">
+        <div className="flex items-center justify-between">
+          <Badge tone="primary">Indike · Painel do Consultor</Badge>
+          <button
+            type="button"
+            onClick={toggleTheme}
+            aria-label="Alternar tema claro ou escuro"
+            className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] text-[var(--color-text)] cursor-pointer"
+          >
+            {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
+          </button>
+        </div>
+
+        {!configured && (
+          <Card className="p-4 bg-[var(--color-warning-soft)] border-[var(--color-warning)] space-y-2">
+            <div className="flex items-center gap-2 text-sm font-semibold text-[var(--color-warning)]">
+              <AlertTriangle className="h-4 w-4 shrink-0" />
+              Configuração pendente do Supabase
+            </div>
+            <p className="text-xs text-[var(--color-text)]">
+              Copie <code className="font-mono">.env.example</code> para{' '}
+              <code className="font-mono">.env.local</code>, preencha as chaves do seu projeto Supabase e execute{' '}
+              <code className="font-mono">supabase/migrations/001_initial_schema.sql</code>.
+            </p>
+          </Card>
+        )}
+
+        <Card className="p-6 space-y-5">
+          <div className="space-y-1">
+            <div className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
+              <Lock className="h-5 w-5" />
+            </div>
+            <h1 className="text-xl font-bold text-[var(--color-text)]">
+              {mode === 'login' ? 'Entrar no painel' : 'Criar conta de consultor'}
+            </h1>
+            <p className="text-sm text-[var(--color-text-muted)]">
+              {mode === 'login'
+                ? 'Gerencie sua árvore de indicações, vendas e bonificações.'
+                : 'No primeiro acesso seu ambiente Indike e link raiz são criados automaticamente.'}
+            </p>
+          </div>
+
+          <form onSubmit={handleSubmit} className="space-y-4">
+            {mode === 'signup' && (
+              <InputField
+                label="Seu nome"
+                placeholder="Ex.: Kleiton Silva"
+                value={fullName}
+                onChange={(e) => setFullName(e.target.value)}
+                required
+              />
+            )}
+
+            <InputField
+              label="E-mail"
+              type="email"
+              placeholder="consultor@dominio.com"
+              value={email}
+              onChange={(e) => setEmail(e.target.value)}
+              autoComplete="email"
+              required
+            />
+
+            <InputField
+              label="Senha"
+              type="password"
+              placeholder="Mínimo 6 caracteres"
+              value={password}
+              onChange={(e) => setPassword(e.target.value)}
+              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+              minLength={6}
+              required
+            />
+
+            {error && (
+              <div
+                role="alert"
+                className="rounded-[var(--radius-md)] bg-[var(--color-error-soft)] px-4 py-3 text-sm text-[var(--color-error)]"
+              >
+                {error}
+              </div>
+            )}
+
+            {info && (
+              <div className="rounded-[var(--radius-md)] bg-[var(--color-success-soft)] px-4 py-3 text-sm text-[var(--color-success)]">
+                {info}
+              </div>
+            )}
+
+            <Button type="submit" fullWidth disabled={isLoading}>
+              {isLoading
+                ? 'Aguarde...'
+                : mode === 'login'
+                  ? 'Entrar no painel'
+                  : 'Criar minha conta'}
+            </Button>
+          </form>
+
+          <div className="flex flex-col gap-2 border-t border-[var(--color-border)] pt-4 text-center text-sm">
+            <button
+              type="button"
+              onClick={() => {
+                setMode(mode === 'login' ? 'signup' : 'login');
+                setError('');
+                setInfo('');
+              }}
+              className="min-h-[44px] text-[var(--color-primary)] font-medium cursor-pointer"
+            >
+              {mode === 'login'
+                ? 'Primeiro acesso? Criar conta do consultor'
+                : 'Já tenho conta — fazer login'}
+            </button>
+            <Link href="/portal" className="text-xs text-[var(--color-text-muted)] underline">
+              Sou indicador — entrar com PIN de 4 dígitos
+            </Link>
+          </div>
+        </Card>
+      </div>
+    </main>
+  );
+}
