@@ -92,6 +92,8 @@ export const personCreateSchema = z.object({
     .default('new'),
   contacted: z.boolean().default(false),
   next_followup_at: z.string().regex(/^\d{4}-\d{2}-\d{2}$/).nullable().optional(),
+  loss_reason: z.string().trim().max(120).nullable().optional(),
+  tags: z.array(z.string().trim().min(1).max(32)).max(20).optional().default([]),
   notes: z.string().trim().max(2000).nullable().optional(),
   is_promoted_consultant: z.boolean().default(false),
   address: addressSchema.optional(),
@@ -131,6 +133,7 @@ export const tenantUpdateSchema = z.object({
   name: z.string().trim().min(2).max(80).optional(),
   settings: z
     .object({
+      companyName: z.string().trim().max(80).optional().default(''),
       defaultBonus: z.object({
         mode: z.enum(['fixed', 'percent_sale', 'percent_commission']),
         value: z.number().min(0),

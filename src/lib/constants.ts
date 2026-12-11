@@ -43,7 +43,27 @@ export const BONUS_RULE_LABELS: Record<BonusRuleMode, string> = {
   percent_commission: '% sobre a Comissão (10x)',
 };
 
+export const LOSS_REASONS = [
+  'Sem orçamento agora',
+  'Vai esperar alguns meses',
+  'Já tem financiamento',
+  'Optou por outra opção',
+  'Apenas indicador',
+  'Sem retorno / Não respondeu',
+] as const;
+
+export const SUGGESTED_TAGS = [
+  'Imóvel',
+  'Automóvel',
+  'Moto',
+  'Pesados / Agro',
+  'Quente',
+  'Bom Indicador',
+  'Recontato',
+] as const;
+
 export const DEFAULT_TENANT_SETTINGS: TenantSettings = {
+  companyName: '',
   defaultBonus: {
     mode: 'fixed',
     value: 300,

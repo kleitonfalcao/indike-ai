@@ -261,7 +261,10 @@ export function DashboardOverview({
                       {person.full_name}
                     </span>
                     {person.intent === 'buyer' && <Badge tone="primary">Quer Simular</Badge>}
-                    {!person.contacted && <Badge tone="warning">Sem contato</Badge>}
+                    {person.funnel_stage === 'cold' && <Badge tone="warning">Recontato da Geladeira</Badge>}
+                    {!person.contacted && person.funnel_stage !== 'cold' && (
+                      <Badge tone="warning">Sem contato</Badge>
+                    )}
                     {person.next_followup_at && (
                       <Badge tone="neutral">
                         <CalendarClock className="h-3 w-3" />
@@ -279,6 +282,7 @@ export function DashboardOverview({
                     {formatPhone(person.phone)}
                     {person.interest_goal ? ` · ${person.interest_goal}` : ''}
                     {person.credit_range ? ` (${person.credit_range})` : ''}
+                    {person.loss_reason ? ` · Motivo: ${person.loss_reason}` : ''}
                     {` · ${FUNNEL_STAGE_LABELS[person.funnel_stage]}`}
                   </p>
                 </div>

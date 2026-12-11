@@ -11,7 +11,7 @@ export const TENANT_COLUMNS =
   'id, owner_user_id, name, slug, root_person_id, settings, plan_status, plan_expires_at, billing_notes, last_payment_at, created_at, updated_at';
 
 export const PEOPLE_COLUMNS =
-  'id, tenant_id, referral_code, parent_id, is_root, full_name, phone, email, cpf, pix_key, role_name, intent, interest_goal, credit_range, funnel_stage, contacted, next_followup_at, notes, is_promoted_consultant, promoted_at, address, custom_data, lgpd_consent_at, duplicate_alert, created_at, updated_at';
+  'id, tenant_id, referral_code, parent_id, is_root, full_name, phone, email, cpf, pix_key, role_name, intent, interest_goal, credit_range, funnel_stage, contacted, next_followup_at, loss_reason, tags, last_contacted_at, notes, is_promoted_consultant, promoted_at, address, custom_data, lgpd_consent_at, duplicate_alert, created_at, updated_at';
 
 export const SALES_COLUMNS =
   'id, tenant_id, buyer_person_id, beneficiary_person_id, sale_date, credit_value, commission_rate, commission_value, bonus_rule_mode, bonus_rule_value, bonus_total, installments_count, status, notes, created_at, updated_at';

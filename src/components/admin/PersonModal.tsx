@@ -77,6 +77,8 @@ export function PersonModal({
     funnelStage: 'new' as FunnelStage,
     contacted: false,
     nextFollowup: '',
+    lossReason: '',
+    tags: [] as string[],
     isPromoted: false,
     notes: '',
   });
@@ -110,6 +112,8 @@ export function PersonModal({
         funnelStage: person.funnel_stage,
         contacted: person.contacted,
         nextFollowup: person.next_followup_at ?? '',
+        lossReason: person.loss_reason ?? '',
+        tags: person.tags ?? [],
         isPromoted: person.is_promoted_consultant,
         notes: person.notes ?? '',
       });
@@ -133,6 +137,8 @@ export function PersonModal({
         funnelStage: 'new',
         contacted: false,
         nextFollowup: '',
+        lossReason: '',
+        tags: [],
         isPromoted: false,
         notes: '',
       });
@@ -184,6 +190,8 @@ export function PersonModal({
           funnel_stage: funnel.funnelStage,
           contacted: funnel.contacted,
           next_followup_at: funnel.nextFollowup || null,
+          loss_reason: funnel.funnelStage === 'cold' ? funnel.lossReason || null : null,
+          tags: funnel.tags,
           notes: funnel.notes.trim() || null,
           is_promoted_consultant: funnel.isPromoted,
           address,
@@ -363,6 +371,7 @@ export function PersonModal({
           referralCode={person.referral_code}
           ownerName={person.full_name.split(' ')[0] || 'Indicador'}
           tenantName={tenant.name}
+          companyName={tenant.settings.companyName}
           templates={tenant.settings.whatsappTemplates}
           targetPhone={person.is_root ? undefined : person.phone}
         />

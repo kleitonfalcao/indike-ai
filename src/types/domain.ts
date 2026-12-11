@@ -49,6 +49,7 @@ export interface DefaultBonusSettings {
 }
 
 export interface TenantSettings {
+  companyName?: string;
   defaultBonus: DefaultBonusSettings;
   roles: string[];
   customFields: CustomFieldDefinition[];
@@ -135,6 +136,9 @@ export interface PersonRecord {
   funnel_stage: FunnelStage;
   contacted: boolean;
   next_followup_at: string | null;
+  loss_reason: string | null;
+  tags: string[];
+  last_contacted_at: string | null;
   notes: string | null;
   is_promoted_consultant: boolean;
   promoted_at: string | null;
@@ -195,12 +199,14 @@ export interface ApiError {
 
 export interface PublicReferrerInfo {
   tenantName: string;
+  companyName?: string;
   referrerCode: string;
   whatsappTemplates: WhatsappTemplate[];
 }
 
 export interface ReferrerPortalSummary {
   tenantName: string;
+  companyName?: string;
   firstName: string;
   referralCode: string;
   hasPixKey: boolean;

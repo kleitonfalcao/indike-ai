@@ -15,16 +15,18 @@ interface ShareLinkPanelProps {
   referralCode: string;
   ownerName: string;
   tenantName: string;
+  companyName?: string;
   templates: WhatsappTemplate[];
   targetPhone?: string;
   compact?: boolean;
 }
 
-/** Reusable referral link + QR Code + 3 high-conversion WhatsApp copy templates. */
+/** Reusable referral link + QR Code + high-conversion WhatsApp copy templates. */
 export function ShareLinkPanel({
   referralCode,
   ownerName,
   tenantName,
+  companyName,
   templates,
   targetPhone,
   compact = false,
@@ -116,6 +118,7 @@ export function ShareLinkPanel({
               name: ownerName,
               link: referralUrl,
               tenantName,
+              companyName,
             });
             const waUrl = buildWhatsappShareUrl(rendered, targetPhone);
 

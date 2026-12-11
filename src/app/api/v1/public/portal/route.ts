@@ -103,6 +103,7 @@ export async function POST(request: NextRequest) {
     const settings = (tenant?.settings as TenantSettings | null) ?? DEFAULT_TENANT_SETTINGS;
     const summary: ReferrerPortalSummary = {
       tenantName: tenant?.name ?? 'Indike',
+      companyName: settings.companyName ?? '',
       firstName: extractFirstName(matched.full_name),
       referralCode: matched.referral_code,
       hasPixKey: Boolean(matched.pix_key),

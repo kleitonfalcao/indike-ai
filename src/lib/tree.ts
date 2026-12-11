@@ -92,15 +92,17 @@ export function buildReferralUrl(baseUrl: string, referralCode: string): string 
   return `${cleanBase}/?ref=${encodeURIComponent(referralCode)}`;
 }
 
-/** Render a WhatsApp copy template replacing {NOME}, {LINK}, and {OPERACAO}. */
+/** Render a WhatsApp copy template replacing {NOME}, {LINK}, {OPERACAO}, and {EMPRESA}. */
 export function renderWhatsappTemplate(
   templateBody: string,
-  params: { name: string; link: string; tenantName: string },
+  params: { name: string; link: string; tenantName: string; companyName?: string },
 ): string {
+  const company = params.companyName?.trim() || params.tenantName;
   return templateBody
     .replaceAll('{NOME}', params.name)
     .replaceAll('{LINK}', params.link)
-    .replaceAll('{OPERACAO}', params.tenantName);
+    .replaceAll('{OPERACAO}', params.tenantName)
+    .replaceAll('{EMPRESA}', company);
 }
 
 /** Build a WhatsApp share URL (optionally pre-addressed to a specific Brazilian phone). */

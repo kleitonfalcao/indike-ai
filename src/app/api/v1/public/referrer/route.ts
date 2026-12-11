@@ -48,6 +48,7 @@ export async function GET(request: NextRequest) {
     const settings = (tenant.settings as TenantSettings | null) ?? DEFAULT_TENANT_SETTINGS;
     const payload: PublicReferrerInfo = {
       tenantName: tenant.name,
+      companyName: settings.companyName ?? '',
       referrerCode: person.referral_code,
       whatsappTemplates: settings.whatsappTemplates ?? DEFAULT_TENANT_SETTINGS.whatsappTemplates,
     };

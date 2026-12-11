@@ -109,11 +109,20 @@ export function SettingsView({ tenant, onRefresh, onToast }: SettingsViewProps) 
           <Card className="p-5 space-y-4">
             <h3 className="text-base font-semibold">Identidade White-Label</h3>
             <InputField
-              label="Nome da operação / clube"
+              label="Nome da operação / clube (variável {OPERACAO})"
               value={name}
               onChange={(e) => setName(e.target.value)}
-              hint="Exibido no painel, no link público (?ref=ID) e nas mensagens de WhatsApp."
+              hint="Exibido no painel, no link público (?ref=ID) e onde você usar {OPERACAO}."
               required
+            />
+            <InputField
+              label="Empresa / Administradora representada (variável {EMPRESA})"
+              placeholder="Ex.: Ademicon, Porto Seguro, Rodobens..."
+              value={settings.companyName ?? ''}
+              onChange={(e) =>
+                setSettings((prev) => ({ ...prev, companyName: e.target.value }))
+              }
+              hint="Opcional. Usada nas mensagens prontas de WhatsApp via {EMPRESA} para dar autoridade. Se vazio, usa o nome da operação."
             />
           </Card>
 

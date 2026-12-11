@@ -46,9 +46,10 @@ export function SettingsWhatsappSection({
             Modelos de Mensagens WhatsApp ({templates.length})
           </h3>
           <p className="text-xs text-[var(--color-text-muted)]">
-            Use as variáveis <code className="font-mono">{'{NOME}'}</code>,{' '}
+            Use as variáveis <code className="font-mono">{'{OPERACAO}'}</code>,{' '}
+            <code className="font-mono">{'{EMPRESA}'}</code>,{' '}
             <code className="font-mono">{'{LINK}'}</code> e{' '}
-            <code className="font-mono">{'{OPERACAO}'}</code>. Limite de 1.000 caracteres por modelo.
+            <code className="font-mono">{'{NOME}'}</code>. Limite de 1.000 caracteres por modelo.
           </p>
         </div>
         <Button variant="secondary" onClick={handleAddTemplate}>

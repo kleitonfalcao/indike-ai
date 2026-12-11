@@ -92,6 +92,10 @@ export async function POST(request: NextRequest) {
       funnel_stage: input.funnel_stage,
       contacted: input.contacted || input.funnel_stage !== 'new',
       next_followup_at: input.next_followup_at || null,
+      loss_reason: input.loss_reason || null,
+      tags: input.tags ?? [],
+      last_contacted_at:
+        input.contacted || input.funnel_stage !== 'new' ? new Date().toISOString() : null,
       notes: input.notes || null,
       is_promoted_consultant: input.is_promoted_consultant,
       promoted_at: input.is_promoted_consultant ? new Date().toISOString() : null,

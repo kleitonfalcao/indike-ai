@@ -85,9 +85,19 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     if (input.contacted === undefined) {
       updates.contacted = input.funnel_stage !== 'new';
     }
+    if (input.funnel_stage !== 'new') {
+      updates.last_contacted_at = new Date().toISOString();
+    }
   }
-  if (input.contacted !== undefined) updates.contacted = input.contacted;
+  if (input.contacted !== undefined) {
+    updates.contacted = input.contacted;
+    if (input.contacted) {
+      updates.last_contacted_at = new Date().toISOString();
+    }
+  }
   if (input.next_followup_at !== undefined) updates.next_followup_at = input.next_followup_at || null;
+  if (input.loss_reason !== undefined) updates.loss_reason = input.loss_reason || null;
+  if (input.tags !== undefined) updates.tags = input.tags;
   if (input.notes !== undefined) updates.notes = input.notes || null;
   if (input.address !== undefined) updates.address = input.address;
   if (input.custom_data !== undefined) updates.custom_data = input.custom_data;

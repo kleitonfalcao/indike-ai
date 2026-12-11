@@ -139,9 +139,13 @@ export function computeDashboardMetrics(
   const todayIso = new Date().toISOString().slice(0, 10);
   const prospectingQueue = nonRoot
     .filter((p) => {
-      const isUncontacted = !p.contacted || p.funnel_stage === 'new';
       const hasDueFollowup = Boolean(p.next_followup_at && p.next_followup_at <= todayIso);
       const hasDupAlert = Boolean(p.duplicate_alert);
+      // Cold leads (Geladeira) stay out of today's queue until their scheduled recontact date arrives
+      if (p.funnel_stage === 'cold') {
+        return hasDueFollowup || hasDupAlert;
+      }
+      const isUncontacted = !p.contacted || p.funnel_stage === 'new';
       return isUncontacted || hasDueFollowup || hasDupAlert;
     })
     .sort((a, b) => {

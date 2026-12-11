@@ -28,15 +28,16 @@ Quando uma pessoa clica no link exclusivo enviado no WhatsApp (`?ref=IND-XXXXXX`
 
 ## 3. Variáveis Dinâmicas Suportadas pelo Sistema
 
-O Indike substitui automaticamente estas **3 variáveis exatas** (respeite maiúsculas e chaves):
+O Indike substitui automaticamente estas **4 variáveis exatas** (respeite maiúsculas e chaves):
 
 | Variável | O que o sistema insere automaticamente |
 | --- | --- |
 | `{OPERACAO}` | Nome do clube/operação configurado nos Ajustes (padrão: `Indike`). |
+| `{EMPRESA}` | Nome da empresa/administradora de consórcio representada pelo consultor, configurada nos Ajustes (ex.: `Ademicon`, `Porto Seguro`, `Rodobens`). Se o consultor não preencher, o sistema usa automaticamente o nome de `{OPERACAO}`. **Use esta variável para trazer autoridade e confiança da marca forte na mensagem!** |
 | `{LINK}` | URL exclusiva de indicação de quem está enviando a mensagem (ex.: `https://indike-ai.vercel.app/?ref=IND-7K9P2M`). |
 | `{NOME}` | Primeiro nome de quem está compartilhando o link (ex.: `Maria`). |
 
-> **Atenção:** não invente outras variáveis (como `{VALOR}` ou `{CIDADE}`), pois o sistema substitui apenas `{OPERACAO}`, `{LINK}` e `{NOME}`.
+> **Atenção:** não invente outras variáveis (como `{VALOR}` ou `{CIDADE}`), pois o sistema substitui apenas `{OPERACAO}`, `{EMPRESA}`, `{LINK}` e `{NOME}`.
 
 ---
 
@@ -48,7 +49,7 @@ O Indike substitui automaticamente estas **3 variáveis exatas** (respeite maiú
 - **Compliance de Consórcio (NUNCA prometer):**
   - Nunca usar *"contemplação garantida"*, *"dinheiro fácil"*, *"sem análise"* ou *"aprovação na hora"*.
   - Preferir termos corretos e éticos: *"compra planejada"*, *"sem juros de financiamento"*, *"parcela que cabe no bolso"*, *"simulação sem compromisso"*, *"bônus direto no Pix quando a indicação fecha"*.
-- **Neutralidade:** não citar nomes de bancos ou administradoras específicas.
+- **Uso estratégico de `{EMPRESA}`:** sempre use a variável `{EMPRESA}` em vez de escrever o nome fixo de uma administradora — assim as copys continuam reutilizáveis e trazem toda a força da marca configurada nos Ajustes (ex.: *"consorcio da {EMPRESA}"*, *"clube de indicações {OPERACAO} com cartas da {EMPRESA}"*).
 - **Chamada para Ação (CTA):** encerrar sempre com um convite claro levando ao `{LINK}`.
 
 ---
@@ -71,7 +72,7 @@ Com base no briefing do projeto Indike acima, crie [X] modelos de mensagens pron
 
 Regras obrigatórias:
 1. Cada modelo deve ter um "Título" curto (máx. 60 caracteres) e o "Texto da Mensagem" (entre 180 e 450 caracteres, máximo 1.000).
-2. Use apenas as variáveis suportadas: {OPERACAO}, {LINK} e (quando fizer sentido) {NOME}.
+2. Use apenas as variáveis suportadas: {OPERACAO}, {EMPRESA}, {LINK} e (quando fizer sentido) {NOME}. Aproveite {EMPRESA} para gerar autoridade e credibilidade na oferta de consórcio.
 3. Tom humano e natural de WhatsApp, sem cara de spam, sem mencionar MMN/pirâmide e sem promessas proibidas de consórcio (como contemplação garantida).
 4. Inclua variedade de ângulos: (a) convite híbrido para conhecidos, (b) foco em renda extra indicando amigos, (c) foco em quem quer simular consórcio sem juros de financiamento.
 5. Entregue pronto para copiar e colar na aba Ajustes do Indike.

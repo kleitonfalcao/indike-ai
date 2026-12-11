@@ -39,6 +39,7 @@ async function fetchPublicReferrer(ref: string): Promise<PublicReferrerInfo | nu
 
     return {
       tenantName: tenant.name,
+      companyName: settings.companyName ?? '',
       referrerCode: person.referral_code,
       whatsappTemplates: settings.whatsappTemplates ?? DEFAULT_TENANT_SETTINGS.whatsappTemplates,
     };

@@ -36,6 +36,7 @@ interface RegistrationResult {
   referralCode: string;
   firstName: string;
   tenantName: string;
+  companyName?: string;
   isDuplicate: boolean;
   whatsappTemplates: WhatsappTemplate[];
 }
@@ -182,6 +183,7 @@ export function PublicCaptureView({ referrer }: PublicCaptureViewProps) {
               referralCode={result.referralCode}
               ownerName={result.firstName}
               tenantName={result.tenantName}
+              companyName={result.companyName}
               templates={result.whatsappTemplates}
             />
           </section>

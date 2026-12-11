@@ -8,13 +8,13 @@
 
 ## Folder Structure
 supabase/
-  migrations/           → `001_initial_schema.sql`, `002_tenant_subscriptions.sql` (RLS + billing lock)
+  migrations/           → `001_initial_schema.sql`, `002_tenant_subscriptions.sql`, `003_prospecting_organization.sql`
 src/
   app/                  → Pages (`/`, `/portal`, `/login`, `/dashboard`, `/admin`) & `/api/v1` REST routes
   components/ui/        → `Primitives.tsx`, `BrandLogo.tsx`, `Modal.tsx`, `ThemeProvider.tsx`, `ShareLinkPanel.tsx`
   components/public/    → `PublicCaptureView.tsx` (`?ref=CODE`), `ReferrerPortalView.tsx` (PIN 4 dígitos)
   components/admin/     → `AdminShell.tsx`, `DashboardOverview.tsx`, `DashboardDrilldownModals.tsx`,
-                          `NetworkView.tsx`, `NetworkTreePanel.tsx`, `PersonModal.tsx`,
+                          `NetworkView.tsx`, `NetworkDetailsGrid.tsx`, `NetworkTreePanel.tsx`, `PersonModal.tsx`,
                           `PersonIdentityFields.tsx`, `PersonFunnelSection.tsx`, `PersonAddressFields.tsx`,
                           `PersonSalesTab.tsx`, `SaleCreateForm.tsx`, `SettingsView.tsx`,
                           `SettingsWhatsappSection.tsx`, `SettingsBackupSection.tsx`,

@@ -341,6 +341,7 @@ export function AdminShell() {
             referralCode={rootPerson.referral_code}
             ownerName={rootPerson.full_name.split(' ')[0] || 'Consultor'}
             tenantName={tenant.name}
+            companyName={tenant.settings.companyName}
             templates={tenant.settings.whatsappTemplates}
           />
         ) : (
