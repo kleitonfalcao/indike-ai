@@ -2,7 +2,7 @@ import { NextRequest } from 'next/server';
 import { createSupabaseAdminClient } from '@/lib/supabase/server';
 import { apiError, apiOk } from '@/lib/server/api';
 import { checkRateLimit, getClientIp } from '@/lib/server/security';
-import { DEFAULT_TENANT_SETTINGS } from '@/lib/constants';
+import { DEFAULT_TENANT_SETTINGS, resolveActiveObjectives } from '@/lib/constants';
 import type { PublicReferrerInfo, TenantSettings } from '@/types/domain';
 
 /**
@@ -50,6 +50,7 @@ export async function GET(request: NextRequest) {
       tenantName: tenant.name,
       companyName: settings.companyName ?? '',
       referrerCode: person.referral_code,
+      creditObjectives: resolveActiveObjectives(settings.creditObjectives),
       whatsappTemplates: settings.whatsappTemplates ?? DEFAULT_TENANT_SETTINGS.whatsappTemplates,
     };
 

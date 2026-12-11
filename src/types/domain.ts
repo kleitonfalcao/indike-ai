@@ -48,10 +48,18 @@ export interface DefaultBonusSettings {
   defaultCommissionRate: number;
 }
 
+export interface CreditObjectiveItem {
+  id: string;
+  label: string;
+  enabled: boolean;
+}
+
 export interface TenantSettings {
   companyName?: string;
   defaultBonus: DefaultBonusSettings;
   roles: string[];
+  availableTags?: string[];
+  creditObjectives?: CreditObjectiveItem[];
   customFields: CustomFieldDefinition[];
   visibleKpis: VisibleKpis;
   whatsappTemplates: WhatsappTemplate[];
@@ -204,6 +212,7 @@ export interface PublicReferrerInfo {
   tenantName: string;
   companyName?: string;
   referrerCode: string;
+  creditObjectives: string[];
   whatsappTemplates: WhatsappTemplate[];
 }
 

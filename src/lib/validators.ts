@@ -54,7 +54,7 @@ export const publicRegisterSchema = z.object({
     .string()
     .trim()
     .refine((val) => isValidPin(val), 'Crie um PIN de exatamente 4 números.'),
-  interest_goal: z.string().trim().max(60).nullable().optional(),
+  interest_goal: z.string().trim().max(120).nullable().optional(),
   credit_range: z.string().trim().max(60).nullable().optional(),
   lgpd_consent: z.literal(true, {
     errorMap: () => ({ message: 'É necessário concordar com o aviso de privacidade (LGPD).' }),
@@ -85,7 +85,7 @@ export const personCreateSchema = z.object({
     .optional(),
   role_name: z.string().trim().min(1).max(60).default('Indicador'),
   intent: z.enum(['referrer', 'buyer']).default('referrer'),
-  interest_goal: z.string().trim().max(60).nullable().optional(),
+  interest_goal: z.string().trim().max(120).nullable().optional(),
   credit_range: z.string().trim().max(60).nullable().optional(),
   funnel_stage: z
     .enum(['new', 'contacted', 'negotiating', 'closed', 'cold', 'referrer_only'])
@@ -141,6 +141,16 @@ export const tenantUpdateSchema = z.object({
         defaultCommissionRate: z.number().min(0).max(100),
       }),
       roles: z.array(z.string().trim().min(1).max(60)).min(1),
+      availableTags: z.array(z.string().trim().min(1).max(32)).max(50).optional(),
+      creditObjectives: z
+        .array(
+          z.object({
+            id: z.string().min(1),
+            label: z.string().trim().min(1).max(120),
+            enabled: z.boolean(),
+          }),
+        )
+        .optional(),
       customFields: z.array(
         z.object({
           id: z.string().min(1),

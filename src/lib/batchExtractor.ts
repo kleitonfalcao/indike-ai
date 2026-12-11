@@ -8,7 +8,7 @@ export interface CampaignFilters {
   intent: 'all' | PersonIntent;
   interestGoal: string;
   tag: string;
-  levelScope: 'all' | '1' | '2plus';
+  levelScope: string; // 'all' | '1' | '2plus' | 'exact:2' | 'exact:3' ...
   ignoreContactedDays: number;
 }
 
@@ -59,6 +59,10 @@ export function filterPeopleForCampaign(
     const level = levelsMap.get(person.id) ?? 1;
     if (filters.levelScope === '1' && level !== 1) continue;
     if (filters.levelScope === '2plus' && level < 2) continue;
+    if (filters.levelScope.startsWith('exact:')) {
+      const targetLvl = Number(filters.levelScope.slice(6));
+      if (level !== targetLvl) continue;
+    }
 
     if (cooldownMs > 0 && person.last_contacted_at) {
       const lastMs = new Date(person.last_contacted_at).getTime();

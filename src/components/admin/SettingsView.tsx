@@ -4,7 +4,9 @@ import { useState, type FormEvent } from 'react';
 import { Plus, Save, Trash2 } from 'lucide-react';
 import { Button, Card, InputField, SelectField } from '@/components/ui/Primitives';
 import { SettingsBackupSection } from '@/components/admin/SettingsBackupSection';
+import { SettingsObjectivesSection } from '@/components/admin/SettingsObjectivesSection';
 import { SettingsWhatsappSection } from '@/components/admin/SettingsWhatsappSection';
+import { DEFAULT_CREDIT_OBJECTIVES, SUGGESTED_TAGS } from '@/lib/constants';
 import type {
   BonusRuleMode,
   CustomFieldType,
@@ -268,6 +270,18 @@ export function SettingsView({ tenant, onRefresh, onToast }: SettingsViewProps) 
             </div>
           </Card>
         </div>
+
+        {/* Credit Objectives (Checkboxes) & Global Tags */}
+        <SettingsObjectivesSection
+          objectives={settings.creditObjectives ?? DEFAULT_CREDIT_OBJECTIVES}
+          tags={settings.availableTags ?? [...SUGGESTED_TAGS]}
+          onObjectivesChange={(nextObjectives) =>
+            setSettings((prev) => ({ ...prev, creditObjectives: nextObjectives }))
+          }
+          onTagsChange={(nextTags) =>
+            setSettings((prev) => ({ ...prev, availableTags: nextTags }))
+          }
+        />
 
         {/* Custom Extra Fields Builder */}
         <Card className="p-5 space-y-4">

@@ -1,18 +1,10 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import {
-  Check,
-  CheckCheck,
-  Copy,
-  Download,
-  FileText,
-  Megaphone,
-  Send,
-  ShieldCheck,
-} from 'lucide-react';
-import { Badge, Button, Card, EmptyState, SelectField } from '@/components/ui/Primitives';
+import { Download, FileText, ShieldCheck } from 'lucide-react';
+import { Badge, Button, Card, SelectField } from '@/components/ui/Primitives';
 import { AssistedDispatchModal } from '@/components/admin/AssistedDispatchModal';
+import { BatchListRows } from '@/components/admin/BatchListRows';
 import {
   buildBatchCsv,
   buildBatchTxt,
@@ -21,8 +13,12 @@ import {
   splitIntoBatches,
   type CampaignFilters,
 } from '@/lib/batchExtractor';
-import { FUNNEL_STAGE_LABELS, INTEREST_GOALS } from '@/lib/constants';
-import { computeLevelsMap } from '@/lib/tree';
+import {
+  FUNNEL_STAGE_LABELS,
+  resolveActiveObjectives,
+  SUGGESTED_TAGS,
+} from '@/lib/constants';
+import { computeLevelsMap, countByLevel } from '@/lib/tree';
 import type { FunnelStage, PersonIntent, PersonRecord, TenantRecord } from '@/types/domain';
 
 interface BatchExtractorViewProps {
@@ -68,14 +64,19 @@ export function BatchExtractorView({
 
   const baseUrl = origin || process.env.NEXT_PUBLIC_APP_URL || 'https://indike-ai.vercel.app';
   const levelsMap = useMemo(() => computeLevelsMap(people), [people]);
+  const levelSummary = useMemo(() => countByLevel(people, levelsMap), [people, levelsMap]);
+  const activeObjectives = useMemo(
+    () => resolveActiveObjectives(tenant.settings.creditObjectives),
+    [tenant.settings.creditObjectives],
+  );
 
   const availableTags = useMemo(() => {
-    const set = new Set<string>();
+    const set = new Set<string>(tenant.settings.availableTags ?? [...SUGGESTED_TAGS]);
     for (const p of people) {
       for (const tag of p.tags ?? []) set.add(tag);
     }
     return Array.from(set).sort((a, b) => a.localeCompare(b));
-  }, [people]);
+  }, [people, tenant.settings.availableTags]);
 
   const { eligible, skippedByCooldown } = useMemo(
     () => filterPeopleForCampaign(people, levelsMap, filters),
@@ -153,13 +154,47 @@ export function BatchExtractorView({
               Segmente contatos da Geladeira ou da base ativa, divida em lotes seguros e exporte em .CSV, .TXT ou dispare 1-a-1 no WhatsApp.
             </p>
           </div>
-          <div className="flex flex-wrap gap-2">
+          <div className="flex flex-wrap items-center gap-2">
             <Badge tone="primary">{eligible.length} elegível(is)</Badge>
             <Badge tone="neutral">{batches.length} lote(s)</Badge>
             {skippedByCooldown > 0 && (
               <Badge tone="success">
                 <ShieldCheck className="h-3 w-3" /> {skippedByCooldown} protegido(s) pela trava
               </Badge>
+            )}
+            {eligible.length > 0 && (
+              <>
+                <Button
+                  variant="secondary"
+                  className="px-3 text-xs"
+                  onClick={() => {
+                    const today = new Date().toISOString().slice(0, 10);
+                    downloadTextFile(
+                      buildBatchCsv(eligible, baseUrl),
+                      `indike-todos-elegiveis-${today}.csv`,
+                      'text/csv;charset=utf-8',
+                    );
+                    onToast(`Todos os ${eligible.length} contatos exportados em .CSV.`);
+                  }}
+                >
+                  <Download className="h-3.5 w-3.5" /> Baixar Todos (.CSV)
+                </Button>
+                <Button
+                  variant="secondary"
+                  className="px-3 text-xs"
+                  onClick={() => {
+                    const today = new Date().toISOString().slice(0, 10);
+                    downloadTextFile(
+                      buildBatchTxt(eligible, txtFormat),
+                      `indike-todos-elegiveis-${today}.txt`,
+                      'text/plain;charset=utf-8',
+                    );
+                    onToast(`Todos os ${eligible.length} contatos exportados em .TXT.`);
+                  }}
+                >
+                  <FileText className="h-3.5 w-3.5" /> Baixar Todos (.TXT)
+                </Button>
+              </>
             )}
           </div>
         </div>
@@ -193,12 +228,12 @@ export function BatchExtractorView({
           </SelectField>
 
           <SelectField
-            label="Objetivo de Crédito"
+            label="Objetivo / Modalidade"
             value={filters.interestGoal}
             onChange={(e) => setFilters((f) => ({ ...f, interestGoal: e.target.value }))}
           >
-            <option value="">Todos os objetivos</option>
-            {INTEREST_GOALS.map((goal) => (
+            <option value="">Todas as modalidades</option>
+            {activeObjectives.map((goal) => (
               <option key={goal} value={goal}>
                 {goal}
               </option>
@@ -221,16 +256,18 @@ export function BatchExtractorView({
           <SelectField
             label="Nível na Árvore"
             value={filters.levelScope}
-            onChange={(e) =>
-              setFilters((f) => ({
-                ...f,
-                levelScope: e.target.value as CampaignFilters['levelScope'],
-              }))
-            }
+            onChange={(e) => setFilters((f) => ({ ...f, levelScope: e.target.value }))}
           >
             <option value="all">Todos os níveis</option>
             <option value="1">Apenas Nível 1 (diretos)</option>
-            <option value="2plus">Nível 2 em diante</option>
+            <option value="2plus">Nível 2 em diante (todos)</option>
+            {levelSummary
+              .filter((item) => item.level >= 2)
+              .map((item) => (
+                <option key={item.level} value={`exact:${item.level}`}>
+                  Somente Nível {item.level} ({item.count})
+                </option>
+              ))}
           </SelectField>
 
           <SelectField
@@ -284,73 +321,17 @@ export function BatchExtractorView({
         </div>
       </Card>
 
-      {batches.length === 0 ? (
-        <EmptyState
-          icon={<Megaphone className="h-5 w-5" />}
-          title="Nenhum contato elegível com estes filtros"
-          description="Altere o estágio do funil (ex.: Todos os estágios) ou ajuste a trava anti-repetição acima."
-        />
-      ) : (
-        <div className="grid gap-3">
-          {batches.map((batch, idx) => {
-            const fromNum = idx * batchSize + 1;
-            const toNum = fromNum + batch.length - 1;
-            const label = `Lote ${idx + 1} (${fromNum}–${toNum})`;
-
-            return (
-              <Card key={label} className="p-4 flex flex-wrap items-center justify-between gap-3">
-                <div>
-                  <p className="text-sm font-semibold text-[var(--color-text)]">{label}</p>
-                  <p className="text-xs text-[var(--color-text-muted)]">
-                    {batch.length} contato(s) · Ex.:{' '}
-                    {batch
-                      .slice(0, 3)
-                      .map((p) => p.full_name.split(' ')[0])
-                      .join(', ')}
-                    {batch.length > 3 ? '...' : ''}
-                  </p>
-                </div>
-
-                <div className="flex flex-wrap gap-2">
-                  <Button variant="secondary" onClick={() => handleCopyTxt(batch, idx)}>
-                    {copiedBatchIdx === idx ? (
-                      <Check className="h-4 w-4" />
-                    ) : (
-                      <Copy className="h-4 w-4" />
-                    )}
-                    {copiedBatchIdx === idx ? 'Copiado' : 'Copiar p/ Flowchat'}
-                  </Button>
-                  <Button variant="secondary" onClick={() => handleDownloadTxt(batch, idx)}>
-                    <FileText className="h-4 w-4" /> .TXT
-                  </Button>
-                  <Button variant="secondary" onClick={() => handleDownloadCsv(batch, idx)}>
-                    <Download className="h-4 w-4" /> .CSV
-                  </Button>
-                  <Button
-                    variant="primary"
-                    onClick={() => setActiveDispatch({ label, batch })}
-                  >
-                    <Send className="h-4 w-4" /> Disparo 1-a-1
-                  </Button>
-                  <Button
-                    variant="ghost"
-                    disabled={markingBatchIdx === idx}
-                    onClick={() =>
-                      markContactsAsApproached(
-                        batch.map((p) => p.id),
-                        idx,
-                      )
-                    }
-                  >
-                    <CheckCheck className="h-4 w-4" />
-                    {markingBatchIdx === idx ? 'Salvando...' : 'Marcar abordado'}
-                  </Button>
-                </div>
-              </Card>
-            );
-          })}
-        </div>
-      )}
+      <BatchListRows
+        batches={batches}
+        batchSize={batchSize}
+        copiedBatchIdx={copiedBatchIdx}
+        markingBatchIdx={markingBatchIdx}
+        onCopyTxt={handleCopyTxt}
+        onDownloadTxt={handleDownloadTxt}
+        onDownloadCsv={handleDownloadCsv}
+        onStartDispatch={(label, batch) => setActiveDispatch({ label, batch })}
+        onMarkBatch={markContactsAsApproached}
+      />
 
       <AssistedDispatchModal
         open={Boolean(activeDispatch)}

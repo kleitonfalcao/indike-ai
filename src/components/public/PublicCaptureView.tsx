@@ -11,11 +11,11 @@ import {
   Sun,
   TrendingUp,
 } from 'lucide-react';
-import { Button, Card, InputField } from '@/components/ui/Primitives';
+import { Button, Card, InputField, SelectField } from '@/components/ui/Primitives';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 import { ShareLinkPanel } from '@/components/ui/ShareLinkPanel';
 import { useTheme } from '@/components/ui/ThemeProvider';
-import { CREDIT_RANGES, INTEREST_GOALS } from '@/lib/constants';
+import { CREDIT_RANGES } from '@/lib/constants';
 import {
   formatPhone,
   formatPin,
@@ -49,7 +49,7 @@ export function PublicCaptureView({ referrer }: PublicCaptureViewProps) {
   const [phone, setPhone] = useState('');
   const [pixKey, setPixKey] = useState('');
   const [pin, setPin] = useState('');
-  const [interestGoal, setInterestGoal] = useState<string>(INTEREST_GOALS[0]);
+  const [interestGoal, setInterestGoal] = useState<string>(referrer.creditObjectives[0] ?? '');
   const [creditRange, setCreditRange] = useState<string>(CREDIT_RANGES[2]);
   const [lgpdConsent, setLgpdConsent] = useState(true);
   const [honeypot, setHoneypot] = useState('');
@@ -301,27 +301,17 @@ export function PublicCaptureView({ referrer }: PublicCaptureViewProps) {
 
                 {intent === 'buyer' && (
                   <div className="space-y-4 rounded-[var(--radius-md)] bg-[var(--color-surface-elevated)] p-4">
-                    <div className="space-y-2">
-                      <p className="text-sm font-medium text-[var(--color-text)]">
-                        Qual seu objetivo?
-                      </p>
-                      <div className="flex flex-wrap gap-2">
-                        {INTEREST_GOALS.map((goal) => (
-                          <button
-                            key={goal}
-                            type="button"
-                            onClick={() => setInterestGoal(goal)}
-                            className={`min-h-[44px] rounded-[var(--radius-full)] px-3.5 text-xs font-medium border cursor-pointer ${
-                              interestGoal === goal
-                                ? 'bg-[var(--color-primary)] text-[var(--color-text-inverse)] border-transparent'
-                                : 'bg-[var(--color-surface)] text-[var(--color-text)] border-[var(--color-border)]'
-                            }`}
-                          >
-                            {goal}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
+                    <SelectField
+                      label="Qual modalidade de consórcio ou crédito você busca?"
+                      value={interestGoal}
+                      onChange={(e) => setInterestGoal(e.target.value)}
+                    >
+                      {referrer.creditObjectives.map((goal) => (
+                        <option key={goal} value={goal}>
+                          {goal}
+                        </option>
+                      ))}
+                    </SelectField>
 
                     <div className="space-y-2">
                       <p className="text-sm font-medium text-[var(--color-text)]">

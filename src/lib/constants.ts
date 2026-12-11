@@ -1,18 +1,96 @@
 import type {
   BonusRuleMode,
+  CreditObjectiveItem,
   FunnelStage,
   SaleStatus,
   TenantSettings,
   WhatsappTemplate,
 } from '@/types/domain';
 
-export const INTEREST_GOALS = [
-  'Imóvel',
-  'Automóvel',
-  'Motocicleta',
-  'Pesados / Agro',
-  'Serviços',
-] as const;
+export const DEFAULT_CREDIT_OBJECTIVES: CreditObjectiveItem[] = [
+  {
+    id: 'obj-imoveis',
+    label: 'Consórcio de Imóveis (compra, construção, reforma e terrenos)',
+    enabled: true,
+  },
+  {
+    id: 'obj-leilao',
+    label: 'Consórcio para Leilão de Imóveis (judicial e extrajudicial)',
+    enabled: true,
+  },
+  {
+    id: 'obj-veiculos',
+    label: 'Consórcio de Veículos (carros, motos, caminhões e frotas)',
+    enabled: true,
+  },
+  {
+    id: 'obj-agro',
+    label: 'Consórcio Agrícola e Linha Amarela (tratores, máquinas e implementos)',
+    enabled: true,
+  },
+  {
+    id: 'obj-nautico',
+    label: 'Consórcio Náutico e Aeronáutico (lanchas, barcos e aeronaves)',
+    enabled: true,
+  },
+  {
+    id: 'obj-servicos',
+    label: 'Consórcio de Serviços (saúde, estética, viagens, festas e estudos)',
+    enabled: true,
+  },
+  {
+    id: 'obj-solar',
+    label: 'Consórcio de Energia Solar (sistemas fotovoltaicos)',
+    enabled: true,
+  },
+  {
+    id: 'obj-assuncao',
+    label: 'Assunção de Dívida / Interveniência Quitante (quitação de financiamento)',
+    enabled: true,
+  },
+  {
+    id: 'obj-aposentadoria',
+    label: 'Aposentadoria Imobiliária e Projetos Estruturados',
+    enabled: true,
+  },
+  {
+    id: 'obj-exterior',
+    label: 'Consórcio para Brasileiros no Exterior',
+    enabled: true,
+  },
+  {
+    id: 'obj-cota-equity',
+    label: 'Cota Equity (empréstimo com garantia de cota de consórcio ativa)',
+    enabled: true,
+  },
+  {
+    id: 'obj-home-equity',
+    label: 'Home Equity / CGI (empréstimo com garantia de imóvel)',
+    enabled: true,
+  },
+  {
+    id: 'obj-car-equity',
+    label: 'Car Equity (empréstimo com garantia de veículo)',
+    enabled: true,
+  },
+  {
+    id: 'obj-caas',
+    label: 'Consórcios de Marcas Parceiras / CaaS',
+    enabled: true,
+  },
+];
+
+export const INTEREST_GOALS = DEFAULT_CREDIT_OBJECTIVES.map((item) => item.label);
+
+/** Resolve enabled credit objectives for a tenant (falling back to default list). */
+export function resolveActiveObjectives(
+  objectives?: CreditObjectiveItem[],
+): string[] {
+  const source =
+    objectives && objectives.length > 0 ? objectives : DEFAULT_CREDIT_OBJECTIVES;
+  const active = source.filter((item) => item.enabled).map((item) => item.label);
+  return active.length > 0 ? active : DEFAULT_CREDIT_OBJECTIVES.map((item) => item.label);
+}
 
 export const CREDIT_RANGES = [
   'Até R$ 50 mil',
@@ -228,6 +306,8 @@ export const DEFAULT_TENANT_SETTINGS: TenantSettings = {
     defaultCommissionRate: 2.0,
   },
   roles: ['Indicador', 'Parceiro', 'Embaixador', 'Consultor Oficial'],
+  availableTags: [...SUGGESTED_TAGS],
+  creditObjectives: DEFAULT_CREDIT_OBJECTIVES,
   customFields: [],
   visibleKpis: {
     registrations: true,

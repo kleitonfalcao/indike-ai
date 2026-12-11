@@ -6,9 +6,7 @@ import { Badge, Card, InputField, SelectField } from '@/components/ui/Primitives
 import {
   CREDIT_RANGES,
   FUNNEL_STAGE_LABELS,
-  INTEREST_GOALS,
   LOSS_REASONS,
-  SUGGESTED_TAGS,
 } from '@/lib/constants';
 import { formatDateTimeBr } from '@/lib/masks';
 import type { FunnelStage, PersonIntent } from '@/types/domain';
@@ -16,6 +14,8 @@ import type { FunnelStage, PersonIntent } from '@/types/domain';
 interface PersonFunnelSectionProps {
   isRoot: boolean;
   promotedAt: string | null;
+  availableObjectives: string[];
+  availableTags: string[];
   intent: PersonIntent;
   interestGoal: string;
   creditRange: string;
@@ -161,12 +161,12 @@ export function PersonFunnelSection(props: PersonFunnelSectionProps) {
       {props.intent === 'buyer' && (
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <SelectField
-            label="Objetivo do Consórcio"
+            label="Objetivo / Modalidade"
             value={props.interestGoal}
             onChange={(e) => props.onChange({ interestGoal: e.target.value })}
           >
             <option value="">Não informado</option>
-            {INTEREST_GOALS.map((g) => (
+            {props.availableObjectives.map((g) => (
               <option key={g} value={g}>
                 {g}
               </option>
@@ -191,7 +191,7 @@ export function PersonFunnelSection(props: PersonFunnelSectionProps) {
       <div className="space-y-2">
         <p className="text-xs font-medium text-[var(--color-text)]">Etiquetas (Tags)</p>
         <div className="flex flex-wrap gap-1.5">
-          {SUGGESTED_TAGS.map((tag) => {
+          {props.availableTags.map((tag) => {
             const active = props.tags.includes(tag);
             return (
               <button
@@ -209,7 +209,7 @@ export function PersonFunnelSection(props: PersonFunnelSectionProps) {
             );
           })}
           {props.tags
-            .filter((t) => !(SUGGESTED_TAGS as readonly string[]).includes(t))
+            .filter((t) => !props.availableTags.includes(t))
             .map((tag) => (
               <button
                 key={tag}

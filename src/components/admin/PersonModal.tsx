@@ -9,6 +9,7 @@ import { PersonSalesTab } from '@/components/admin/PersonSalesTab';
 import { PersonAddressFields } from '@/components/admin/PersonAddressFields';
 import { PersonFunnelSection } from '@/components/admin/PersonFunnelSection';
 import { PersonIdentityFields } from '@/components/admin/PersonIdentityFields';
+import { resolveActiveObjectives, SUGGESTED_TAGS } from '@/lib/constants';
 import {
   formatCpf,
   formatDateTimeBr,
@@ -311,6 +312,8 @@ export function PersonModal({
           <PersonFunnelSection
             isRoot={Boolean(person?.is_root)}
             promotedAt={person?.promoted_at ?? null}
+            availableObjectives={resolveActiveObjectives(tenant.settings.creditObjectives)}
+            availableTags={tenant.settings.availableTags ?? [...SUGGESTED_TAGS]}
             {...funnel}
             onChange={(patch) => setFunnel((prev) => ({ ...prev, ...patch }))}
           />

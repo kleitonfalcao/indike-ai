@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { KeyRound, ShieldCheck } from 'lucide-react';
 import { createSupabaseAdminClient } from '@/lib/supabase/server';
-import { DEFAULT_TENANT_SETTINGS } from '@/lib/constants';
+import { DEFAULT_TENANT_SETTINGS, resolveActiveObjectives } from '@/lib/constants';
 import { PublicCaptureView } from '@/components/public/PublicCaptureView';
 import { HowItWorksTrigger } from '@/components/public/HowItWorksTrigger';
 import { Badge, Card } from '@/components/ui/Primitives';
@@ -42,6 +42,7 @@ async function fetchPublicReferrer(ref: string): Promise<PublicReferrerInfo | nu
       tenantName: tenant.name,
       companyName: settings.companyName ?? '',
       referrerCode: person.referral_code,
+      creditObjectives: resolveActiveObjectives(settings.creditObjectives),
       whatsappTemplates: settings.whatsappTemplates ?? DEFAULT_TENANT_SETTINGS.whatsappTemplates,
     };
   } catch {
