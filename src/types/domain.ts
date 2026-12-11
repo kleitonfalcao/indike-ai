@@ -56,6 +56,16 @@ export interface TenantSettings {
   whatsappTemplates: WhatsappTemplate[];
 }
 
+export type PlanStatus = 'trial' | 'active' | 'suspended' | 'expired';
+
+export interface SubscriptionSummary {
+  status: PlanStatus;
+  expiresAt: string;
+  daysRemaining: number;
+  isBlocked: boolean;
+  isExpiringSoon: boolean;
+}
+
 export interface TenantRecord {
   id: string;
   owner_user_id: string;
@@ -63,8 +73,31 @@ export interface TenantRecord {
   slug: string;
   root_person_id: string | null;
   settings: TenantSettings;
+  plan_status: PlanStatus;
+  plan_expires_at: string;
+  billing_notes: string | null;
+  last_payment_at: string | null;
   created_at: string;
   updated_at: string;
+  isSuperAdmin?: boolean;
+  subscription?: SubscriptionSummary;
+}
+
+export interface AdminTenantOverview {
+  id: string;
+  owner_user_id: string;
+  owner_email: string;
+  name: string;
+  slug: string;
+  plan_status: PlanStatus;
+  plan_expires_at: string;
+  billing_notes: string | null;
+  last_payment_at: string | null;
+  created_at: string;
+  people_count: number;
+  sales_count: number;
+  sales_volume: number;
+  subscription: SubscriptionSummary;
 }
 
 export interface PersonAddress {

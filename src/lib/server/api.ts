@@ -3,10 +3,12 @@ import type { SupabaseClient, User } from '@supabase/supabase-js';
 import { createSupabaseServerClient } from '@/lib/supabase/server';
 import { DEFAULT_TENANT_SETTINGS } from '@/lib/constants';
 import { generateReferralCode } from '@/lib/server/security';
+import { isSuperAdminEmail } from '@/lib/server/superAdmin';
+import { evaluateSubscription } from '@/lib/subscription';
 import type { TenantRecord } from '@/types/domain';
 
 export const TENANT_COLUMNS =
-  'id, owner_user_id, name, slug, root_person_id, settings, created_at, updated_at';
+  'id, owner_user_id, name, slug, root_person_id, settings, plan_status, plan_expires_at, billing_notes, last_payment_at, created_at, updated_at';
 
 export const PEOPLE_COLUMNS =
   'id, tenant_id, referral_code, parent_id, is_root, full_name, phone, email, cpf, pix_key, role_name, intent, interest_goal, credit_range, funnel_stage, contacted, next_followup_at, notes, is_promoted_consultant, promoted_at, address, custom_data, lgpd_consent_at, duplicate_alert, created_at, updated_at';
@@ -103,10 +105,13 @@ export interface AuthenticatedContext {
   supabase: SupabaseClient;
   user: User;
   tenant: TenantRecord;
+  isSuperAdmin: boolean;
 }
 
 /** Verify Supabase session and return the authenticated consultant's tenant context. */
-export async function requireAuthenticatedTenant(): Promise<
+export async function requireAuthenticatedTenant(options?: {
+  allowExpired?: boolean;
+}): Promise<
   { ok: true; ctx: AuthenticatedContext } | { ok: false; response: NextResponse }
 > {
   try {
@@ -127,11 +132,33 @@ export async function requireAuthenticatedTenant(): Promise<
       .is('deleted_at', null)
       .maybeSingle();
 
-    const tenant = existing
+    const baseTenant = existing
       ? (existing as TenantRecord)
       : await provisionTenantForUser(supabase, user);
 
-    return { ok: true, ctx: { supabase, user, tenant } };
+    const isSuperAdmin = isSuperAdminEmail(user.email);
+    const subscription = evaluateSubscription(
+      baseTenant.plan_status,
+      baseTenant.plan_expires_at,
+      isSuperAdmin,
+    );
+    const tenant: TenantRecord = {
+      ...baseTenant,
+      isSuperAdmin,
+      subscription,
+    };
+
+    if (!options?.allowExpired && subscription.isBlocked) {
+      return {
+        ok: false,
+        response: apiError(
+          'Seu plano está expirado ou suspenso. Renove para continuar operando o painel.',
+          402,
+        ),
+      };
+    }
+
+    return { ok: true, ctx: { supabase, user, tenant, isSuperAdmin } };
   } catch {
     return {
       ok: false,

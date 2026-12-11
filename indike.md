@@ -8,18 +8,19 @@
 
 ## Folder Structure
 supabase/
-  migrations/           → `001_initial_schema.sql` (tenants, people, sales, bonus_installments + RLS)
+  migrations/           → `001_initial_schema.sql`, `002_tenant_subscriptions.sql` (RLS + billing lock)
 src/
-  app/                  → Pages (`/`, `/portal`, `/login`, `/dashboard`) & `/api/v1` REST routes
+  app/                  → Pages (`/`, `/portal`, `/login`, `/dashboard`, `/admin`) & `/api/v1` REST routes
   components/ui/        → `Primitives.tsx`, `BrandLogo.tsx`, `Modal.tsx`, `ThemeProvider.tsx`, `ShareLinkPanel.tsx`
   components/public/    → `PublicCaptureView.tsx` (`?ref=CODE`), `ReferrerPortalView.tsx` (PIN 4 dígitos)
   components/admin/     → `AdminShell.tsx`, `DashboardOverview.tsx`, `DashboardDrilldownModals.tsx`,
                           `NetworkView.tsx`, `NetworkTreePanel.tsx`, `PersonModal.tsx`,
                           `PersonIdentityFields.tsx`, `PersonFunnelSection.tsx`, `PersonAddressFields.tsx`,
                           `PersonSalesTab.tsx`, `SaleCreateForm.tsx`, `SettingsView.tsx`,
-                          `SettingsWhatsappSection.tsx`, `SettingsBackupSection.tsx`
+                          `SettingsWhatsappSection.tsx`, `SettingsBackupSection.tsx`,
+                          `SubscriptionBanner.tsx`, `SuperAdminView.tsx`, `SuperAdminEditModal.tsx`
   lib/                  → `masks.ts`, `bonus.ts`, `tree.ts`, `constants.ts`, `validators.ts`,
-                          `dashboardMetrics.ts`, `design-system.ts`, `supabase/`, `server/`
+                          `dashboardMetrics.ts`, `subscription.ts`, `design-system.ts`, `supabase/`, `server/`
   types/                → `domain.ts` (shared TypeScript interfaces)
   styles/               → `design-system.css` (Mineral Graphite & Copper tokens, light/dark)
 
@@ -28,6 +29,9 @@ GET  /                       → Public capture (`?ref=CODE` + Open Graph) or In
 GET  /portal                 → Referrer self-service portal (WhatsApp + 4-digit PIN)
 GET  /login                  → Consultant login & first-access signup
 GET  /dashboard              → Consultant admin panel (Dashboard, Network, Settings)
+GET  /admin                  → Super Admin console (all tenants, annual activation, trial/suspend)
+GET  /api/v1/admin/tenants   → Super Admin list tenants with usage metrics
+PATCH /api/v1/admin/tenants/[id] → Super Admin +1 year / +7d trial / suspend / custom notes
 GET  /api/v1/public/referrer → Safe public metadata for `?ref=CODE`
 POST /api/v1/public/register → Public lead/referrer capture with deduplication & 4-digit PIN
 POST /api/v1/public/portal   → Referrer PIN auth & anonymized network/bonus summary

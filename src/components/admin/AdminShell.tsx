@@ -1,6 +1,7 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
+import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   LayoutDashboard,
@@ -11,6 +12,7 @@ import {
   Plus,
   Search,
   Settings,
+  Shield,
   Sun,
 } from 'lucide-react';
 import { Badge, Button, Card } from '@/components/ui/Primitives';
@@ -22,6 +24,10 @@ import { DashboardOverview } from '@/components/admin/DashboardOverview';
 import { NetworkView } from '@/components/admin/NetworkView';
 import { PersonModal } from '@/components/admin/PersonModal';
 import { SettingsView } from '@/components/admin/SettingsView';
+import {
+  SubscriptionBanner,
+  SubscriptionLockScreen,
+} from '@/components/admin/SubscriptionBanner';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 import { computeLevelsMap } from '@/lib/tree';
 import type {
@@ -61,29 +67,42 @@ export function AdminShell() {
   const loadAll = useCallback(async () => {
     setLoadError('');
     try {
-      const [tenantRes, peopleRes, salesRes] = await Promise.all([
-        fetch('/api/v1/tenant'),
-        fetch('/api/v1/people?limit=500'),
-        fetch('/api/v1/sales?limit=500'),
-      ]);
-
+      const tenantRes = await fetch('/api/v1/tenant');
       if (tenantRes.status === 401) {
         router.replace('/login');
         return;
       }
-
-      if (!tenantRes.ok || !peopleRes.ok || !salesRes.ok) {
+      if (!tenantRes.ok) {
         setLoadError('Não foi possível carregar os dados do painel.');
         return;
       }
 
-      const [tenantJson, peopleJson, salesJson] = await Promise.all([
-        tenantRes.json(),
+      const tenantJson = await tenantRes.json();
+      const loadedTenant = tenantJson.data as TenantRecord;
+      setTenant(loadedTenant);
+
+      if (loadedTenant.subscription?.isBlocked) {
+        setPeople([]);
+        setSales([]);
+        setInstallments([]);
+        return;
+      }
+
+      const [peopleRes, salesRes] = await Promise.all([
+        fetch('/api/v1/people?limit=500'),
+        fetch('/api/v1/sales?limit=500'),
+      ]);
+
+      if (!peopleRes.ok || !salesRes.ok) {
+        setLoadError('Não foi possível carregar os dados da rede.');
+        return;
+      }
+
+      const [peopleJson, salesJson] = await Promise.all([
         peopleRes.json(),
         salesRes.json(),
       ]);
 
-      setTenant(tenantJson.data as TenantRecord);
       setPeople((peopleJson.data?.items ?? []) as PersonRecord[]);
       setSales((salesJson.data?.sales ?? []) as SaleRecord[]);
       setInstallments((salesJson.data?.installments ?? []) as BonusInstallmentRecord[]);
@@ -161,6 +180,16 @@ export function AdminShell() {
     );
   }
 
+  if (tenant.subscription?.isBlocked) {
+    return (
+      <SubscriptionLockScreen
+        tenant={tenant}
+        subscription={tenant.subscription}
+        onLogout={handleLogout}
+      />
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[var(--color-bg)]">
       {/* Global Topbar */}
@@ -194,6 +223,15 @@ export function AdminShell() {
           </div>
 
           <div className="order-2 sm:order-3 flex items-center gap-2">
+            {tenant.isSuperAdmin && (
+              <Link
+                href="/admin"
+                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-primary)] bg-[var(--color-primary-soft)] px-3 text-xs font-medium text-[var(--color-primary)]"
+              >
+                <Shield className="h-4 w-4" />
+                <span className="hidden md:inline">Super Admin</span>
+              </Link>
+            )}
             <Button variant="primary" onClick={openNewPerson}>
               <Plus className="h-4 w-4" />
               <span className="hidden sm:inline">Novo Cadastro</span>
@@ -249,6 +287,9 @@ export function AdminShell() {
 
       {/* Main Content */}
       <main className="mx-auto max-w-6xl px-4 py-6">
+        {tenant.subscription && (
+          <SubscriptionBanner tenant={tenant} subscription={tenant.subscription} />
+        )}
         {activeTab === 'dashboard' && (
           <DashboardOverview
             people={people}

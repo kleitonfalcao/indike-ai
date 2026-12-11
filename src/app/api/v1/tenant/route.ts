@@ -7,9 +7,9 @@ import {
 } from '@/lib/server/api';
 import { tenantUpdateSchema } from '@/lib/validators';
 
-/** GET /api/v1/tenant — returns consultant tenant (auto-provisioned on first access). */
+/** GET /api/v1/tenant — returns consultant tenant (allowed even when expired so UI can show renewal screen). */
 export async function GET() {
-  const auth = await requireAuthenticatedTenant();
+  const auth = await requireAuthenticatedTenant({ allowExpired: true });
   if (!auth.ok) return auth.response;
   return apiOk(auth.ctx.tenant, 'Configuração carregada.');
 }
