@@ -2,7 +2,9 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import {
+  Check,
   CheckCheck,
+  Copy,
   Download,
   FileText,
   Megaphone,
@@ -41,7 +43,10 @@ export function BatchExtractorView({
 }: BatchExtractorViewProps) {
   const [origin, setOrigin] = useState('');
   const [batchSize, setBatchSize] = useState<number>(30);
-  const [txtFormat, setTxtFormat] = useState<'phones_only' | 'name_and_phone'>('phones_only');
+  const [txtFormat, setTxtFormat] = useState<'flowchat_phone_name' | 'phones_only'>(
+    'flowchat_phone_name',
+  );
+  const [copiedBatchIdx, setCopiedBatchIdx] = useState<number | null>(null);
   const [markingBatchIdx, setMarkingBatchIdx] = useState<number | null>(null);
   const [activeDispatch, setActiveDispatch] = useState<{
     label: string;
@@ -120,6 +125,20 @@ export function BatchExtractorView({
       'text/plain;charset=utf-8',
     );
     onToast(`Lote ${index + 1} exportado em .TXT (${batch.length} contatos).`);
+  }
+
+  async function handleCopyTxt(batch: PersonRecord[], index: number) {
+    try {
+      await navigator.clipboard.writeText(buildBatchTxt(batch, txtFormat));
+      setCopiedBatchIdx(index);
+      onToast(`Lote ${index + 1} copiado — pronto para colar no Flowchat.`);
+      window.setTimeout(
+        () => setCopiedBatchIdx((curr) => (curr === index ? null : curr)),
+        2000,
+      );
+    } catch {
+      onToast('Não foi possível copiar para a área de transferência.');
+    }
   }
 
   return (
@@ -251,14 +270,16 @@ export function BatchExtractorView({
           </div>
 
           <SelectField
-            label="Formato do .TXT"
+            label="Formato do .TXT / Copiar"
             value={txtFormat}
             onChange={(e) =>
-              setTxtFormat(e.target.value as 'phones_only' | 'name_and_phone')
+              setTxtFormat(e.target.value as 'flowchat_phone_name' | 'phones_only')
             }
           >
-            <option value="phones_only">Somente números (55DDD9...)</option>
-            <option value="name_and_phone">Nome - Número</option>
+            <option value="flowchat_phone_name">
+              Flowchat (+55 DD 99999-0101, Nome)
+            </option>
+            <option value="phones_only">Somente números (+55DDD9...)</option>
           </SelectField>
         </div>
       </Card>
@@ -291,11 +312,19 @@ export function BatchExtractorView({
                 </div>
 
                 <div className="flex flex-wrap gap-2">
-                  <Button variant="secondary" onClick={() => handleDownloadCsv(batch, idx)}>
-                    <Download className="h-4 w-4" /> .CSV
+                  <Button variant="secondary" onClick={() => handleCopyTxt(batch, idx)}>
+                    {copiedBatchIdx === idx ? (
+                      <Check className="h-4 w-4" />
+                    ) : (
+                      <Copy className="h-4 w-4" />
+                    )}
+                    {copiedBatchIdx === idx ? 'Copiado' : 'Copiar p/ Flowchat'}
                   </Button>
                   <Button variant="secondary" onClick={() => handleDownloadTxt(batch, idx)}>
                     <FileText className="h-4 w-4" /> .TXT
+                  </Button>
+                  <Button variant="secondary" onClick={() => handleDownloadCsv(batch, idx)}>
+                    <Download className="h-4 w-4" /> .CSV
                   </Button>
                   <Button
                     variant="primary"

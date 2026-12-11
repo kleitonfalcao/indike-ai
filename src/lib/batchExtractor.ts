@@ -24,6 +24,20 @@ export function toWhatsappE164Digits(rawPhone: string): string {
   return digits.startsWith('55') ? digits : `55${digits}`;
 }
 
+/** Format phone in Flowchat-friendly format: +55 11 99999-0101 (or +55 11 9999-0101). */
+export function toFlowchatPhone(rawPhone: string): string {
+  const e164 = toWhatsappE164Digits(rawPhone);
+  if (!e164) return '';
+  const local = e164.slice(2);
+  if (local.length === 11) {
+    return `+55 ${local.slice(0, 2)} ${local.slice(2, 7)}-${local.slice(7)}`;
+  }
+  if (local.length === 10) {
+    return `+55 ${local.slice(0, 2)} ${local.slice(2, 6)}-${local.slice(6)}`;
+  }
+  return `+${e164}`;
+}
+
 /** Filter non-root network contacts for batch extraction with anti-spam cooldown support. */
 export function filterPeopleForCampaign(
   people: PersonRecord[],
@@ -108,15 +122,18 @@ export function buildBatchCsv(batch: PersonRecord[], baseUrl: string): string {
   return `\uFEFF${lines.join('\r\n')}`;
 }
 
-/** Build a clean TXT list (numbers only or Name - Number). */
+/** Build a clean TXT list compatible with Flowchat (+55 DD 99999-0101, Nome) or numbers only. */
 export function buildBatchTxt(
   batch: PersonRecord[],
-  mode: 'phones_only' | 'name_and_phone',
+  mode: 'flowchat_phone_name' | 'phones_only',
 ): string {
   return batch
     .map((person) => {
-      const e164 = toWhatsappE164Digits(person.phone);
-      return mode === 'phones_only' ? e164 : `${person.full_name} - ${e164}`;
+      if (mode === 'phones_only') {
+        return `+${toWhatsappE164Digits(person.phone)}`;
+      }
+      const safeName = person.full_name.replace(/[\r\n,]+/g, ' ').trim();
+      return `${toFlowchatPhone(person.phone)}, ${safeName}`;
     })
     .join('\r\n');
 }
