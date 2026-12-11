@@ -130,10 +130,10 @@ export default async function HomePage({ searchParams }: HomePageProps) {
           </div>
           <div className="space-y-2">
             <h1 className="text-2xl sm:text-3xl font-bold tracking-tight text-[var(--color-text)]">
-              Árvore de Indicação &amp; Prospecção Contínua
+              Rede de Indicações &amp; Clube de Vantagens
             </h1>
             <p className="text-sm sm:text-base text-[var(--color-text-muted)]">
-              Mapeie a origem de cada contato, acompanhe seu funil comercial e controle bonificações diretas (1 para 1) em parcela única ou parceladas.
+              Mapeie a origem de cada contato, acompanhe seu funil comercial e controle suas bonificações.
             </p>
           </div>
 

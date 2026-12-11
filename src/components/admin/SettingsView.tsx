@@ -4,6 +4,7 @@ import { useState, type FormEvent } from 'react';
 import { Plus, Save, Trash2 } from 'lucide-react';
 import { Button, Card, InputField, SelectField } from '@/components/ui/Primitives';
 import { SettingsBackupSection } from '@/components/admin/SettingsBackupSection';
+import { SettingsWhatsappSection } from '@/components/admin/SettingsWhatsappSection';
 import type {
   BonusRuleMode,
   CustomFieldType,
@@ -310,48 +311,13 @@ export function SettingsView({ tenant, onRefresh, onToast }: SettingsViewProps) 
           )}
         </Card>
 
-        {/* Editable 3 WhatsApp Copywriting Templates */}
-        <Card className="p-5 space-y-4">
-          <div>
-            <h3 className="text-base font-semibold">
-              Modelos de Mensagens WhatsApp (Copywriting)
-            </h3>
-            <p className="text-xs text-[var(--color-text-muted)]">
-              Use as variáveis <code className="font-mono">{'{NOME}'}</code>,{' '}
-              <code className="font-mono">{'{LINK}'}</code> e{' '}
-              <code className="font-mono">{'{OPERACAO}'}</code>.
-            </p>
-          </div>
-          <div className="grid gap-3">
-            {settings.whatsappTemplates.map((tpl, index) => (
-              <div
-                key={tpl.id}
-                className="rounded-[var(--radius-md)] bg-[var(--color-surface-elevated)] p-3.5 space-y-2"
-              >
-                <InputField
-                  label={`Título do modelo ${index + 1}`}
-                  value={tpl.title}
-                  onChange={(e) => {
-                    const next = [...settings.whatsappTemplates];
-                    next[index] = { ...tpl, title: e.target.value };
-                    setSettings((prev) => ({ ...prev, whatsappTemplates: next }));
-                  }}
-                />
-                <textarea
-                  rows={2}
-                  aria-label={`Texto do modelo ${index + 1}`}
-                  value={tpl.body}
-                  onChange={(e) => {
-                    const next = [...settings.whatsappTemplates];
-                    next[index] = { ...tpl, body: e.target.value };
-                    setSettings((prev) => ({ ...prev, whatsappTemplates: next }));
-                  }}
-                  className="w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] p-2.5 text-sm"
-                />
-              </div>
-            ))}
-          </div>
-        </Card>
+        {/* Editable WhatsApp Copywriting Templates */}
+        <SettingsWhatsappSection
+          templates={settings.whatsappTemplates}
+          onChange={(nextTemplates) =>
+            setSettings((prev) => ({ ...prev, whatsappTemplates: nextTemplates }))
+          }
+        />
 
         <div className="flex justify-end">
           <Button type="submit" disabled={isSaving}>

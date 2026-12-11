@@ -16,7 +16,8 @@ src/
   components/admin/     → `AdminShell.tsx`, `DashboardOverview.tsx`, `DashboardDrilldownModals.tsx`,
                           `NetworkView.tsx`, `NetworkTreePanel.tsx`, `PersonModal.tsx`,
                           `PersonIdentityFields.tsx`, `PersonFunnelSection.tsx`, `PersonAddressFields.tsx`,
-                          `PersonSalesTab.tsx`, `SaleCreateForm.tsx`, `SettingsView.tsx`, `SettingsBackupSection.tsx`
+                          `PersonSalesTab.tsx`, `SaleCreateForm.tsx`, `SettingsView.tsx`,
+                          `SettingsWhatsappSection.tsx`, `SettingsBackupSection.tsx`
   lib/                  → `masks.ts`, `bonus.ts`, `tree.ts`, `constants.ts`, `validators.ts`,
                           `dashboardMetrics.ts`, `design-system.ts`, `supabase/`, `server/`
   types/                → `domain.ts` (shared TypeScript interfaces)
@@ -39,6 +40,7 @@ PATCH /api/v1/installments/[id] → Toggle paid / update due date & amount
 GET/POST /api/v1/backup      → Export JSON/CSV & import JSON backup
 
 ## Key Files
+BRIEFING_COPYWRITING_IA.md   → Context & variables guide for external AI copywriting generation
 public/brand/                → Transparent light/dark Indike logos (`indike-logo-*`, `indike-icon-*`) & Open Graph (`indike-og.png`)
 src/app/icon.png             → Favicon & `apple-icon.png` (from Indike Logo perfil)
 src/styles/design-system.css → All CSS design tokens (Mineral Graphite `#1C1D1F` & Copper `#A86544`)
