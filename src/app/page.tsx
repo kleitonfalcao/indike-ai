@@ -4,6 +4,7 @@ import { KeyRound, ShieldCheck } from 'lucide-react';
 import { createSupabaseAdminClient } from '@/lib/supabase/server';
 import { DEFAULT_TENANT_SETTINGS } from '@/lib/constants';
 import { PublicCaptureView } from '@/components/public/PublicCaptureView';
+import { HowItWorksTrigger } from '@/components/public/HowItWorksTrigger';
 import { Badge, Card } from '@/components/ui/Primitives';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 import type { PublicReferrerInfo, TenantSettings } from '@/types/domain';
@@ -153,6 +154,7 @@ export default async function HomePage({ searchParams }: HomePageProps) {
               <KeyRound className="h-4 w-4" />
               Sou Indicador (Entrar com PIN de 4 dígitos)
             </Link>
+            <HowItWorksTrigger />
           </div>
         </Card>
       </div>

@@ -9,22 +9,26 @@ import { generateReferralCode, hashPin } from '@/lib/server/security';
 import { personCreateSchema } from '@/lib/validators';
 import { onlyDigits } from '@/lib/masks';
 
-/** GET /api/v1/people — paginated list of active people in consultant's referral tree. */
+/** GET /api/v1/people — paginated list of active (or ?archived=true) people in referral tree. */
 export async function GET(request: NextRequest) {
   const auth = await requireAuthenticatedTenant();
   if (!auth.ok) return auth.response;
 
+  const archived = request.nextUrl.searchParams.get('archived') === 'true';
   const page = Math.max(1, Number(request.nextUrl.searchParams.get('page') ?? 1));
   const limit = Math.min(500, Math.max(1, Number(request.nextUrl.searchParams.get('limit') ?? 500)));
   const from = (page - 1) * limit;
   const to = from + limit - 1;
 
-  const { data, count, error } = await auth.ctx.supabase
+  let query = auth.ctx.supabase
     .from('people')
-    .select(PEOPLE_COLUMNS, { count: 'exact' })
-    .eq('tenant_id', auth.ctx.tenant.id)
-    .is('deleted_at', null)
-    .order('created_at', { ascending: false })
+    .select(archived ? `${PEOPLE_COLUMNS}, deleted_at` : PEOPLE_COLUMNS, { count: 'exact' })
+    .eq('tenant_id', auth.ctx.tenant.id);
+
+  query = archived ? query.not('deleted_at', 'is', null) : query.is('deleted_at', null);
+
+  const { data, count, error } = await query
+    .order(archived ? 'deleted_at' : 'created_at', { ascending: false })
     .range(from, to);
 
   if (error) {

@@ -69,7 +69,7 @@ export function SuperAdminView() {
 
   async function runQuickAction(
     tenant: AdminTenantOverview,
-    action: 'activate_year' | 'extend_trial_7d' | 'suspend',
+    action: 'activate_year' | 'extend_trial_7d' | 'extend_trial_30d' | 'suspend',
     successMessage: string,
   ) {
     setBusyId(tenant.id);
@@ -254,7 +254,9 @@ export function SuperAdminView() {
                         )}
                       </div>
                       <p className="text-xs text-[var(--color-text-muted)]">
-                        {item.owner_email} · Vence em{' '}
+                        {item.owner_email} · Código:{' '}
+                        <code className="font-mono text-[var(--color-text)]">{item.slug}</code> ·
+                        Vence em{' '}
                         <strong className="text-[var(--color-text)]">
                           {formatDateBr(item.plan_expires_at)}
                         </strong>
@@ -287,6 +289,20 @@ export function SuperAdminView() {
                       >
                         <CheckCircle2 className="h-4 w-4" />
                         +1 Ano (Pago)
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        disabled={isBusy}
+                        onClick={() =>
+                          runQuickAction(
+                            item,
+                            'extend_trial_30d',
+                            `+30 dias de degustação liberados para ${item.name}.`,
+                          )
+                        }
+                      >
+                        <CalendarPlus className="h-4 w-4" />
+                        +30d Degustação
                       </Button>
                       <Button
                         variant="secondary"

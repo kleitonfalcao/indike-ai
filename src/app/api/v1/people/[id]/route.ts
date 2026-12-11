@@ -46,6 +46,49 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
     return apiError('JSON inválido.', 400);
   }
 
+  // Handle restoring an archived (soft-deleted) person
+  if (typeof body === 'object' && body !== null && (body as { restore?: boolean }).restore === true) {
+    const { data: archivedRow } = await auth.ctx.supabase
+      .from('people')
+      .select('id, phone')
+      .eq('tenant_id', auth.ctx.tenant.id)
+      .eq('id', id)
+      .not('deleted_at', 'is', null)
+      .maybeSingle();
+
+    if (!archivedRow) {
+      return apiError('Cadastro arquivado não encontrado.', 404);
+    }
+
+    const { data: conflict } = await auth.ctx.supabase
+      .from('people')
+      .select('id, full_name')
+      .eq('tenant_id', auth.ctx.tenant.id)
+      .eq('phone', archivedRow.phone)
+      .is('deleted_at', null)
+      .maybeSingle();
+
+    if (conflict) {
+      return apiError(
+        `Já existe um cadastro ativo com este WhatsApp (${conflict.full_name}).`,
+        409,
+      );
+    }
+
+    const { data: restored, error: restoreError } = await auth.ctx.supabase
+      .from('people')
+      .update({ deleted_at: null })
+      .eq('tenant_id', auth.ctx.tenant.id)
+      .eq('id', id)
+      .select(PEOPLE_COLUMNS)
+      .single();
+
+    if (restoreError || !restored) {
+      return apiError('Não foi possível desarquivar este cadastro.', 500);
+    }
+    return apiOk(restored, 'Cadastro restaurado com sucesso.');
+  }
+
   const parsed = personUpdateSchema.safeParse(body);
   if (!parsed.success) {
     return apiError(

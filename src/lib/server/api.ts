@@ -142,9 +142,25 @@ export async function requireAuthenticatedTenant(options?: {
       baseTenant.plan_expires_at,
       isSuperAdmin,
     );
+
+    let ownerName = (user.user_metadata?.full_name as string | undefined)?.trim() || '';
+    let ownerPhone = '';
+    if (baseTenant.root_person_id) {
+      const { data: rootInfo } = await supabase
+        .from('people')
+        .select('full_name, phone')
+        .eq('id', baseTenant.root_person_id)
+        .maybeSingle();
+      if (rootInfo?.full_name) ownerName = rootInfo.full_name;
+      if (rootInfo?.phone && !rootInfo.phone.startsWith('00000')) ownerPhone = rootInfo.phone;
+    }
+
     const tenant: TenantRecord = {
       ...baseTenant,
       isSuperAdmin,
+      ownerEmail: user.email ?? '',
+      ownerName,
+      ownerPhone,
       subscription,
     };
 

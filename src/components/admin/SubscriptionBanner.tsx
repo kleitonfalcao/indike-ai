@@ -3,15 +3,23 @@
 import { AlertTriangle, ExternalLink, Lock, LogOut } from 'lucide-react';
 import { Badge, Button, Card } from '@/components/ui/Primitives';
 import { BrandLogo } from '@/components/ui/BrandLogo';
-import { formatDateBr } from '@/lib/masks';
+import { formatDateBr, formatPhone } from '@/lib/masks';
 import { buildWhatsappShareUrl } from '@/lib/tree';
 import type { SubscriptionSummary, TenantRecord } from '@/types/domain';
 
-function buildRenewalWhatsappUrl(tenantName: string, slug: string): string | null {
+function buildRenewalWhatsappUrl(tenant: TenantRecord): string | null {
   const phone = process.env.NEXT_PUBLIC_SUPPORT_WHATSAPP?.trim();
   if (!phone) return null;
-  const msg = `Olá! Gostaria de ativar ou renovar o plano anual do Indike para a minha operação "${tenantName}" (${slug}).`;
-  return buildWhatsappShareUrl(msg, phone);
+  const lines = [
+    'Olá! Gostaria de ativar ou renovar o *Plano Anual do Indike*.',
+    '',
+    `• *Nome:* ${tenant.ownerName || 'Não informado'}`,
+    `• *E-mail de acesso:* ${tenant.ownerEmail || 'Não informado'}`,
+    `• *Telefone:* ${tenant.ownerPhone ? formatPhone(tenant.ownerPhone) : 'Não informado'}`,
+    `• *Operação:* ${tenant.name}`,
+    `• *Código da conta:* ${tenant.slug}`,
+  ];
+  return buildWhatsappShareUrl(lines.join('\n'), phone);
 }
 
 interface SubscriptionBannerProps {
@@ -24,7 +32,7 @@ export function SubscriptionBanner({ tenant, subscription }: SubscriptionBannerP
   if (tenant.isSuperAdmin || subscription.isBlocked) return null;
   if (subscription.status !== 'trial' && !subscription.isExpiringSoon) return null;
 
-  const waUrl = buildRenewalWhatsappUrl(tenant.name, tenant.slug);
+  const waUrl = buildRenewalWhatsappUrl(tenant);
   const label =
     subscription.status === 'trial'
       ? `Período de teste: restam ${subscription.daysRemaining} dia(s) (vence em ${formatDateBr(subscription.expiresAt)}).`
@@ -63,7 +71,7 @@ export function SubscriptionLockScreen({
   subscription,
   onLogout,
 }: SubscriptionLockScreenProps) {
-  const waUrl = buildRenewalWhatsappUrl(tenant.name, tenant.slug);
+  const waUrl = buildRenewalWhatsappUrl(tenant);
   const isSuspended = subscription.status === 'suspended';
 
   return (

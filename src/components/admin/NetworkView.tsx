@@ -1,8 +1,17 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { ChevronLeft, ChevronRight, GitFork, LayoutGrid, List, Users } from 'lucide-react';
+import {
+  ArchiveRestore,
+  ChevronLeft,
+  ChevronRight,
+  GitFork,
+  LayoutGrid,
+  List,
+  Users,
+} from 'lucide-react';
 import { Badge, Button, Card, EmptyState } from '@/components/ui/Primitives';
+import { ArchivedPeopleModal } from '@/components/admin/ArchivedPeopleModal';
 import { NetworkDetailsGrid } from '@/components/admin/NetworkDetailsGrid';
 import { NetworkTreePanel } from '@/components/admin/NetworkTreePanel';
 import {
@@ -39,6 +48,8 @@ interface NetworkViewProps {
   installments: BonusInstallmentRecord[];
   searchQuery: string;
   onOpenPerson: (person: PersonRecord) => void;
+  onRefresh: () => Promise<void>;
+  onToast: (message: string) => void;
 }
 
 const FILTER_PILLS: Array<{ key: NetworkFilter; label: string }> = [
@@ -59,11 +70,14 @@ export function NetworkView({
   installments,
   searchQuery,
   onOpenPerson,
+  onRefresh,
+  onToast,
 }: NetworkViewProps) {
   const [filter, setFilter] = useState<NetworkFilter>('active');
   const [selectedTag, setSelectedTag] = useState('');
   const [viewMode, setViewMode] = useState<ViewMode>('list');
   const [page, setPage] = useState(1);
+  const [archivedOpen, setArchivedOpen] = useState(false);
 
   const levelsMap = useMemo(() => computeLevelsMap(people), [people]);
   const descendantsMap = useMemo(() => computeDescendantsCount(people), [people]);
@@ -200,6 +214,15 @@ export function NetworkView({
                 ))}
               </select>
             )}
+
+            <button
+              type="button"
+              onClick={() => setArchivedOpen(true)}
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-surface-elevated)] cursor-pointer"
+            >
+              <ArchiveRestore className="h-4 w-4" />
+              Arquivados
+            </button>
 
             <div className="flex gap-1.5" role="group" aria-label="Modo de visualização">
               {(
@@ -347,6 +370,12 @@ export function NetworkView({
           </div>
         </Card>
       )}
+      <ArchivedPeopleModal
+        open={archivedOpen}
+        onClose={() => setArchivedOpen(false)}
+        onRestored={onRefresh}
+        onToast={onToast}
+      />
     </div>
   );
 }

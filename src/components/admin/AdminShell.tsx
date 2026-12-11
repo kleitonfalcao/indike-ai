@@ -13,15 +13,18 @@ import {
   Search,
   Settings,
   Sun,
+  Wallet,
 } from 'lucide-react';
 import { Badge, Button, Card } from '@/components/ui/Primitives';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 import { Modal } from '@/components/ui/Modal';
 import { ShareLinkPanel } from '@/components/ui/ShareLinkPanel';
 import { useTheme } from '@/components/ui/ThemeProvider';
+import { AdminFooter } from '@/components/admin/AdminFooter';
 import { BatchExtractorView } from '@/components/admin/BatchExtractorView';
 import { DashboardOverview } from '@/components/admin/DashboardOverview';
 import { NetworkView } from '@/components/admin/NetworkView';
+import { PayoutsView } from '@/components/admin/PayoutsView';
 import { PersonModal } from '@/components/admin/PersonModal';
 import { SettingsView } from '@/components/admin/SettingsView';
 import {
@@ -37,7 +40,7 @@ import type {
   TenantRecord,
 } from '@/types/domain';
 
-type AdminTab = 'dashboard' | 'network' | 'campaigns' | 'settings';
+type AdminTab = 'dashboard' | 'network' | 'payouts' | 'campaigns' | 'settings';
 
 /** Main consultant admin shell: global topbar, search, modals, and 3 operational tabs. */
 export function AdminShell() {
@@ -256,6 +259,7 @@ export function AdminShell() {
             [
               ['dashboard', 'Dashboard', LayoutDashboard],
               ['network', `Rede (${Math.max(0, people.length - 1)})`, Network],
+              ['payouts', 'Pagamentos', Wallet],
               ['campaigns', 'Campanhas / Lotes', Megaphone],
               ['settings', 'Ajustes', Settings],
             ] as const
@@ -299,6 +303,19 @@ export function AdminShell() {
             installments={installments}
             searchQuery={searchQuery}
             onOpenPerson={openEditPerson}
+            onRefresh={loadAll}
+            onToast={showToast}
+          />
+        )}
+
+        {activeTab === 'payouts' && (
+          <PayoutsView
+            people={people}
+            sales={sales}
+            installments={installments}
+            onOpenPerson={openEditPerson}
+            onRefresh={loadAll}
+            onToast={showToast}
           />
         )}
 
@@ -349,6 +366,8 @@ export function AdminShell() {
           <p className="text-sm text-[var(--color-text-muted)]">Link raiz indisponível.</p>
         )}
       </Modal>
+
+      <AdminFooter tenantName={tenant.name} />
 
       {/* Live Toast */}
       {toast && (

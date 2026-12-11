@@ -81,6 +81,9 @@ export interface TenantRecord {
   created_at: string;
   updated_at: string;
   isSuperAdmin?: boolean;
+  ownerEmail?: string;
+  ownerName?: string;
+  ownerPhone?: string;
   subscription?: SubscriptionSummary;
 }
 

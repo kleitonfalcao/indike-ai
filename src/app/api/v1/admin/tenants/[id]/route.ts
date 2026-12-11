@@ -6,7 +6,14 @@ import { computeExtendedExpiryIso } from '@/lib/subscription';
 
 const adminTenantPatchSchema = z.object({
   action: z
-    .enum(['activate_year', 'extend_trial_7d', 'suspend', 'expire', 'custom'])
+    .enum([
+      'activate_year',
+      'extend_trial_7d',
+      'extend_trial_30d',
+      'suspend',
+      'expire',
+      'custom',
+    ])
     .default('custom'),
   plan_status: z.enum(['trial', 'active', 'suspended', 'expired']).optional(),
   plan_expires_at: z.string().optional(),
@@ -65,6 +72,9 @@ export async function PATCH(request: NextRequest, context: RouteContext) {
   } else if (input.action === 'extend_trial_7d') {
     updates.plan_status = 'trial';
     updates.plan_expires_at = computeExtendedExpiryIso(current.plan_expires_at, 7);
+  } else if (input.action === 'extend_trial_30d') {
+    updates.plan_status = 'trial';
+    updates.plan_expires_at = computeExtendedExpiryIso(current.plan_expires_at, 30);
   } else if (input.action === 'suspend') {
     updates.plan_status = 'suspended';
   } else if (input.action === 'expire') {

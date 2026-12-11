@@ -11,15 +11,14 @@ supabase/
   migrations/           → `001_initial_schema.sql`, `002_tenant_subscriptions.sql`, `003_prospecting_organization.sql`
 src/
   app/                  → Pages (`/`, `/portal`, `/login`, `/dashboard`, `/admin`) & `/api/v1` REST routes
-  components/ui/        → `Primitives.tsx`, `BrandLogo.tsx`, `Modal.tsx`, `ThemeProvider.tsx`, `ShareLinkPanel.tsx`
-  components/public/    → `PublicCaptureView.tsx` (`?ref=CODE`), `ReferrerPortalView.tsx` (PIN 4 dígitos)
-  components/admin/     → `AdminShell.tsx`, `DashboardOverview.tsx`, `DashboardDrilldownModals.tsx`,
-                          `NetworkView.tsx`, `NetworkDetailsGrid.tsx`, `NetworkTreePanel.tsx`, `PersonModal.tsx`,
-                          `PersonIdentityFields.tsx`, `PersonFunnelSection.tsx`, `PersonAddressFields.tsx`,
-                          `PersonSalesTab.tsx`, `SaleCreateForm.tsx`, `SettingsView.tsx`,
-                          `SettingsWhatsappSection.tsx`, `SettingsBackupSection.tsx`,
-                          `SubscriptionBanner.tsx`, `SuperAdminView.tsx`, `SuperAdminEditModal.tsx`,
-                          `BatchExtractorView.tsx`, `AssistedDispatchModal.tsx`
+  components/ui/        → `Primitives.tsx`, `BrandLogo.tsx`, `HelpGuideModal.tsx`, `Modal.tsx`, `ThemeProvider.tsx`, `ShareLinkPanel.tsx`
+  components/public/    → `PublicCaptureView.tsx` (`?ref=CODE`), `ReferrerPortalView.tsx` (PIN 4 dígitos), `HowItWorksTrigger.tsx`
+  components/admin/     → `AdminShell.tsx`, `AdminFooter.tsx`, `DashboardOverview.tsx`, `DashboardDrilldownModals.tsx`,
+                          `NetworkView.tsx`, `NetworkDetailsGrid.tsx`, `NetworkTreePanel.tsx`, `ArchivedPeopleModal.tsx`,
+                          `PayoutsView.tsx`, `PersonModal.tsx`, `PersonIdentityFields.tsx`, `PersonFunnelSection.tsx`,
+                          `PersonAddressFields.tsx`, `PersonSalesTab.tsx`, `SaleCreateForm.tsx`, `SettingsView.tsx`,
+                          `SettingsWhatsappSection.tsx`, `SettingsBackupSection.tsx`, `SubscriptionBanner.tsx`,
+                          `SuperAdminView.tsx`, `SuperAdminEditModal.tsx`, `BatchExtractorView.tsx`, `AssistedDispatchModal.tsx`
   lib/                  → `masks.ts`, `bonus.ts`, `tree.ts`, `constants.ts`, `validators.ts`,
                           `dashboardMetrics.ts`, `subscription.ts`, `batchExtractor.ts`, `design-system.ts`, `supabase/`, `server/`
   types/                → `domain.ts` (shared TypeScript interfaces)
