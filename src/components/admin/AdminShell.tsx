@@ -1,7 +1,6 @@
 'use client';
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
-import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import {
   LayoutDashboard,
@@ -13,7 +12,6 @@ import {
   Plus,
   Search,
   Settings,
-  Shield,
   Sun,
 } from 'lucide-react';
 import { Badge, Button, Card } from '@/components/ui/Primitives';
@@ -225,15 +223,6 @@ export function AdminShell() {
           </div>
 
           <div className="order-2 sm:order-3 flex items-center gap-2">
-            {tenant.isSuperAdmin && (
-              <Link
-                href="/admin"
-                className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-primary)] bg-[var(--color-primary-soft)] px-3 text-xs font-medium text-[var(--color-primary)]"
-              >
-                <Shield className="h-4 w-4" />
-                <span className="hidden md:inline">Super Admin</span>
-              </Link>
-            )}
             <Button variant="primary" onClick={openNewPerson}>
               <Plus className="h-4 w-4" />
               <span className="hidden sm:inline">Novo Cadastro</span>

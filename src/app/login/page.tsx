@@ -47,7 +47,12 @@ export default function LoginPage() {
           setError('E-mail ou senha incorretos.');
           return;
         }
-        router.push('/dashboard');
+        const nextParam = new URLSearchParams(window.location.search).get('next');
+        const safeNext =
+          nextParam && nextParam.startsWith('/') && !nextParam.startsWith('//')
+            ? nextParam
+            : '/dashboard';
+        router.push(safeNext);
         router.refresh();
       } else {
         const { data, error: signUpError } = await supabase.auth.signUp({

@@ -12,10 +12,15 @@ export function isSuperAdminEmail(email: string | null | undefined): boolean {
   const configured = process.env.SUPER_ADMIN_EMAIL ?? '';
   const allowed = configured
     .split(',')
-    .map((entry) => entry.trim().toLowerCase())
+    .map((entry) => entry.trim().replace(/^['"]|['"]$/g, '').trim().toLowerCase())
     .filter(Boolean);
   if (allowed.length === 0) return false;
   return allowed.includes(email.trim().toLowerCase());
+}
+
+/** Check whether SUPER_ADMIN_EMAIL has any non-empty value configured in this runtime. */
+export function isSuperAdminConfigured(): boolean {
+  return Boolean(process.env.SUPER_ADMIN_EMAIL?.trim());
 }
 
 export interface SuperAdminContext {
