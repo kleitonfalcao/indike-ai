@@ -241,103 +241,112 @@ export function SuperAdminView() {
               const badge = STATUS_BADGE[item.subscription.status];
               const isBusy = busyId === item.id;
               return (
-                <Card key={item.id} className="p-4 sm:p-5 space-y-3">
-                  <div className="flex flex-wrap items-start justify-between gap-3">
-                    <div className="space-y-1">
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="text-base font-semibold">{item.name}</span>
-                        <Badge tone={badge.tone}>{badge.label}</Badge>
-                        {item.subscription.daysRemaining > 0 && (
-                          <Badge tone="neutral">
-                            <Clock className="h-3 w-3" /> {item.subscription.daysRemaining} dia(s)
-                          </Badge>
-                        )}
-                      </div>
-                      <p className="text-xs text-[var(--color-text-muted)]">
-                        {item.owner_email} · Código:{' '}
-                        <code className="font-mono text-[var(--color-text)]">{item.slug}</code> ·
-                        Vence em{' '}
-                        <strong className="text-[var(--color-text)]">
-                          {formatDateBr(item.plan_expires_at)}
-                        </strong>
-                        {item.last_payment_at
-                          ? ` · Último pagamento: ${formatDateBr(item.last_payment_at)}`
-                          : ''}
-                      </p>
-                      <p className="text-xs text-[var(--color-text-muted)]">
-                        Rede: <strong>{item.people_count}</strong> pessoas · Vendas:{' '}
-                        <strong>{item.sales_count}</strong> ({formatCurrency(item.sales_volume)})
-                      </p>
-                      {item.billing_notes && (
-                        <p className="text-xs text-[var(--color-primary)]">
-                          Obs.: {item.billing_notes}
-                        </p>
+                <Card
+                  key={item.id}
+                  className="px-4 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3"
+                >
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <div className="flex flex-wrap items-center gap-2">
+                      <span className="text-sm font-semibold text-[var(--color-text)] truncate">
+                        {item.name}
+                      </span>
+                      <Badge tone={badge.tone}>{badge.label}</Badge>
+                      {item.subscription.daysRemaining > 0 && (
+                        <Badge tone="neutral">
+                          <Clock className="h-3 w-3" /> {item.subscription.daysRemaining}d
+                        </Badge>
                       )}
+                      <code className="text-[11px] font-mono text-[var(--color-text-muted)]">
+                        {item.slug}
+                      </code>
                     </div>
+                    <p className="text-xs text-[var(--color-text-muted)] truncate">
+                      {item.owner_email} · Vence{' '}
+                      <strong className="text-[var(--color-text)]">
+                        {formatDateBr(item.plan_expires_at)}
+                      </strong>
+                      {item.last_payment_at
+                        ? ` · Pago ${formatDateBr(item.last_payment_at)}`
+                        : ''}
+                      {' · '}Rede: <strong>{item.people_count}</strong> · Vendas:{' '}
+                      <strong>{item.sales_count}</strong> ({formatCurrency(item.sales_volume)})
+                    </p>
+                    {item.billing_notes && (
+                      <p className="text-xs text-[var(--color-primary)] truncate">
+                        Obs.: {item.billing_notes}
+                      </p>
+                    )}
+                  </div>
 
-                    <div className="flex flex-wrap gap-2">
+                  <div className="flex flex-wrap lg:flex-nowrap items-center gap-1.5 shrink-0">
+                    <Button
+                      variant="primary"
+                      className="px-3 text-xs whitespace-nowrap"
+                      disabled={isBusy}
+                      title="Ativar ou renovar plano anual (+365 dias)"
+                      onClick={() =>
+                        runQuickAction(
+                          item,
+                          'activate_year',
+                          `Plano anual (+365 dias) ativado para ${item.name}.`,
+                        )
+                      }
+                    >
+                      <CheckCircle2 className="h-3.5 w-3.5" />
+                      +1 Ano
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      className="px-3 text-xs whitespace-nowrap"
+                      disabled={isBusy}
+                      title="Adicionar 30 dias de degustação"
+                      onClick={() =>
+                        runQuickAction(
+                          item,
+                          'extend_trial_30d',
+                          `+30 dias de degustação liberados para ${item.name}.`,
+                        )
+                      }
+                    >
+                      <CalendarPlus className="h-3.5 w-3.5" />
+                      +30d
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      className="px-3 text-xs whitespace-nowrap"
+                      disabled={isBusy}
+                      title="Adicionar 7 dias de teste"
+                      onClick={() =>
+                        runQuickAction(
+                          item,
+                          'extend_trial_7d',
+                          `+7 dias de teste adicionados para ${item.name}.`,
+                        )
+                      }
+                    >
+                      +7d
+                    </Button>
+                    <Button
+                      variant="secondary"
+                      className="px-3 text-xs whitespace-nowrap"
+                      disabled={isBusy}
+                      onClick={() => setEditing(item)}
+                    >
+                      Editar
+                    </Button>
+                    {item.subscription.status !== 'suspended' && (
                       <Button
-                        variant="primary"
+                        variant="danger"
+                        className="px-3 text-xs whitespace-nowrap"
                         disabled={isBusy}
                         onClick={() =>
-                          runQuickAction(
-                            item,
-                            'activate_year',
-                            `Plano anual (+365 dias) ativado para ${item.name}.`,
-                          )
+                          runQuickAction(item, 'suspend', `Acesso de ${item.name} suspenso.`)
                         }
                       >
-                        <CheckCircle2 className="h-4 w-4" />
-                        +1 Ano (Pago)
+                        <PauseCircle className="h-3.5 w-3.5" />
+                        Suspender
                       </Button>
-                      <Button
-                        variant="secondary"
-                        disabled={isBusy}
-                        onClick={() =>
-                          runQuickAction(
-                            item,
-                            'extend_trial_30d',
-                            `+30 dias de degustação liberados para ${item.name}.`,
-                          )
-                        }
-                      >
-                        <CalendarPlus className="h-4 w-4" />
-                        +30d Degustação
-                      </Button>
-                      <Button
-                        variant="secondary"
-                        disabled={isBusy}
-                        onClick={() =>
-                          runQuickAction(
-                            item,
-                            'extend_trial_7d',
-                            `+7 dias de teste adicionados para ${item.name}.`,
-                          )
-                        }
-                      >
-                        <CalendarPlus className="h-4 w-4" />
-                        +7d Trial
-                      </Button>
-                      <Button
-                        variant="secondary"
-                        disabled={isBusy}
-                        onClick={() => setEditing(item)}
-                      >
-                        Editar
-                      </Button>
-                      {item.subscription.status !== 'suspended' && (
-                        <Button
-                          variant="danger"
-                          disabled={isBusy}
-                          onClick={() =>
-                            runQuickAction(item, 'suspend', `Acesso de ${item.name} suspenso.`)
-                          }
-                        >
-                          <PauseCircle className="h-4 w-4" />
-                          Suspender
-                        </Button>
-                      )}
-                    </div>
+                    )}
                   </div>
                 </Card>
               );
