@@ -18,6 +18,10 @@ import {
   type DrilldownKey,
 } from '@/components/admin/DashboardDrilldownModals';
 import {
+  TodayAlertsBar,
+  type DailyAlertsSummary,
+} from '@/components/admin/TodayAlertsBar';
+import {
   computeDashboardMetrics,
   type PeriodFilter,
   type PeriodFilterMode,
@@ -36,7 +40,9 @@ interface DashboardOverviewProps {
   sales: SaleRecord[];
   installments: BonusInstallmentRecord[];
   visibleKpis: VisibleKpis;
+  dailyAlerts: DailyAlertsSummary;
   onOpenPerson: (person: PersonRecord) => void;
+  onGoToPayouts: () => void;
 }
 
 const MONTH_NAMES = [
@@ -50,7 +56,9 @@ export function DashboardOverview({
   sales,
   installments,
   visibleKpis,
+  dailyAlerts,
   onOpenPerson,
+  onGoToPayouts,
 }: DashboardOverviewProps) {
   const now = new Date();
   const [period, setPeriod] = useState<PeriodFilter>({
@@ -69,6 +77,14 @@ export function DashboardOverview({
 
   return (
     <div className="space-y-6">
+      <TodayAlertsBar
+        alerts={dailyAlerts}
+        onGoToPayouts={onGoToPayouts}
+        onGoToQueue={() => {
+          document.getElementById('prospecting-queue')?.scrollIntoView({ behavior: 'smooth' });
+        }}
+      />
+
       <Card className="p-4 flex flex-wrap items-center justify-between gap-3">
         <div className="flex flex-wrap gap-2" role="group" aria-label="Filtro de período">
           {(
@@ -230,7 +246,7 @@ export function DashboardOverview({
         )}
       </section>
 
-      <section className="space-y-3">
+      <section id="prospecting-queue" className="space-y-3">
         <div className="flex items-center justify-between">
           <div>
             <h2 className="text-base font-semibold text-[var(--color-text)]">

@@ -31,6 +31,7 @@ import {
   SubscriptionBanner,
   SubscriptionLockScreen,
 } from '@/components/admin/SubscriptionBanner';
+import { computeDailyAlerts } from '@/components/admin/TodayAlertsBar';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 import { computeLevelsMap } from '@/lib/tree';
 import type {
@@ -121,6 +122,10 @@ export function AdminShell() {
   }, [loadAll]);
 
   const levelsMap = useMemo(() => computeLevelsMap(people), [people]);
+  const dailyAlerts = useMemo(
+    () => computeDailyAlerts(people, installments),
+    [people, installments],
+  );
   const rootPerson = useMemo(
     () => people.find((p) => p.is_root || p.id === tenant?.root_person_id) ?? null,
     [people, tenant],
@@ -257,13 +262,19 @@ export function AdminShell() {
         <nav aria-label="Navegação do painel" className="mx-auto flex max-w-6xl overflow-x-auto gap-1 px-4">
           {(
             [
-              ['dashboard', 'Dashboard', LayoutDashboard],
-              ['network', `Rede (${Math.max(0, people.length - 1)})`, Network],
-              ['payouts', 'Pagamentos', Wallet],
-              ['campaigns', 'Campanhas / Lotes', Megaphone],
-              ['settings', 'Ajustes', Settings],
+              [
+                'dashboard',
+                'Dashboard',
+                LayoutDashboard,
+                dailyAlerts.dueFollowupsCount + dailyAlerts.uncontactedBuyersCount,
+                'warning',
+              ],
+              ['network', `Rede (${Math.max(0, people.length - 1)})`, Network, 0, 'neutral'],
+              ['payouts', 'Pagamentos', Wallet, dailyAlerts.totalUrgentPayouts, 'error'],
+              ['campaigns', 'Campanhas / Lotes', Megaphone, 0, 'neutral'],
+              ['settings', 'Ajustes', Settings, 0, 'neutral'],
             ] as const
-          ).map(([tabKey, label, Icon]) => (
+          ).map(([tabKey, label, Icon, alertCount, tone]) => (
             <button
               key={tabKey}
               type="button"
@@ -276,6 +287,9 @@ export function AdminShell() {
             >
               <Icon className="h-4 w-4" />
               {label}
+              {alertCount > 0 && (
+                <Badge tone={tone === 'error' ? 'error' : 'warning'}>{alertCount}</Badge>
+              )}
             </button>
           ))}
         </nav>
@@ -292,7 +306,9 @@ export function AdminShell() {
             sales={sales}
             installments={installments}
             visibleKpis={tenant.settings.visibleKpis}
+            dailyAlerts={dailyAlerts}
             onOpenPerson={openEditPerson}
+            onGoToPayouts={() => setActiveTab('payouts')}
           />
         )}
 

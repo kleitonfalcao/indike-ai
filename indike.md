@@ -18,7 +18,8 @@ src/
                           `PayoutsView.tsx`, `PersonModal.tsx`, `PersonIdentityFields.tsx`, `PersonFunnelSection.tsx`,
                           `PersonAddressFields.tsx`, `PersonSalesTab.tsx`, `SaleCreateForm.tsx`, `SettingsView.tsx`,
                           `SettingsWhatsappSection.tsx`, `SettingsBackupSection.tsx`, `SubscriptionBanner.tsx`,
-                          `SuperAdminView.tsx`, `SuperAdminEditModal.tsx`, `BatchExtractorView.tsx`, `AssistedDispatchModal.tsx`
+                          `SuperAdminView.tsx`, `SuperAdminEditModal.tsx`, `TodayAlertsBar.tsx`,
+                          `BatchExtractorView.tsx`, `AssistedDispatchModal.tsx`
   lib/                  → `masks.ts`, `bonus.ts`, `tree.ts`, `constants.ts`, `validators.ts`,
                           `dashboardMetrics.ts`, `subscription.ts`, `batchExtractor.ts`, `design-system.ts`, `supabase/`, `server/`
   types/                → `domain.ts` (shared TypeScript interfaces)

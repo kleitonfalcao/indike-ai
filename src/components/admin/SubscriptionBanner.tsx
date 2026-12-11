@@ -29,7 +29,7 @@ interface SubscriptionBannerProps {
 
 /** Subtle top warning banner when consultant is in trial/degustação or within 15 days of expiration. */
 export function SubscriptionBanner({ tenant, subscription }: SubscriptionBannerProps) {
-  if (subscription.isBlocked) return null;
+  if (tenant.isSuperAdmin || subscription.isBlocked) return null;
   if (subscription.status !== 'trial' && !subscription.isExpiringSoon) return null;
 
   const waUrl = buildRenewalWhatsappUrl(tenant);
