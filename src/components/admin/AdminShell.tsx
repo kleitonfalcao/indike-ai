@@ -7,6 +7,7 @@ import {
   LayoutDashboard,
   Link2,
   LogOut,
+  Megaphone,
   Moon,
   Network,
   Plus,
@@ -20,6 +21,7 @@ import { BrandLogo } from '@/components/ui/BrandLogo';
 import { Modal } from '@/components/ui/Modal';
 import { ShareLinkPanel } from '@/components/ui/ShareLinkPanel';
 import { useTheme } from '@/components/ui/ThemeProvider';
+import { BatchExtractorView } from '@/components/admin/BatchExtractorView';
 import { DashboardOverview } from '@/components/admin/DashboardOverview';
 import { NetworkView } from '@/components/admin/NetworkView';
 import { PersonModal } from '@/components/admin/PersonModal';
@@ -37,7 +39,7 @@ import type {
   TenantRecord,
 } from '@/types/domain';
 
-type AdminTab = 'dashboard' | 'network' | 'settings';
+type AdminTab = 'dashboard' | 'network' | 'campaigns' | 'settings';
 
 /** Main consultant admin shell: global topbar, search, modals, and 3 operational tabs. */
 export function AdminShell() {
@@ -260,11 +262,12 @@ export function AdminShell() {
         </div>
 
         {/* Navigation Tabs */}
-        <nav aria-label="Navegação do painel" className="mx-auto flex max-w-6xl gap-1 px-4">
+        <nav aria-label="Navegação do painel" className="mx-auto flex max-w-6xl overflow-x-auto gap-1 px-4">
           {(
             [
               ['dashboard', 'Dashboard', LayoutDashboard],
               ['network', `Rede (${Math.max(0, people.length - 1)})`, Network],
+              ['campaigns', 'Campanhas / Lotes', Megaphone],
               ['settings', 'Ajustes', Settings],
             ] as const
           ).map(([tabKey, label, Icon]) => (
@@ -272,7 +275,7 @@ export function AdminShell() {
               key={tabKey}
               type="button"
               onClick={() => setActiveTab(tabKey)}
-              className={`inline-flex min-h-[44px] items-center gap-2 border-b-2 px-4 text-sm font-medium cursor-pointer ${
+              className={`inline-flex shrink-0 min-h-[44px] items-center gap-2 border-b-2 px-4 text-sm font-medium cursor-pointer ${
                 activeTab === tabKey
                   ? 'border-[var(--color-primary)] text-[var(--color-primary)]'
                   : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text)]'
@@ -307,6 +310,15 @@ export function AdminShell() {
             installments={installments}
             searchQuery={searchQuery}
             onOpenPerson={openEditPerson}
+          />
+        )}
+
+        {activeTab === 'campaigns' && (
+          <BatchExtractorView
+            people={people}
+            tenant={tenant}
+            onRefresh={loadAll}
+            onToast={showToast}
           />
         )}
 

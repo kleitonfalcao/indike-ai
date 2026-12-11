@@ -127,7 +127,12 @@ export function SettingsView({ tenant, onRefresh, onToast }: SettingsViewProps) 
           </Card>
 
           <Card className="p-5 space-y-4">
-            <h3 className="text-base font-semibold">Regra Geral de Bonificação</h3>
+            <div>
+              <h3 className="text-base font-semibold">Regra Geral de Bonificação (Padrão)</h3>
+              <p className="text-xs text-[var(--color-text-muted)]">
+                Vem pré-selecionada automaticamente em toda nova venda — você continua podendo personalizar venda por venda.
+              </p>
+            </div>
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
               <SelectField
                 label="Modo padrão"

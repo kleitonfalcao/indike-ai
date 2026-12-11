@@ -18,9 +18,10 @@ src/
                           `PersonIdentityFields.tsx`, `PersonFunnelSection.tsx`, `PersonAddressFields.tsx`,
                           `PersonSalesTab.tsx`, `SaleCreateForm.tsx`, `SettingsView.tsx`,
                           `SettingsWhatsappSection.tsx`, `SettingsBackupSection.tsx`,
-                          `SubscriptionBanner.tsx`, `SuperAdminView.tsx`, `SuperAdminEditModal.tsx`
+                          `SubscriptionBanner.tsx`, `SuperAdminView.tsx`, `SuperAdminEditModal.tsx`,
+                          `BatchExtractorView.tsx`, `AssistedDispatchModal.tsx`
   lib/                  → `masks.ts`, `bonus.ts`, `tree.ts`, `constants.ts`, `validators.ts`,
-                          `dashboardMetrics.ts`, `subscription.ts`, `design-system.ts`, `supabase/`, `server/`
+                          `dashboardMetrics.ts`, `subscription.ts`, `batchExtractor.ts`, `design-system.ts`, `supabase/`, `server/`
   types/                → `domain.ts` (shared TypeScript interfaces)
   styles/               → `design-system.css` (Mineral Graphite & Copper tokens, light/dark)
 
@@ -37,6 +38,7 @@ POST /api/v1/public/register → Public lead/referrer capture with deduplication
 POST /api/v1/public/portal   → Referrer PIN auth & anonymized network/bonus summary
 GET/PATCH /api/v1/tenant     → Consultant tenant auto-provisioning & White-Label settings
 GET/POST /api/v1/people      → List & create participants
+POST /api/v1/people/batch-contact → Mark campaign batch as contacted (anti-spam cooldown)
 GET/PATCH/DELETE /api/v1/people/[id] → Edit participant, promote consultant, soft delete
 GET/POST /api/v1/sales       → List & register sales (1:N) + 1x–12x installments
 PATCH/DELETE /api/v1/sales/[id] → Update quota status (active/paused/cancelled/paid_off)
