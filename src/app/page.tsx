@@ -2,7 +2,7 @@ import type { Metadata } from 'next';
 import Link from 'next/link';
 import { KeyRound, ShieldCheck } from 'lucide-react';
 import { createSupabaseAdminClient } from '@/lib/supabase/server';
-import { DEFAULT_TENANT_SETTINGS, resolveActiveObjectives } from '@/lib/constants';
+import { DEFAULT_TENANT_SETTINGS, resolveActiveObjectives, SUPPORT_MAILTO } from '@/lib/constants';
 import { PublicCaptureView } from '@/components/public/PublicCaptureView';
 import { HowItWorksTrigger } from '@/components/public/HowItWorksTrigger';
 import { Badge, Card } from '@/components/ui/Primitives';
@@ -173,6 +173,9 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             <Link href="/cookies" className="hover:underline">
               Cookies
             </Link>
+            <a href={SUPPORT_MAILTO} className="font-medium text-[var(--color-primary)] hover:underline">
+              Suporte
+            </a>
           </nav>
           <p>© {new Date().getFullYear()} Indike · Plataforma independente de gestão de indicações.</p>
         </footer>

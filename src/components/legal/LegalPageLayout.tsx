@@ -3,6 +3,7 @@ import type { ReactNode } from 'react';
 import { ArrowLeft } from 'lucide-react';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 import { Card } from '@/components/ui/Primitives';
+import { SUPPORT_MAILTO } from '@/lib/constants';
 
 interface LegalPageLayoutProps {
   title: string;
@@ -76,8 +77,17 @@ export function LegalPageLayout({
         </Card>
       </main>
 
-      <footer className="border-t border-[var(--color-border)] bg-[var(--color-surface)] py-5 text-center text-xs text-[var(--color-text-muted)] px-4">
-        © {new Date().getFullYear()} Indike · Plataforma independente de gestão de indicações — não é MMN e não substitui administradoras de consórcio.
+      <footer className="border-t border-[var(--color-border)] bg-[var(--color-surface)] py-5 text-center text-xs text-[var(--color-text-muted)] px-4 space-y-1.5">
+        <p>
+          © {new Date().getFullYear()} Indike · Plataforma independente de gestão de indicações —
+          não é MMN e não substitui administradoras de consórcio.
+        </p>
+        <p>
+          Precisa de ajuda?{' '}
+          <a href={SUPPORT_MAILTO} className="font-medium text-[var(--color-primary)] underline">
+            Suporte
+          </a>
+        </p>
       </footer>
     </div>
   );

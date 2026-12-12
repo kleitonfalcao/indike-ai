@@ -10,10 +10,10 @@
 supabase/
   migrations/           → `001_initial_schema.sql`, `002_tenant_subscriptions.sql`, `003_prospecting_organization.sql`
 src/
-  app/                  → Pages (`/`, `/portal`, `/login`, `/dashboard`, `/admin`, `/privacidade`, `/termos`, `/cookies`, `/faq`) & `/api/v1` REST routes
+  app/                  → Pages (`/`, `/portal`, `/login`, `/redefinir-senha`, `/dashboard`, `/admin`, `/privacidade`, `/termos`, `/cookies`, `/faq`) & `/api/v1` REST routes
   components/legal/     → `LegalPageLayout.tsx`, `FaqAccordion.tsx` (LGPD legal pages & FAQ)
-  components/ui/        → `Primitives.tsx`, `BrandLogo.tsx`, `HelpGuideModal.tsx`, `Modal.tsx`, `ThemeProvider.tsx`, `ShareLinkPanel.tsx`
-  components/public/    → `PublicCaptureView.tsx` (`?ref=CODE`), `ReferrerPortalView.tsx` (PIN 4 dígitos), `HowItWorksTrigger.tsx`
+  components/ui/        → `Primitives.tsx`, `PasswordField.tsx`, `BrandLogo.tsx`, `HelpGuideModal.tsx`, `Modal.tsx`, `ThemeProvider.tsx`, `ShareLinkPanel.tsx`
+  components/public/    → `PublicCaptureView.tsx` (`?ref=CODE`), `PublicCaptureSuccess.tsx`, `ReferrerPortalView.tsx` (PIN 4 dígitos), `HowItWorksTrigger.tsx`
   components/admin/     → `AdminShell.tsx`, `AdminTopbar.tsx`, `AdminFooter.tsx`, `DashboardOverview.tsx`, `DashboardDrilldownModals.tsx`,
                           `ProspectingQueueSection.tsx`, `NetworkView.tsx`, `NetworkDetailsGrid.tsx`, `NetworkTreePanel.tsx`,
                           `ArchivedPeopleModal.tsx`, `PayoutsView.tsx`, `PersonModal.tsx`, `PersonIdentityFields.tsx`,
@@ -29,7 +29,8 @@ src/
 ## Routes / Pages
 GET  /                       → Public capture (`?ref=CODE` + Open Graph) or Indike entry page
 GET  /portal                 → Referrer self-service portal (WhatsApp + 4-digit PIN)
-GET  /login                  → Consultant login & first-access signup
+GET  /login                  → Consultant login, signup & forgot-password email trigger
+GET  /redefinir-senha        → Consultant password reset screen (from Supabase Auth email link)
 GET  /dashboard              → Consultant admin panel (Dashboard, Network, Settings)
 GET  /admin                  → Super Admin console (all tenants, annual activation, trial/suspend)
 GET  /privacidade            → LGPD Privacy Policy

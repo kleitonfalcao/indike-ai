@@ -1,5 +1,6 @@
 import type { Metadata } from 'next';
 import { LegalPageLayout } from '@/components/legal/LegalPageLayout';
+import { SUPPORT_MAILTO } from '@/lib/constants';
 
 export const metadata: Metadata = {
   title: 'Política de Privacidade (LGPD) — Indike',
@@ -77,8 +78,12 @@ export default function PrivacyPolicyPage() {
           Você pode solicitar a qualquer momento: confirmação da existência de tratamento, acesso,
           correção de dados incompletos, anonimização ou eliminação de dados tratados com
           consentimento, portabilidade (exportação JSON/CSV) e revogação do consentimento. Os
-          pedidos podem ser direcionados diretamente ao consultor responsável pela operação ou ao
-          canal oficial de suporte/privacidade do Indike.
+          pedidos podem ser direcionados diretamente ao consultor responsável pela operação ou pelo
+          nosso canal oficial de{' '}
+          <a href={SUPPORT_MAILTO} className="font-medium text-[var(--color-primary)] underline">
+            Suporte e Privacidade
+          </a>
+          .
         </p>
       </section>
     </LegalPageLayout>

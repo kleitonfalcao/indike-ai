@@ -7,6 +7,9 @@ import type {
   WhatsappTemplate,
 } from '@/types/domain';
 
+export const SUPPORT_EMAIL = 'kleitonbfalcao@gmail.com';
+export const SUPPORT_MAILTO = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Suporte Indike')}`;
+
 export const DEFAULT_CREDIT_OBJECTIVES: CreditObjectiveItem[] = [
   {
     id: 'obj-imoveis',

@@ -5,6 +5,7 @@ import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { AlertTriangle, Lock, Moon, Sun } from 'lucide-react';
 import { Badge, Button, Card, InputField } from '@/components/ui/Primitives';
+import { PasswordField } from '@/components/ui/PasswordField';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 import { useTheme } from '@/components/ui/ThemeProvider';
 import {
@@ -17,7 +18,7 @@ export default function LoginPage() {
   const { theme, toggleTheme } = useTheme();
   const configured = isSupabaseConfigured();
 
-  const [mode, setMode] = useState<'login' | 'signup'>('login');
+  const [mode, setMode] = useState<'login' | 'signup' | 'forgot'>('login');
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -36,7 +37,7 @@ export default function LoginPage() {
       return;
     }
 
-    if (!acceptedLegal) {
+    if (mode !== 'forgot' && !acceptedLegal) {
       setError('Marque a caixa de aceite dos Termos de Uso, Privacidade e Cookies para continuar.');
       return;
     }
@@ -44,6 +45,20 @@ export default function LoginPage() {
     setIsLoading(true);
     try {
       const supabase = createSupabaseBrowserClient();
+      if (mode === 'forgot') {
+        const redirectTo = `${window.location.origin}/redefinir-senha`;
+        const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
+          redirectTo,
+        });
+        if (resetError) {
+          setError('Não foi possível enviar o link de recuperação. Confira o e-mail e tente novamente.');
+          return;
+        }
+        setInfo(
+          'Se este e-mail estiver cadastrado, enviamos um link de recuperação. Confira sua caixa de entrada e a pasta de spam.',
+        );
+        return;
+      }
       if (mode === 'login') {
         const { error: signInError } = await supabase.auth.signInWithPassword({
           email: email.trim(),
@@ -129,12 +144,18 @@ export default function LoginPage() {
               <Lock className="h-5 w-5" />
             </div>
             <h1 className="text-xl font-bold text-[var(--color-text)]">
-              {mode === 'login' ? 'Entrar no painel' : 'Criar conta de consultor'}
+              {mode === 'login'
+                ? 'Entrar no painel'
+                : mode === 'signup'
+                  ? 'Criar conta de consultor'
+                  : 'Recuperar senha'}
             </h1>
             <p className="text-sm text-[var(--color-text-muted)]">
               {mode === 'login'
                 ? 'Gerencie sua árvore de indicações, vendas e bonificações.'
-                : 'No primeiro acesso seu ambiente Indike e link raiz são criados automaticamente.'}
+                : mode === 'signup'
+                  ? 'No primeiro acesso seu ambiente Indike e link raiz são criados automaticamente.'
+                  : 'Informe seu e-mail cadastrado para receber o link de redefinição de senha.'}
             </p>
           </div>
 
@@ -159,59 +180,79 @@ export default function LoginPage() {
               required
             />
 
-            <InputField
-              label="Senha"
-              type="password"
-              placeholder="Mínimo 6 caracteres"
-              value={password}
-              onChange={(e) => setPassword(e.target.value)}
-              autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
-              minLength={6}
-              required
-            />
+            {mode !== 'forgot' && (
+              <div className="space-y-1.5">
+                <PasswordField
+                  label="Senha"
+                  placeholder="Mínimo 6 caracteres"
+                  value={password}
+                  onChange={(e) => setPassword(e.target.value)}
+                  autoComplete={mode === 'login' ? 'current-password' : 'new-password'}
+                  minLength={6}
+                  required
+                />
+                {mode === 'login' && (
+                  <div className="flex justify-end">
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setMode('forgot');
+                        setError('');
+                        setInfo('');
+                      }}
+                      className="text-xs font-medium text-[var(--color-primary)] hover:underline cursor-pointer py-1"
+                    >
+                      Esqueci minha senha
+                    </button>
+                  </div>
+                )}
+              </div>
+            )}
 
-            <label className="flex items-start gap-3 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-3 text-xs text-[var(--color-text-muted)] cursor-pointer">
-              <input
-                type="checkbox"
-                checked={acceptedLegal}
-                onChange={(e) => {
-                  setAcceptedLegal(e.target.checked);
-                  if (e.target.checked && error.includes('Termos de Uso')) setError('');
-                }}
-                required
-                className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-primary)]"
-              />
-              <span className="leading-relaxed">
-                Li e concordo com os{' '}
-                <Link
-                  href="/termos"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-medium text-[var(--color-primary)] underline"
-                >
-                  Termos de Uso
-                </Link>
-                , a{' '}
-                <Link
-                  href="/privacidade"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-medium text-[var(--color-primary)] underline"
-                >
-                  Política de Privacidade (LGPD)
-                </Link>{' '}
-                e a{' '}
-                <Link
-                  href="/cookies"
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="font-medium text-[var(--color-primary)] underline"
-                >
-                  Política de Cookies
-                </Link>
-                .
-              </span>
-            </label>
+            {mode !== 'forgot' && (
+              <label className="flex items-start gap-3 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-3 text-xs text-[var(--color-text-muted)] cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={acceptedLegal}
+                  onChange={(e) => {
+                    setAcceptedLegal(e.target.checked);
+                    if (e.target.checked && error.includes('Termos de Uso')) setError('');
+                  }}
+                  required
+                  className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-primary)]"
+                />
+                <span className="leading-relaxed">
+                  Li e concordo com os{' '}
+                  <Link
+                    href="/termos"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-[var(--color-primary)] underline"
+                  >
+                    Termos de Uso
+                  </Link>
+                  , a{' '}
+                  <Link
+                    href="/privacidade"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-[var(--color-primary)] underline"
+                  >
+                    Política de Privacidade (LGPD)
+                  </Link>{' '}
+                  e a{' '}
+                  <Link
+                    href="/cookies"
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="font-medium text-[var(--color-primary)] underline"
+                  >
+                    Política de Cookies
+                  </Link>
+                  .
+                </span>
+              </label>
+            )}
 
             {error && (
               <div
@@ -233,7 +274,9 @@ export default function LoginPage() {
                 ? 'Aguarde...'
                 : mode === 'login'
                   ? 'Entrar no painel'
-                  : 'Criar minha conta'}
+                  : mode === 'signup'
+                    ? 'Criar minha conta'
+                    : 'Enviar link de recuperação'}
             </Button>
           </form>
 
@@ -249,7 +292,7 @@ export default function LoginPage() {
             >
               {mode === 'login'
                 ? 'Primeiro acesso? Criar conta do consultor'
-                : 'Já tenho conta — fazer login'}
+                : 'Voltar para o login'}
             </button>
             <Link href="/portal" className="text-xs text-[var(--color-text-muted)] underline">
               Sou indicador — entrar com PIN de 4 dígitos

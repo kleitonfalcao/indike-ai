@@ -3,7 +3,6 @@
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import {
-  CheckCircle2,
   Gift,
   KeyRound,
   Moon,
@@ -12,8 +11,12 @@ import {
   TrendingUp,
 } from 'lucide-react';
 import { Button, Card, InputField, SelectField } from '@/components/ui/Primitives';
+import { PasswordField } from '@/components/ui/PasswordField';
 import { BrandLogo } from '@/components/ui/BrandLogo';
-import { ShareLinkPanel } from '@/components/ui/ShareLinkPanel';
+import {
+  PublicCaptureSuccess,
+  type RegistrationResult,
+} from '@/components/public/PublicCaptureSuccess';
 import { useTheme } from '@/components/ui/ThemeProvider';
 import { CREDIT_RANGES } from '@/lib/constants';
 import {
@@ -22,23 +25,10 @@ import {
   isValidBrazilianPhone,
   isValidPin,
 } from '@/lib/masks';
-import type {
-  PersonIntent,
-  PublicReferrerInfo,
-  WhatsappTemplate,
-} from '@/types/domain';
+import type { PersonIntent, PublicReferrerInfo } from '@/types/domain';
 
 interface PublicCaptureViewProps {
   referrer: PublicReferrerInfo;
-}
-
-interface RegistrationResult {
-  referralCode: string;
-  firstName: string;
-  tenantName: string;
-  companyName?: string;
-  isDuplicate: boolean;
-  whatsappTemplates: WhatsappTemplate[];
 }
 
 /** Frictionless ?ref=CODE public capture with intent bifurcation and 4-digit PIN. */
@@ -153,40 +143,7 @@ export function PublicCaptureView({ referrer }: PublicCaptureViewProps) {
         </header>
 
         {result ? (
-          <section className="space-y-5">
-            <Card className="p-6 space-y-3">
-              <div className="flex items-center gap-3">
-                <CheckCircle2 className="h-7 w-7 shrink-0 text-[var(--color-success)]" />
-                <div>
-                  <h1 className="text-xl font-bold text-[var(--color-text)]">
-                    {result.isDuplicate
-                      ? `Bem-vindo de volta, ${result.firstName}!`
-                      : `Pronto, ${result.firstName}! Seu link está ativo.`}
-                  </h1>
-                  <p className="text-sm text-[var(--color-text-muted)]">
-                    {result.isDuplicate
-                      ? 'Seu WhatsApp já estava cadastrado. Mantivemos seu código original.'
-                      : 'Compartilhe com conhecidos no WhatsApp e ganhe bônus direto no Pix quando a venda fechar.'}
-                  </p>
-                </div>
-              </div>
-              <p className="rounded-[var(--radius-md)] bg-[var(--color-surface-elevated)] px-3.5 py-2.5 text-xs text-[var(--color-text-muted)]">
-                Guarde seu <strong className="text-[var(--color-text)]">PIN de 4 dígitos</strong>: você pode voltar em{' '}
-                <Link href="/portal" className="underline">
-                  Área do Indicador
-                </Link>{' '}
-                a qualquer momento para pegar este link e acompanhar suas bonificações.
-              </p>
-            </Card>
-
-            <ShareLinkPanel
-              referralCode={result.referralCode}
-              ownerName={result.firstName}
-              tenantName={result.tenantName}
-              companyName={result.companyName}
-              templates={result.whatsappTemplates}
-            />
-          </section>
+          <PublicCaptureSuccess result={result} />
         ) : (
           <section className="space-y-5">
             <div className="space-y-2">
@@ -278,9 +235,8 @@ export function PublicCaptureView({ referrer }: PublicCaptureViewProps) {
                   required
                 />
 
-                <InputField
+                <PasswordField
                   label="PIN de acesso (apenas 4 números) *"
-                  type="password"
                   inputMode="numeric"
                   maxLength={4}
                   placeholder="Ex.: 1234"
@@ -288,6 +244,8 @@ export function PublicCaptureView({ referrer }: PublicCaptureViewProps) {
                   onChange={(e) => setPin(formatPin(e.target.value))}
                   onBlur={() => handleBlur('pin', pin)}
                   hint="É só um PIN curto de 4 números — não precisa criar senha grande. Usado para recuperar seu link depois."
+                  revealLabel="Mostrar PIN"
+                  hideLabel="Ocultar PIN"
                   error={errors.pin}
                   required
                 />

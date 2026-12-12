@@ -4,6 +4,7 @@ import { useState } from 'react';
 import Link from 'next/link';
 import { BookOpen, HelpCircle } from 'lucide-react';
 import { HelpGuideModal } from '@/components/ui/HelpGuideModal';
+import { SUPPORT_MAILTO } from '@/lib/constants';
 
 interface AdminFooterProps {
   tenantName: string;
@@ -59,6 +60,9 @@ export function AdminFooter({ tenantName }: AdminFooterProps) {
               <Link href="/cookies" target="_blank" rel="noopener noreferrer" className="hover:underline">
                 Cookies
               </Link>
+              <a href={SUPPORT_MAILTO} className="font-medium text-[var(--color-primary)] hover:underline">
+                Suporte
+              </a>
             </nav>
           </div>
         </div>

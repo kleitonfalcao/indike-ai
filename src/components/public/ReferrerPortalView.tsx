@@ -2,8 +2,9 @@
 
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, KeyRound, Moon, Sun, Users, Wallet } from 'lucide-react';
+import { ArrowLeft, Check, Copy, KeyRound, Moon, Sun, Users, Wallet } from 'lucide-react';
 import { Badge, Button, Card, InputField } from '@/components/ui/Primitives';
+import { PasswordField } from '@/components/ui/PasswordField';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 import { ShareLinkPanel } from '@/components/ui/ShareLinkPanel';
 import { useTheme } from '@/components/ui/ThemeProvider';
@@ -28,6 +29,20 @@ export function ReferrerPortalView({ initialRef }: ReferrerPortalViewProps) {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [summary, setSummary] = useState<ReferrerPortalSummary | null>(null);
+  const [showPinHelp, setShowPinHelp] = useState(false);
+  const [copiedHelpMsg, setCopiedHelpMsg] = useState(false);
+
+  async function handleCopyPinRequest() {
+    const msg =
+      'Oi! Esqueci meu PIN de 4 dígitos para entrar na Área do Indicador do Indike. Pode redefinir um novo PIN pra mim na minha ficha, por favor?';
+    try {
+      await navigator.clipboard.writeText(msg);
+      setCopiedHelpMsg(true);
+      setTimeout(() => setCopiedHelpMsg(false), 2500);
+    } catch {
+      setCopiedHelpMsg(false);
+    }
+  }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -162,15 +177,16 @@ export function ReferrerPortalView({ initialRef }: ReferrerPortalViewProps) {
                 required
               />
 
-              <InputField
+              <PasswordField
                 label="PIN de 4 números"
-                type="password"
                 inputMode="numeric"
                 maxLength={4}
                 placeholder="Ex.: 1234"
                 value={pin}
                 onChange={(e) => setPin(formatPin(e.target.value))}
                 hint="Apenas os 4 números criados no seu cadastro."
+                revealLabel="Mostrar PIN"
+                hideLabel="Ocultar PIN"
                 required
               />
 
@@ -187,6 +203,47 @@ export function ReferrerPortalView({ initialRef }: ReferrerPortalViewProps) {
                 {isLoading ? 'Verificando...' : 'Acessar meu link e bônus'}
               </Button>
             </form>
+
+            <div className="border-t border-[var(--color-border)] pt-3 text-center space-y-3">
+              <button
+                type="button"
+                onClick={() => setShowPinHelp((prev) => !prev)}
+                className="min-h-[40px] text-xs font-medium text-[var(--color-primary)] hover:underline cursor-pointer"
+              >
+                {showPinHelp ? 'Ocultar ajuda de PIN' : 'Esqueci meu PIN de 4 números'}
+              </button>
+
+              {showPinHelp && (
+                <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-3.5 text-left text-xs text-[var(--color-text-muted)] space-y-2.5">
+                  <p className="text-[var(--color-text)] font-medium">
+                    Como redefinir seu PIN em segundos:
+                  </p>
+                  <p className="leading-relaxed">
+                    Para sua segurança (e porque seu acesso não exige e-mail), o consultor
+                    responsável pode definir um novo PIN de 4 números diretamente na sua ficha e te
+                    enviar pelo WhatsApp.
+                  </p>
+                  <Button
+                    type="button"
+                    variant="secondary"
+                    fullWidth
+                    onClick={handleCopyPinRequest}
+                  >
+                    {copiedHelpMsg ? (
+                      <>
+                        <Check className="h-4 w-4 text-[var(--color-success)]" />
+                        Mensagem copiada! Cole no WhatsApp do consultor
+                      </>
+                    ) : (
+                      <>
+                        <Copy className="h-4 w-4" />
+                        Copiar mensagem para pedir novo PIN
+                      </>
+                    )}
+                  </Button>
+                </div>
+              )}
+            </div>
           </Card>
         )}
       </div>
