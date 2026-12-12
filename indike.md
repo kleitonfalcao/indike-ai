@@ -10,7 +10,8 @@
 supabase/
   migrations/           → `001_initial_schema.sql`, `002_tenant_subscriptions.sql`, `003_prospecting_organization.sql`
 src/
-  app/                  → Pages (`/`, `/portal`, `/login`, `/dashboard`, `/admin`) & `/api/v1` REST routes
+  app/                  → Pages (`/`, `/portal`, `/login`, `/dashboard`, `/admin`, `/privacidade`, `/termos`, `/cookies`, `/faq`) & `/api/v1` REST routes
+  components/legal/     → `LegalPageLayout.tsx`, `FaqAccordion.tsx` (LGPD legal pages & FAQ)
   components/ui/        → `Primitives.tsx`, `BrandLogo.tsx`, `HelpGuideModal.tsx`, `Modal.tsx`, `ThemeProvider.tsx`, `ShareLinkPanel.tsx`
   components/public/    → `PublicCaptureView.tsx` (`?ref=CODE`), `ReferrerPortalView.tsx` (PIN 4 dígitos), `HowItWorksTrigger.tsx`
   components/admin/     → `AdminShell.tsx`, `AdminTopbar.tsx`, `AdminFooter.tsx`, `DashboardOverview.tsx`, `DashboardDrilldownModals.tsx`,
@@ -31,6 +32,10 @@ GET  /portal                 → Referrer self-service portal (WhatsApp + 4-digi
 GET  /login                  → Consultant login & first-access signup
 GET  /dashboard              → Consultant admin panel (Dashboard, Network, Settings)
 GET  /admin                  → Super Admin console (all tenants, annual activation, trial/suspend)
+GET  /privacidade            → LGPD Privacy Policy
+GET  /termos                 → Terms of Use (1-to-1 direct referral SaaS, not MMN)
+GET  /cookies                → Cookie Policy (strictly necessary cookies only)
+GET  /faq                    → Frequently Asked Questions (Consultants & Referrers)
 GET  /api/v1/admin/tenants   → Super Admin list tenants with usage metrics
 PATCH /api/v1/admin/tenants/[id] → Super Admin +1 year / +7d trial / suspend / custom notes
 GET  /api/v1/public/referrer → Safe public metadata for `?ref=CODE`
@@ -57,4 +62,4 @@ supabase/migrations/001_initial_schema.sql → Multi-tenant schema, indexes & RL
 ## Database Tables
 tenants · people · sales · bonus_installments
 
-## Last updated: 2026-12-11
+## Last updated: 2026-12-12

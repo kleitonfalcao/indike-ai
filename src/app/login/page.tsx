@@ -21,6 +21,7 @@ export default function LoginPage() {
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
+  const [acceptedLegal, setAcceptedLegal] = useState(false);
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -32,6 +33,11 @@ export default function LoginPage() {
 
     if (!configured) {
       setError('Configure o arquivo .env.local com as credenciais do Supabase primeiro.');
+      return;
+    }
+
+    if (!acceptedLegal) {
+      setError('Marque a caixa de aceite dos Termos de Uso, Privacidade e Cookies para continuar.');
       return;
     }
 
@@ -59,7 +65,11 @@ export default function LoginPage() {
           email: email.trim(),
           password,
           options: {
-            data: { full_name: fullName.trim() || 'Consultor Principal' },
+            data: {
+              full_name: fullName.trim() || 'Consultor Principal',
+              lgpd_accepted_at: new Date().toISOString(),
+              terms_version: '2026-12',
+            },
           },
         });
         if (signUpError) {
@@ -160,6 +170,49 @@ export default function LoginPage() {
               required
             />
 
+            <label className="flex items-start gap-3 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-3 text-xs text-[var(--color-text-muted)] cursor-pointer">
+              <input
+                type="checkbox"
+                checked={acceptedLegal}
+                onChange={(e) => {
+                  setAcceptedLegal(e.target.checked);
+                  if (e.target.checked && error.includes('Termos de Uso')) setError('');
+                }}
+                required
+                className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-primary)]"
+              />
+              <span className="leading-relaxed">
+                Li e concordo com os{' '}
+                <Link
+                  href="/termos"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-[var(--color-primary)] underline"
+                >
+                  Termos de Uso
+                </Link>
+                , a{' '}
+                <Link
+                  href="/privacidade"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-[var(--color-primary)] underline"
+                >
+                  Política de Privacidade (LGPD)
+                </Link>{' '}
+                e a{' '}
+                <Link
+                  href="/cookies"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-medium text-[var(--color-primary)] underline"
+                >
+                  Política de Cookies
+                </Link>
+                .
+              </span>
+            </label>
+
             {error && (
               <div
                 role="alert"
@@ -200,6 +253,9 @@ export default function LoginPage() {
             </button>
             <Link href="/portal" className="text-xs text-[var(--color-text-muted)] underline">
               Sou indicador — entrar com PIN de 4 dígitos
+            </Link>
+            <Link href="/faq" className="text-xs text-[var(--color-text-muted)] hover:underline">
+              Dúvidas? Acesse as Perguntas Frequentes (FAQ)
             </Link>
           </div>
         </Card>

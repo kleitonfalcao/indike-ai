@@ -345,7 +345,26 @@ export function PublicCaptureView({ referrer }: PublicCaptureViewProps) {
                     className="mt-0.5 h-5 w-5 accent-[var(--color-primary)]"
                   />
                   <span>
-                    Autorizo o uso do meu contato para gestão das minhas indicações, bonificações e simulação solicitada, em conformidade com a LGPD.
+                    Autorizo o uso do meu contato para gestão das minhas indicações, bonificações e
+                    simulação solicitada, de acordo com a{' '}
+                    <Link
+                      href="/privacidade"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium text-[var(--color-primary)] underline"
+                    >
+                      Política de Privacidade (LGPD)
+                    </Link>{' '}
+                    e os{' '}
+                    <Link
+                      href="/termos"
+                      target="_blank"
+                      rel="noopener noreferrer"
+                      className="font-medium text-[var(--color-primary)] underline"
+                    >
+                      Termos de Uso
+                    </Link>
+                    .
                   </span>
                 </label>
                 {errors.lgpd && (

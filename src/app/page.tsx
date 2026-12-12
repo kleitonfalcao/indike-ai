@@ -158,6 +158,24 @@ export default async function HomePage({ searchParams }: HomePageProps) {
             <HowItWorksTrigger />
           </div>
         </Card>
+
+        <footer className="space-y-2 text-center text-xs text-[var(--color-text-muted)]">
+          <nav aria-label="Links institucionais e LGPD" className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2">
+            <Link href="/faq" className="hover:underline">
+              Perguntas Frequentes (FAQ)
+            </Link>
+            <Link href="/termos" className="hover:underline">
+              Termos de Uso
+            </Link>
+            <Link href="/privacidade" className="hover:underline">
+              Privacidade (LGPD)
+            </Link>
+            <Link href="/cookies" className="hover:underline">
+              Cookies
+            </Link>
+          </nav>
+          <p>© {new Date().getFullYear()} Indike · Plataforma independente de gestão de indicações.</p>
+        </footer>
       </div>
     </main>
   );
