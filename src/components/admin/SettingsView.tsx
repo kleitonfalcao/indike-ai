@@ -174,11 +174,6 @@ export function SettingsView({ tenant, onRefresh, onToast }: SettingsViewProps) 
         <form onSubmit={handleSubmit} className="space-y-5">
           {activeSubTab === 'general' && (
             <div className="space-y-4">
-              <SettingsPresetCard
-                currentPreset={currentPreset}
-                onSelectPreset={handleSelectPreset}
-              />
-
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <Card className="p-5 space-y-4">
                   <h3 className="text-base font-semibold">Identidade White-Label</h3>
@@ -250,6 +245,11 @@ export function SettingsView({ tenant, onRefresh, onToast }: SettingsViewProps) 
                   ))}
                 </div>
               </Card>
+
+              <SettingsPresetCard
+                currentPreset={currentPreset}
+                onSelectPreset={handleSelectPreset}
+              />
             </div>
           )}
 

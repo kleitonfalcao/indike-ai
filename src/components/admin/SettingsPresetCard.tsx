@@ -1,7 +1,8 @@
 'use client';
 
-import { Briefcase, Sparkles } from 'lucide-react';
-import { Badge, Card } from '@/components/ui/Primitives';
+import { useState } from 'react';
+import { AlertTriangle, ChevronDown, ChevronUp } from 'lucide-react';
+import { Button, Card, SelectField } from '@/components/ui/Primitives';
 import type { BusinessPresetId } from '@/types/domain';
 
 interface SettingsPresetCardProps {
@@ -9,66 +10,82 @@ interface SettingsPresetCardProps {
   onSelectPreset: (preset: BusinessPresetId) => void;
 }
 
-/** White-Label business model selector: Consortium preset or Blank/Custom neutral mode. */
+/** Discreet, collapsed-by-default business preset switcher to prevent accidental resets. */
 export function SettingsPresetCard({
   currentPreset,
   onSelectPreset,
 }: SettingsPresetCardProps) {
+  const [isOpen, setIsOpen] = useState(false);
+  const [draftPreset, setDraftPreset] = useState<BusinessPresetId>(currentPreset);
+
+  const currentLabel =
+    currentPreset === 'custom'
+      ? 'Em Branco / Qualquer Negócio (Neutro)'
+      : 'Consórcio & Planejamento Patrimonial';
+
+  function handleApply() {
+    if (draftPreset === currentPreset) return;
+    onSelectPreset(draftPreset);
+    setIsOpen(false);
+  }
+
   return (
-    <Card className="p-5 space-y-3">
-      <div className="flex flex-wrap items-center justify-between gap-2">
-        <div>
-          <h3 className="text-base font-semibold text-[var(--color-text)]">
-            Modelo / Ramo da Operação (White-Label)
-          </h3>
-          <p className="text-xs text-[var(--color-text-muted)]">
-            Escolha entre a pré-configuração completa de Consórcio ou o modo Em Branco para adaptar
-            o Indike a qualquer negócio.
-          </p>
+    <Card className="px-4 py-3 space-y-3">
+      <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
+        <span className="text-[var(--color-text-muted)]">
+          Modelo inicial do sistema (avançado):{' '}
+          <strong className="text-[var(--color-text)]">{currentLabel}</strong>
+        </span>
+        <button
+          type="button"
+          onClick={() => {
+            setDraftPreset(currentPreset);
+            setIsOpen((prev) => !prev);
+          }}
+          className="inline-flex min-h-[36px] items-center gap-1 font-medium text-[var(--color-text-muted)] hover:text-[var(--color-text)] cursor-pointer"
+        >
+          {isOpen ? 'Fechar' : 'Alterar modelo'}
+          {isOpen ? <ChevronUp className="h-3.5 w-3.5" /> : <ChevronDown className="h-3.5 w-3.5" />}
+        </button>
+      </div>
+
+      {isOpen && (
+        <div className="border-t border-[var(--color-border)] pt-3 space-y-3">
+          <div className="flex items-start gap-2 rounded-[var(--radius-md)] bg-[var(--color-warning-soft)] px-3 py-2 text-xs text-[var(--color-text)]">
+            <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-[var(--color-warning)]" />
+            <span>
+              <strong>Uso avançado:</strong> alterar o modelo substitui suas modalidades, temas de
+              link e mensagens padrão pelo pacote do ramo escolhido. Só altere se for operar em
+              outro segmento.
+            </span>
+          </div>
+
+          <div className="flex flex-col sm:flex-row sm:items-end gap-2.5">
+            <div className="flex-1">
+              <SelectField
+                label="Selecionar modelo de operação"
+                value={draftPreset}
+                onChange={(e) => setDraftPreset(e.target.value as BusinessPresetId)}
+              >
+                <option value="consorcio">
+                  Consórcio &amp; Planejamento Patrimonial (pré-configurado completo)
+                </option>
+                <option value="custom">
+                  Em Branco / Qualquer Negócio (100% neutro, sem menção a consórcio)
+                </option>
+              </SelectField>
+            </div>
+            <Button
+              type="button"
+              variant="secondary"
+              disabled={draftPreset === currentPreset}
+              onClick={handleApply}
+            >
+              Aplicar modelo
+            </Button>
+          </div>
         </div>
-        <Badge tone="primary">
-          Atual: {currentPreset === 'custom' ? 'Em Branco (Neutro)' : 'Consórcio'}
-        </Badge>
-      </div>
-
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <button
-          type="button"
-          onClick={() => onSelectPreset('consorcio')}
-          className={`flex flex-col items-start gap-1.5 rounded-[var(--radius-md)] border p-3.5 text-left transition-colors cursor-pointer ${
-            currentPreset === 'consorcio'
-              ? 'border-[var(--color-primary)] bg-[var(--color-primary-soft)]'
-              : 'border-[var(--color-border)] bg-[var(--color-surface-elevated)]'
-          }`}
-        >
-          <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-text)]">
-            <Sparkles className="h-4 w-4 text-[var(--color-primary)]" />
-            Consórcio &amp; Planejamento
-          </span>
-          <span className="text-xs text-[var(--color-text-muted)]">
-            Vem pronto com 14 modalidades, 5 temas de link, 13 copys de WhatsApp e popups de
-            consórcio.
-          </span>
-        </button>
-
-        <button
-          type="button"
-          onClick={() => onSelectPreset('custom')}
-          className={`flex flex-col items-start gap-1.5 rounded-[var(--radius-md)] border p-3.5 text-left transition-colors cursor-pointer ${
-            currentPreset === 'custom'
-              ? 'border-[var(--color-primary)] bg-[var(--color-primary-soft)]'
-              : 'border-[var(--color-border)] bg-[var(--color-surface-elevated)]'
-          }`}
-        >
-          <span className="inline-flex items-center gap-1.5 text-sm font-semibold text-[var(--color-text)]">
-            <Briefcase className="h-4 w-4 text-[var(--color-primary)]" />
-            Em Branco / Qualquer Negócio
-          </span>
-          <span className="text-xs text-[var(--color-text-muted)]">
-            100% neutro (zero menção a consórcio), sem temas fixos e 3 mensagens base editáveis.
-          </span>
-        </button>
-      </div>
+      )}
     </Card>
   );
 }
