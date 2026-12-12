@@ -148,6 +148,7 @@ export const tenantUpdateSchema = z.object({
   name: z.string().trim().min(2).max(80).optional(),
   settings: z
     .object({
+      businessPreset: z.enum(['consorcio', 'custom']).optional(),
       companyName: z.string().trim().max(80).optional().default(''),
       showRootReferrerName: z.boolean().optional(),
       defaultBonus: z.object({
@@ -166,6 +167,19 @@ export const tenantUpdateSchema = z.object({
             enabled: z.boolean(),
           }),
         )
+        .optional(),
+      referralThemes: z
+        .array(
+          z.object({
+            id: z.string().trim().min(1).max(40),
+            label: z.string().trim().min(1).max(40),
+            headline: z.string().trim().min(3).max(160),
+            subtitle: z.string().trim().min(3).max(280),
+            objectiveLabel: z.string().trim().max(120).optional(),
+            enabled: z.boolean(),
+          }),
+        )
+        .max(20)
         .optional(),
       customFields: z.array(
         z.object({
@@ -191,6 +205,7 @@ export const tenantUpdateSchema = z.object({
             title: z.string().trim().min(1).max(80),
             body: z.string().trim().min(5).max(1000),
             enabled: z.boolean().optional(),
+            themeId: z.string().trim().max(40).optional(),
           }),
         )
         .min(1),

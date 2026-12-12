@@ -11,6 +11,7 @@ import { PersonFunnelSection } from '@/components/admin/PersonFunnelSection';
 import { PersonIdentityFields } from '@/components/admin/PersonIdentityFields';
 import { PersonMissingDataBar } from '@/components/admin/PersonMissingDataBar';
 import { resolveActiveObjectives, SUGGESTED_TAGS } from '@/lib/constants';
+import { resolveActiveThemes } from '@/lib/referralThemes';
 import {
   formatCpf,
   formatDateTimeBr,
@@ -386,6 +387,10 @@ export function PersonModal({
           ownerName={person.full_name.split(' ')[0] || 'Indicador'}
           tenantName={tenant.name}
           companyName={tenant.settings.companyName}
+          themes={resolveActiveThemes(
+            tenant.settings.referralThemes,
+            tenant.settings.businessPreset ?? 'consorcio',
+          )}
           templates={tenant.settings.whatsappTemplates}
           targetPhone={person.is_root ? undefined : person.phone}
         />

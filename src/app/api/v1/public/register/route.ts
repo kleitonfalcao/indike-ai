@@ -9,6 +9,7 @@ import {
 } from '@/lib/server/security';
 import { publicRegisterSchema } from '@/lib/validators';
 import { DEFAULT_TENANT_SETTINGS } from '@/lib/constants';
+import { resolveActiveThemes } from '@/lib/referralThemes';
 import { extractFirstName } from '@/lib/tree';
 import type { TenantSettings } from '@/types/domain';
 
@@ -65,6 +66,10 @@ export async function POST(request: NextRequest) {
     }
 
     const settings = (tenant.settings as TenantSettings | null) ?? DEFAULT_TENANT_SETTINGS;
+    const activeThemes = resolveActiveThemes(
+      settings.referralThemes,
+      settings.businessPreset ?? 'consorcio',
+    );
 
     // Deduplication by normalized phone within the same tenant
     const { data: existing } = await admin
@@ -99,6 +104,7 @@ export async function POST(request: NextRequest) {
           tenantName: tenant.name,
           companyName: settings.companyName ?? '',
           isDuplicate: true,
+          referralThemes: activeThemes,
           whatsappTemplates: settings.whatsappTemplates ?? DEFAULT_TENANT_SETTINGS.whatsappTemplates,
         },
         'Você já possui cadastro! Recuperamos seu link exclusivo.',
@@ -151,6 +157,7 @@ export async function POST(request: NextRequest) {
         tenantName: tenant.name,
         companyName: settings.companyName ?? '',
         isDuplicate: false,
+        referralThemes: activeThemes,
         whatsappTemplates: settings.whatsappTemplates ?? DEFAULT_TENANT_SETTINGS.whatsappTemplates,
       },
       'Cadastro realizado! Seu link exclusivo já está pronto.',

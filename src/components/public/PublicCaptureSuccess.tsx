@@ -4,7 +4,7 @@ import Link from 'next/link';
 import { CheckCircle2 } from 'lucide-react';
 import { Card } from '@/components/ui/Primitives';
 import { ShareLinkPanel } from '@/components/ui/ShareLinkPanel';
-import type { WhatsappTemplate } from '@/types/domain';
+import type { ReferralThemeItem, WhatsappTemplate } from '@/types/domain';
 
 export interface RegistrationResult {
   referralCode: string;
@@ -12,6 +12,7 @@ export interface RegistrationResult {
   tenantName: string;
   companyName?: string;
   isDuplicate: boolean;
+  referralThemes?: ReferralThemeItem[];
   whatsappTemplates: WhatsappTemplate[];
 }
 
@@ -54,6 +55,7 @@ export function PublicCaptureSuccess({ result }: PublicCaptureSuccessProps) {
         ownerName={result.firstName}
         tenantName={result.tenantName}
         companyName={result.companyName}
+        themes={result.referralThemes}
         templates={result.whatsappTemplates}
       />
     </section>

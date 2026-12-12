@@ -9,30 +9,28 @@ import {
   buildWhatsappShareUrl,
   renderWhatsappTemplate,
 } from '@/lib/tree';
-import {
-  REFERRAL_THEMES,
-  resolveActiveTemplates,
-  type ReferralThemeId,
-} from '@/lib/referralThemes';
-import type { WhatsappTemplate } from '@/types/domain';
+import { resolveTemplatesForTheme } from '@/lib/referralThemes';
+import type { ReferralThemeItem, WhatsappTemplate } from '@/types/domain';
 
 interface ShareLinkPanelProps {
   referralCode: string;
   ownerName: string;
   tenantName: string;
   companyName?: string;
+  themes?: ReferralThemeItem[];
   templates: WhatsappTemplate[];
   targetPhone?: string;
   compact?: boolean;
   initialVisibleCount?: number;
 }
 
-/** Reusable referral link + QR Code + high-conversion WhatsApp copy templates. */
+/** Reusable referral link + QR Code + configurable thematic WhatsApp copy templates. */
 export function ShareLinkPanel({
   referralCode,
   ownerName,
   tenantName,
   companyName,
+  themes = [],
   templates,
   targetPhone,
   compact = false,
@@ -43,24 +41,16 @@ export function ShareLinkPanel({
   const [showQr, setShowQr] = useState(!compact);
   const [qrDataUrl, setQrDataUrl] = useState('');
   const [showAllTemplates, setShowAllTemplates] = useState(false);
-  const [selectedThemeId, setSelectedThemeId] = useState<ReferralThemeId>('geral');
+  const [selectedThemeId, setSelectedThemeId] = useState<string>('geral');
 
-  const selectedTheme =
-    REFERRAL_THEMES.find((item) => item.id === selectedThemeId) ?? REFERRAL_THEMES[0];
+  const activeThemes = themes.filter((item) => item.enabled);
+  const activeSelectedTheme =
+    activeThemes.find((item) => item.id === selectedThemeId) ?? null;
 
-  const activeTemplates = resolveActiveTemplates(templates);
-  const allDisplayTemplates: WhatsappTemplate[] =
-    selectedTheme.id !== 'geral' && selectedTheme.shortTemplateBody
-      ? [
-          {
-            id: `theme-${selectedTheme.id}`,
-            title: selectedTheme.shortTemplateTitle,
-            body: selectedTheme.shortTemplateBody,
-            enabled: true,
-          },
-          ...activeTemplates,
-        ]
-      : activeTemplates;
+  const allDisplayTemplates = resolveTemplatesForTheme(
+    templates,
+    activeSelectedTheme ? activeSelectedTheme.id : 'geral',
+  );
 
   const visibleTemplates = showAllTemplates
     ? allDisplayTemplates
@@ -75,10 +65,9 @@ export function ShareLinkPanel({
     origin || process.env.NEXT_PUBLIC_APP_URL || 'https://indike.vercel.app',
     referralCode,
   );
-  const referralUrl =
-    selectedTheme.id === 'geral'
-      ? baseReferralUrl
-      : `${baseReferralUrl}&tema=${encodeURIComponent(selectedTheme.id)}`;
+  const referralUrl = activeSelectedTheme
+    ? `${baseReferralUrl}&tema=${encodeURIComponent(activeSelectedTheme.id)}`
+    : baseReferralUrl;
 
   useEffect(() => {
     if (!showQr || !referralUrl) return;
@@ -108,29 +97,42 @@ export function ShareLinkPanel({
   return (
     <div className="space-y-4">
       <Card className="p-4 space-y-3">
-        <div className="space-y-2">
-          <p className="text-xs font-medium text-[var(--color-text-muted)]">
-            Foco do link (personaliza a página e a mensagem para quem vai receber):
-          </p>
-          <div className="flex flex-wrap gap-1.5">
-            {REFERRAL_THEMES.map((themeItem) => (
+        {activeThemes.length > 0 && (
+          <div className="space-y-2 border-b border-[var(--color-border)] pb-3">
+            <p className="text-xs font-medium text-[var(--color-text-muted)]">
+              Foco do link (personaliza a página e prioriza mensagens vinculadas ao tema):
+            </p>
+            <div className="flex flex-wrap gap-1.5">
               <button
-                key={themeItem.id}
                 type="button"
-                onClick={() => setSelectedThemeId(themeItem.id)}
+                onClick={() => setSelectedThemeId('geral')}
                 className={`min-h-[36px] rounded-[var(--radius-full)] px-3 text-xs font-medium border transition-colors cursor-pointer ${
-                  selectedThemeId === themeItem.id
+                  !activeSelectedTheme
                     ? 'bg-[var(--color-primary)] text-[var(--color-text-inverse)] border-transparent'
                     : 'bg-[var(--color-surface-elevated)] text-[var(--color-text)] border-[var(--color-border)]'
                 }`}
               >
-                {themeItem.label}
+                Geral
               </button>
-            ))}
+              {activeThemes.map((themeItem) => (
+                <button
+                  key={themeItem.id}
+                  type="button"
+                  onClick={() => setSelectedThemeId(themeItem.id)}
+                  className={`min-h-[36px] rounded-[var(--radius-full)] px-3 text-xs font-medium border transition-colors cursor-pointer ${
+                    activeSelectedTheme?.id === themeItem.id
+                      ? 'bg-[var(--color-primary)] text-[var(--color-text-inverse)] border-transparent'
+                      : 'bg-[var(--color-surface-elevated)] text-[var(--color-text)] border-[var(--color-border)]'
+                  }`}
+                >
+                  {themeItem.label}
+                </button>
+              ))}
+            </div>
           </div>
-        </div>
+        )}
 
-        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-border)] pt-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
           <div>
             <p className="text-xs font-medium uppercase tracking-wide text-[var(--color-text-muted)]">
               Link exclusivo ({referralCode})

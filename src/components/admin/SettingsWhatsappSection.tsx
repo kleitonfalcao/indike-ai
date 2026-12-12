@@ -1,17 +1,19 @@
 'use client';
 
 import { Plus, Trash2 } from 'lucide-react';
-import { Badge, Button, Card, InputField } from '@/components/ui/Primitives';
-import type { WhatsappTemplate } from '@/types/domain';
+import { Badge, Button, Card, InputField, SelectField } from '@/components/ui/Primitives';
+import type { ReferralThemeItem, WhatsappTemplate } from '@/types/domain';
 
 interface SettingsWhatsappSectionProps {
   templates: WhatsappTemplate[];
+  themes: ReferralThemeItem[];
   onChange: (next: WhatsappTemplate[]) => void;
 }
 
-/** Editable list of WhatsApp copywriting templates with active/inactive toggle, add & remove. */
+/** Editable list of WhatsApp copywriting templates with active/inactive toggle, theme link, add & remove. */
 export function SettingsWhatsappSection({
   templates,
+  themes,
   onChange,
 }: SettingsWhatsappSectionProps) {
   const activeCount = templates.filter((tpl) => tpl.enabled !== false).length;
@@ -34,7 +36,7 @@ export function SettingsWhatsappSection({
 
   function handleUpdateTemplate(
     index: number,
-    patch: Partial<Pick<WhatsappTemplate, 'title' | 'body' | 'enabled'>>,
+    patch: Partial<Pick<WhatsappTemplate, 'title' | 'body' | 'enabled' | 'themeId'>>,
   ) {
     const next = [...templates];
     next[index] = { ...next[index], ...patch };
@@ -79,13 +81,33 @@ export function SettingsWhatsappSection({
               }`}
             >
               <div className="flex items-start justify-between gap-3">
-                <div className="flex-1">
-                  <InputField
-                    label={`Título do modelo ${index + 1}`}
-                    value={tpl.title}
-                    onChange={(e) => handleUpdateTemplate(index, { title: e.target.value })}
-                    required
-                  />
+                <div className="flex-1 grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                  <div className={themes.length > 0 ? 'sm:col-span-2' : 'sm:col-span-3'}>
+                    <InputField
+                      label={`Título do modelo ${index + 1}`}
+                      value={tpl.title}
+                      onChange={(e) => handleUpdateTemplate(index, { title: e.target.value })}
+                      required
+                    />
+                  </div>
+                  {themes.length > 0 && (
+                    <SelectField
+                      label="Tema vinculado"
+                      value={tpl.themeId ?? ''}
+                      onChange={(e) =>
+                        handleUpdateTemplate(index, {
+                          themeId: e.target.value || undefined,
+                        })
+                      }
+                    >
+                      <option value="">Todos os temas (Geral)</option>
+                      {themes.map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.label} {!t.enabled ? '(oculto)' : ''}
+                        </option>
+                      ))}
+                    </SelectField>
+                  )}
                 </div>
 
                 <div className="flex flex-col items-end gap-1.5 shrink-0 pt-0.5">

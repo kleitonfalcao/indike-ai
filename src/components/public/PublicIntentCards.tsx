@@ -1,20 +1,23 @@
 'use client';
 
 import { Gift, Info, TrendingUp } from 'lucide-react';
-import type { PersonIntent } from '@/types/domain';
+import type { BusinessPresetId, PersonIntent } from '@/types/domain';
 
 interface PublicIntentCardsProps {
   intent: PersonIntent;
+  businessPreset: BusinessPresetId;
   onSelectIntent: (intent: PersonIntent) => void;
   onOpenInfo: (intent: PersonIntent) => void;
 }
 
-/** Two-option intent bifurcation cards (Consortium first, Referral second) with "Saiba mais" buttons. */
+/** Two-option intent bifurcation cards adapted to Consortium or Custom White-Label preset. */
 export function PublicIntentCards({
   intent,
+  businessPreset,
   onSelectIntent,
   onOpenInfo,
 }: PublicIntentCardsProps) {
+  const isCustom = businessPreset === 'custom';
   return (
     <div
       className="grid grid-cols-1 sm:grid-cols-2 gap-3"
@@ -37,11 +40,14 @@ export function PublicIntentCards({
         >
           <TrendingUp className="h-5 w-5 text-[var(--color-primary)]" />
           <span className="text-sm font-semibold text-[var(--color-text)]">
-            Quero planejar meu patrimônio / Simular consórcio
+            {isCustom
+              ? 'Quero conhecer / Solicitar atendimento'
+              : 'Quero planejar meu patrimônio / Simular consórcio'}
           </span>
           <span className="text-xs text-[var(--color-text-muted)]">
-            Sem juros de financiamento, sem entrada obrigatória e com parcelas que cabem no seu
-            bolso.
+            {isCustom
+              ? 'Receba atendimento consultivo personalizado e tire suas dúvidas sem compromisso.'
+              : 'Sem juros de financiamento, sem entrada obrigatória e com parcelas que cabem no seu bolso.'}
           </span>
         </button>
         <div className="px-4 pb-3 pt-1">
@@ -51,7 +57,7 @@ export function PublicIntentCards({
             className="inline-flex min-h-[36px] items-center gap-1.5 text-xs font-semibold text-[var(--color-primary)] hover:underline cursor-pointer"
           >
             <Info className="h-3.5 w-3.5" />
-            Saiba mais sobre o consórcio
+            {isCustom ? 'Saiba mais como funciona' : 'Saiba mais sobre o consórcio'}
           </button>
         </div>
       </div>

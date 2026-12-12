@@ -4,6 +4,8 @@
 
 export type BonusRuleMode = 'fixed' | 'percent_sale' | 'percent_commission';
 
+export type BusinessPresetId = 'consorcio' | 'custom';
+
 export type PersonIntent = 'referrer' | 'buyer';
 
 export type FunnelStage =
@@ -31,6 +33,16 @@ export interface WhatsappTemplate {
   title: string;
   body: string;
   enabled?: boolean;
+  themeId?: string;
+}
+
+export interface ReferralThemeItem {
+  id: string;
+  label: string;
+  headline: string;
+  subtitle: string;
+  objectiveLabel?: string;
+  enabled: boolean;
 }
 
 export interface VisibleKpis {
@@ -56,12 +68,14 @@ export interface CreditObjectiveItem {
 }
 
 export interface TenantSettings {
+  businessPreset?: BusinessPresetId;
   companyName?: string;
   showRootReferrerName?: boolean;
   defaultBonus: DefaultBonusSettings;
   roles: string[];
   availableTags?: string[];
   creditObjectives?: CreditObjectiveItem[];
+  referralThemes?: ReferralThemeItem[];
   customFields: CustomFieldDefinition[];
   visibleKpis: VisibleKpis;
   whatsappTemplates: WhatsappTemplate[];
@@ -213,9 +227,11 @@ export interface ApiError {
 export interface PublicReferrerInfo {
   tenantName: string;
   companyName?: string;
+  businessPreset: BusinessPresetId;
   referrerCode: string;
   referrerFirstName?: string;
   creditObjectives: string[];
+  referralThemes: ReferralThemeItem[];
   whatsappTemplates: WhatsappTemplate[];
 }
 
@@ -238,6 +254,7 @@ export interface ReferrerDirectStatusItem {
 export interface ReferrerPortalSummary {
   tenantName: string;
   companyName?: string;
+  businessPreset: BusinessPresetId;
   firstName: string;
   referralCode: string;
   hasPixKey: boolean;
@@ -247,6 +264,7 @@ export interface ReferrerPortalSummary {
   paidBonusTotal: number;
   pendingInstallmentsCount: number;
   paidInstallmentsCount: number;
+  referralThemes: ReferralThemeItem[];
   whatsappTemplates: WhatsappTemplate[];
   profile: ReferrerProfileData;
   directReferrals: ReferrerDirectStatusItem[];

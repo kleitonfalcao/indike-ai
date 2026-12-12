@@ -3,6 +3,7 @@ import { createSupabaseAdminClient } from '@/lib/supabase/server';
 import { apiError, apiOk } from '@/lib/server/api';
 import { checkRateLimit, getClientIp } from '@/lib/server/security';
 import { DEFAULT_TENANT_SETTINGS, resolveActiveObjectives } from '@/lib/constants';
+import { resolveActiveThemes } from '@/lib/referralThemes';
 import type { PublicReferrerInfo, TenantSettings } from '@/types/domain';
 
 /**
@@ -46,14 +47,20 @@ export async function GET(request: NextRequest) {
     }
 
     const settings = (tenant.settings as TenantSettings | null) ?? DEFAULT_TENANT_SETTINGS;
+    const businessPreset = settings.businessPreset ?? 'consorcio';
     const rawFirstName = (person.full_name ?? '').trim().split(/\s+/)[0] || '';
     const canShowName = !person.is_root || settings.showRootReferrerName !== false;
     const payload: PublicReferrerInfo = {
       tenantName: tenant.name,
       companyName: settings.companyName ?? '',
+      businessPreset,
       referrerCode: person.referral_code,
       referrerFirstName: canShowName && rawFirstName ? rawFirstName : undefined,
-      creditObjectives: resolveActiveObjectives(settings.creditObjectives),
+      creditObjectives:
+        businessPreset === 'custom' && Array.isArray(settings.creditObjectives)
+          ? settings.creditObjectives.filter((o) => o.enabled).map((o) => o.label)
+          : resolveActiveObjectives(settings.creditObjectives),
+      referralThemes: resolveActiveThemes(settings.referralThemes, businessPreset),
       whatsappTemplates: settings.whatsappTemplates ?? DEFAULT_TENANT_SETTINGS.whatsappTemplates,
     };
 

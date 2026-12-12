@@ -21,6 +21,7 @@ import {
 import { computeDailyAlerts } from '@/components/admin/TodayAlertsBar';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
 import { computeLevelsMap } from '@/lib/tree';
+import { resolveActiveThemes } from '@/lib/referralThemes';
 import type {
   BonusInstallmentRecord,
   PersonRecord,
@@ -284,6 +285,10 @@ export function AdminShell() {
             ownerName={rootPerson.full_name.split(' ')[0] || 'Consultor'}
             tenantName={tenant.name}
             companyName={tenant.settings.companyName}
+            themes={resolveActiveThemes(
+              tenant.settings.referralThemes,
+              tenant.settings.businessPreset ?? 'consorcio',
+            )}
             templates={tenant.settings.whatsappTemplates}
           />
         ) : (

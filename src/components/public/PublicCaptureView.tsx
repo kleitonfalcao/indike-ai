@@ -8,9 +8,10 @@ import {
   Sparkles,
   Sun,
 } from 'lucide-react';
-import { Badge, Button, Card, InputField, SelectField } from '@/components/ui/Primitives';
+import { Badge, Button, Card, InputField } from '@/components/ui/Primitives';
 import { PasswordField } from '@/components/ui/PasswordField';
 import { BrandLogo } from '@/components/ui/BrandLogo';
+import { PublicBuyerFields } from '@/components/public/PublicBuyerFields';
 import {
   PublicCaptureSuccess,
   type RegistrationResult,
@@ -20,9 +21,9 @@ import { PublicIntentCards } from '@/components/public/PublicIntentCards';
 import { useTheme } from '@/components/ui/ThemeProvider';
 import { CREDIT_RANGES } from '@/lib/constants';
 import {
+  findActiveThemeBySlug,
   matchObjectiveForTheme,
-  PURCHASE_WINDOW_OPTIONS,
-  resolveReferralTheme,
+  PURCHASE_WINDOW_OPTIONS_BY_PRESET,
 } from '@/lib/referralThemes';
 import {
   formatPhone,
@@ -40,7 +41,9 @@ interface PublicCaptureViewProps {
 /** Frictionless ?ref=CODE public capture with intent bifurcation and 4-digit PIN. */
 export function PublicCaptureView({ referrer, initialTema }: PublicCaptureViewProps) {
   const { theme, toggleTheme } = useTheme();
-  const activeTheme = resolveReferralTheme(initialTema);
+  const isCustomPreset = referrer.businessPreset === 'custom';
+  const activeTheme = findActiveThemeBySlug(referrer.referralThemes, initialTema);
+  const windowOptions = PURCHASE_WINDOW_OPTIONS_BY_PRESET[referrer.businessPreset ?? 'consorcio'];
   const [intent, setIntent] = useState<PersonIntent>('buyer');
   const [infoModal, setInfoModal] = useState<PersonIntent | null>(null);
   const [fullName, setFullName] = useState('');
@@ -51,7 +54,7 @@ export function PublicCaptureView({ referrer, initialTema }: PublicCaptureViewPr
     matchObjectiveForTheme(referrer.creditObjectives, activeTheme),
   );
   const [creditRange, setCreditRange] = useState<string>(CREDIT_RANGES[2]);
-  const [purchaseWindow, setPurchaseWindow] = useState<string>(PURCHASE_WINDOW_OPTIONS[0]);
+  const [purchaseWindow, setPurchaseWindow] = useState<string>(windowOptions[0]);
   const [lgpdConsent, setLgpdConsent] = useState(true);
   const [honeypot, setHoneypot] = useState('');
 
@@ -163,28 +166,39 @@ export function PublicCaptureView({ referrer, initialTema }: PublicCaptureViewPr
                 <>
                   <Badge tone="primary">
                     Convite exclusivo de {referrer.referrerFirstName}
-                    {activeTheme.id !== 'geral' ? ` · ${activeTheme.label}` : ''}
+                    {activeTheme ? ` · ${activeTheme.label}` : ''}
                   </Badge>
                   <h1 className="text-2xl font-bold tracking-tight text-[var(--color-text)]">
-                    {referrer.referrerFirstName} {activeTheme.headline}
+                    {referrer.referrerFirstName}{' '}
+                    {activeTheme
+                      ? activeTheme.headline
+                      : 'lembrou de você para esta oportunidade'}
                   </h1>
                   <p className="text-sm text-[var(--color-text-muted)] leading-relaxed">
-                    {activeTheme.subtitle}
+                    {activeTheme
+                      ? activeTheme.subtitle
+                      : isCustomPreset
+                        ? 'Boas oportunidades valem ser compartilhadas — conheça nossas soluções sem compromisso ou transforme seus contatos em renda extra.'
+                        : 'Boas oportunidades valem ser compartilhadas — seja para planejar seu próximo patrimônio sem juros abusivos ou para transformar seus contatos em renda extra.'}
                   </p>
                 </>
               ) : (
                 <>
                   <Badge tone="primary">
                     Convite exclusivo · {referrer.tenantName}
-                    {activeTheme.id !== 'geral' ? ` · ${activeTheme.label}` : ''}
+                    {activeTheme ? ` · ${activeTheme.label}` : ''}
                   </Badge>
                   <h1 className="text-2xl font-bold tracking-tight text-[var(--color-text)]">
-                    {activeTheme.id !== 'geral'
-                      ? `Planeje seu objetivo de ${activeTheme.label.toLowerCase()} sem juros bancários`
-                      : 'Planeje seu patrimônio ou transforme indicações em renda extra'}
+                    {activeTheme
+                      ? `Oportunidade em ${activeTheme.label} · ${referrer.tenantName}`
+                      : isCustomPreset
+                        ? `Conheça o ${referrer.tenantName} ou ganhe bônus indicando`
+                        : 'Planeje seu patrimônio ou transforme indicações em renda extra'}
                   </h1>
                   <p className="text-sm text-[var(--color-text-muted)] leading-relaxed">
-                    {activeTheme.subtitle}
+                    {activeTheme
+                      ? activeTheme.subtitle
+                      : 'Escolha abaixo como prefere participar — leva menos de 30 segundos.'}
                   </p>
                 </>
               )}
@@ -192,6 +206,7 @@ export function PublicCaptureView({ referrer, initialTema }: PublicCaptureViewPr
 
             <PublicIntentCards
               intent={intent}
+              businessPreset={referrer.businessPreset ?? 'consorcio'}
               onSelectIntent={setIntent}
               onOpenInfo={setInfoModal}
             />
@@ -259,52 +274,17 @@ export function PublicCaptureView({ referrer, initialTema }: PublicCaptureViewPr
                 )}
 
                 {intent === 'buyer' && (
-                  <div className="space-y-4 rounded-[var(--radius-md)] bg-[var(--color-surface-elevated)] p-4">
-                    <SelectField
-                      label="Qual modalidade de consórcio ou crédito você busca?"
-                      value={interestGoal}
-                      onChange={(e) => setInterestGoal(e.target.value)}
-                    >
-                      {referrer.creditObjectives.map((goal) => (
-                        <option key={goal} value={goal}>
-                          {goal}
-                        </option>
-                      ))}
-                    </SelectField>
-
-                    <div className="space-y-2">
-                      <p className="text-sm font-medium text-[var(--color-text)]">
-                        Faixa de crédito desejada
-                      </p>
-                      <div className="flex flex-wrap gap-2">
-                        {CREDIT_RANGES.map((range) => (
-                          <button
-                            key={range}
-                            type="button"
-                            onClick={() => setCreditRange(range)}
-                            className={`min-h-[44px] rounded-[var(--radius-full)] px-3.5 text-xs font-medium border cursor-pointer ${
-                              creditRange === range
-                                ? 'bg-[var(--color-secondary)] text-[var(--color-text-inverse)] border-transparent'
-                                : 'bg-[var(--color-surface)] text-[var(--color-text)] border-[var(--color-border)]'
-                            }`}
-                          >
-                            {range}
-                          </button>
-                        ))}
-                      </div>
-                    </div>
-                    <SelectField
-                      label="Qual seu prazo / cenário atual?"
-                      value={purchaseWindow}
-                      onChange={(e) => setPurchaseWindow(e.target.value)}
-                    >
-                      {PURCHASE_WINDOW_OPTIONS.map((opt) => (
-                        <option key={opt} value={opt}>
-                          {opt}
-                        </option>
-                      ))}
-                    </SelectField>
-                  </div>
+                  <PublicBuyerFields
+                    businessPreset={referrer.businessPreset ?? 'consorcio'}
+                    creditObjectives={referrer.creditObjectives}
+                    interestGoal={interestGoal}
+                    creditRange={creditRange}
+                    purchaseWindow={purchaseWindow}
+                    windowOptions={windowOptions}
+                    onInterestGoalChange={setInterestGoal}
+                    onCreditRangeChange={setCreditRange}
+                    onPurchaseWindowChange={setPurchaseWindow}
+                  />
                 )}
 
                 <label className="flex items-start gap-3 text-xs text-[var(--color-text-muted)] cursor-pointer">
@@ -349,17 +329,6 @@ export function PublicCaptureView({ referrer, initialTema }: PublicCaptureViewPr
                     className="rounded-[var(--radius-md)] bg-[var(--color-error-soft)] px-4 py-3 text-sm text-[var(--color-error)]"
                   >
                     {submitError}
-                    <SelectField
-                      label="Qual seu prazo / cenário atual?"
-                      value={purchaseWindow}
-                      onChange={(e) => setPurchaseWindow(e.target.value)}
-                    >
-                      {PURCHASE_WINDOW_OPTIONS.map((opt) => (
-                        <option key={opt} value={opt}>
-                          {opt}
-                        </option>
-                      ))}
-                    </SelectField>
                   </div>
                 )}
 
@@ -368,7 +337,9 @@ export function PublicCaptureView({ referrer, initialTema }: PublicCaptureViewPr
                   {isSubmitting
                     ? 'Gerando seu link exclusivo...'
                     : intent === 'buyer'
-                      ? 'Solicitar simulação e gerar meu link'
+                      ? isCustomPreset
+                        ? 'Solicitar atendimento e gerar meu link'
+                        : 'Solicitar simulação e gerar meu link'
                       : 'Gerar meu link de indicação agora'}
                 </Button>
               </form>
@@ -379,6 +350,7 @@ export function PublicCaptureView({ referrer, initialTema }: PublicCaptureViewPr
 
       <PublicInfoModals
         openModal={infoModal}
+        businessPreset={referrer.businessPreset ?? 'consorcio'}
         tenantName={referrer.tenantName}
         companyName={referrer.companyName}
         creditObjectives={referrer.creditObjectives}

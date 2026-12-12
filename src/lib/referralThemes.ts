@@ -1,44 +1,24 @@
-import type { WhatsappTemplate } from '@/types/domain';
+import {
+  DEFAULT_CREDIT_OBJECTIVES,
+  DEFAULT_WHATSAPP_TEMPLATES,
+  SUGGESTED_TAGS,
+} from '@/lib/constants';
+import type {
+  BusinessPresetId,
+  ReferralThemeItem,
+  TenantSettings,
+  WhatsappTemplate,
+} from '@/types/domain';
 
-export type ReferralThemeId =
-  | 'geral'
-  | 'imovel'
-  | 'veiculo'
-  | 'quitacao'
-  | 'agro'
-  | 'empresarial';
-
-export interface ReferralThemeConfig {
-  id: ReferralThemeId;
-  label: string;
-  headline: string;
-  subtitle: string;
-  objectiveKeywords: string[];
-  shortTemplateTitle: string;
-  shortTemplateBody: string;
-}
-
-export const REFERRAL_THEMES: ReferralThemeConfig[] = [
-  {
-    id: 'geral',
-    label: 'Geral',
-    headline: 'lembrou de você para esta oportunidade',
-    subtitle:
-      'Boas oportunidades valem ser compartilhadas — seja para planejar seu próximo patrimônio sem juros abusivos ou para transformar seus contatos em renda extra.',
-    objectiveKeywords: [],
-    shortTemplateTitle: '',
-    shortTemplateBody: '',
-  },
+export const DEFAULT_CONSORTIUM_THEMES: ReferralThemeItem[] = [
   {
     id: 'imovel',
     label: 'Imóvel',
     headline: 'lembrou de você para planejar seu próximo imóvel',
     subtitle:
       'Compare caminhos para comprar, construir, reformar ou montar renda passiva imobiliária sem juros bancários e com parcela planejada.',
-    objectiveKeywords: ['imóv', 'imov', 'aposentadoria', 'leilão'],
-    shortTemplateTitle: 'Curta sob medida — Imóvel',
-    shortTemplateBody:
-      'Oi! Lembrei de você porque estou acompanhando um planejamento bem sério para imóvel pela *{EMPRESA}* (sem juros de banco, com opção de lance e FGTS).\n\nSe quiser comparar cenários sem compromisso, preencha rapidinho aqui:\n{LINK}',
+    objectiveLabel: 'Consórcio de Imóveis (compra, construção, reforma e terrenos)',
+    enabled: true,
   },
   {
     id: 'veiculo',
@@ -46,10 +26,8 @@ export const REFERRAL_THEMES: ReferralThemeConfig[] = [
     headline: 'lembrou de você para planejar seu próximo veículo',
     subtitle:
       'Avalie cenários para comprar ou trocar carro, moto, caminhão ou frota com planejamento inteligente e poder de compra à vista.',
-    objectiveKeywords: ['veíc', 'veic', 'carro', 'moto'],
-    shortTemplateTitle: 'Curta sob medida — Veículo',
-    shortTemplateBody:
-      'Oi! Lembrei de você que está pensando em trocar de carro/moto. Tem uma opção planejada pela *{EMPRESA}* sem juros bancários que vale entrar na sua comparação.\n\nDá uma olhada e pede uma simulação sem compromisso por aqui:\n{LINK}',
+    objectiveLabel: 'Consórcio de Veículos (carros, motos, caminhões e frotas)',
+    enabled: true,
   },
   {
     id: 'quitacao',
@@ -57,10 +35,8 @@ export const REFERRAL_THEMES: ReferralThemeConfig[] = [
     headline: 'compartilhou uma alternativa para estudar seu financiamento',
     subtitle:
       'Entenda como funciona o estudo de planejamento e quitação de financiamento após contemplação, conforme regras do grupo e perfil financeiro.',
-    objectiveKeywords: ['assunção', 'interveniência', 'quitação', 'home equity'],
-    shortTemplateTitle: 'Curta sob medida — Estudo de Financiamento',
-    shortTemplateBody:
-      'Oi! Lembrei de você comentando sobre parcela de financiamento. Um consultor da *{EMPRESA}* faz um estudo gratuito para avaliar se vale usar planejamento de consórcio para reorganizar ou quitar após contemplação.\n\nSe quiser conversar sem compromisso:\n{LINK}',
+    objectiveLabel: 'Assunção de Dívida / Interveniência Quitante (quitação de financiamento)',
+    enabled: true,
   },
   {
     id: 'agro',
@@ -68,10 +44,8 @@ export const REFERRAL_THEMES: ReferralThemeConfig[] = [
     headline: 'lembrou de você para planejar máquinas e estrutura agro',
     subtitle:
       'Compare opções para tratores, máquinas, linha amarela, energia solar e expansão rural com parcelas planejadas.',
-    objectiveKeywords: ['agrí', 'agri', 'linha amarela', 'solar'],
-    shortTemplateTitle: 'Curta sob medida — Agro & Máquinas',
-    shortTemplateBody:
-      'Oi! Lembrei de você para planejamento de máquinas, implementos ou estrutura rural pela *{EMPRESA}* sem comprometer o caixa com juros altos.\n\nSe quiser avaliar cenários com um especialista:\n{LINK}',
+    objectiveLabel: 'Consórcio Agrícola e Linha Amarela (tratores, máquinas e implementos)',
+    enabled: true,
   },
   {
     id: 'empresarial',
@@ -79,41 +53,159 @@ export const REFERRAL_THEMES: ReferralThemeConfig[] = [
     headline: 'compartilhou soluções patrimoniais para sua empresa',
     subtitle:
       'Avalie planejamento para sede própria, frota, energia solar ou projetos estruturados sem descapitalizar o caixa do negócio.',
-    objectiveKeywords: ['aposentadoria', 'solar', 'veíc', 'imóv', 'home equity'],
-    shortTemplateTitle: 'Curta sob medida — Empresas & Frota',
-    shortTemplateBody:
-      'Oi! Lembrei de você porque conheço um consultor da *{EMPRESA}* que monta planejamento para empresas (sede, frota, solar ou capital patrimonial) sem juros de banco.\n\nVale uma conversa rápida para comparar cenários:\n{LINK}',
+    objectiveLabel: 'Aposentadoria Imobiliária e Projetos Estruturados',
+    enabled: true,
   },
 ];
 
-export const PURCHASE_WINDOW_OPTIONS = [
-  'Planejando em até 12 meses (tenho reserva/FGTS para lance)',
-  'Planejando de 1 a 3 anos (somente parcela mensal)',
-  'Quero comparar cenários e entender como funciona',
-] as const;
+export const BLANK_WHATSAPP_TEMPLATES: WhatsappTemplate[] = [
+  {
+    id: 'tpl-blank-1',
+    title: '1. Convite pessoal (curto e humano)',
+    enabled: true,
+    body: [
+      'Oi! Aqui é *{NOME}*.',
+      '',
+      'Lembrei de você porque conheço uma operação muito séria ligada à *{EMPRESA}* e quero te apresentar pelo *{OPERACAO}*.',
+      '',
+      'Você pode solicitar um atendimento sem compromisso ou participar indicando conhecidos para ganhar bonificação via Pix.',
+      '',
+      'Veja por aqui:',
+      '{LINK}',
+    ].join('\n'),
+  },
+  {
+    id: 'tpl-blank-2',
+    title: '2. Renda extra — indique sem precisar vender',
+    enabled: true,
+    body: [
+      'Você conhece bastante gente? Pelo *{OPERACAO}*, você gera seu próprio link para indicar contatos interessados nas soluções da *{EMPRESA}*.',
+      '',
+      'Você *não precisa vender* nem negociar — o especialista conduz tudo e, quando fecha, você recebe sua bonificação via Pix.',
+      '',
+      'Conheça os detalhes:',
+      '{LINK}',
+    ].join('\n'),
+  },
+  {
+    id: 'tpl-blank-3',
+    title: '3. Follow-up amigável',
+    enabled: true,
+    body: [
+      'Oi! Conseguiu dar uma olhada no convite do *{OPERACAO}* que te enviei?',
+      '',
+      'Fique à vontade para tirar dúvidas ou gerar seu próprio link de indicação por aqui:',
+      '{LINK}',
+    ].join('\n'),
+  },
+];
 
-/** Resolve a URL ?tema= slug safely into a known theme config. */
-export function resolveReferralTheme(slug?: string | null): ReferralThemeConfig {
-  const normalized = (slug ?? '').trim().toLowerCase();
-  return REFERRAL_THEMES.find((item) => item.id === normalized) ?? REFERRAL_THEMES[0];
+export const PURCHASE_WINDOW_OPTIONS_BY_PRESET: Record<BusinessPresetId, readonly string[]> = {
+  consorcio: [
+    'Planejando em até 12 meses (tenho reserva/FGTS para lance)',
+    'Planejando de 1 a 3 anos (somente parcela mensal)',
+    'Quero comparar cenários e entender como funciona',
+  ],
+  custom: [
+    'Tenho interesse imediato (próximos 30 dias)',
+    'Estou planejando para os próximos 2 a 6 meses',
+    'Quero apenas conhecer e tirar dúvidas sem compromisso',
+  ],
+};
+
+/** Generate URL-safe slug ID for custom referral themes created by the consultant. */
+export function slugifyThemeId(label: string): string {
+  const base = label
+    .normalize('NFD')
+    .replace(/[\u0300-\u036f]/g, '')
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, '-')
+    .replace(/^-|-$/g, '')
+    .slice(0, 28);
+  return base || `tema-${Date.now().toString(36)}`;
 }
 
-/** Pick the best matching active credit objective for a chosen theme. */
+/** Resolve configured referral themes (falls back to consortium defaults for legacy tenants). */
+export function resolveConfiguredThemes(
+  themes: ReferralThemeItem[] | undefined,
+  preset: BusinessPresetId = 'consorcio',
+): ReferralThemeItem[] {
+  if (Array.isArray(themes)) return themes;
+  return preset === 'custom' ? [] : DEFAULT_CONSORTIUM_THEMES;
+}
+
+/** Return only enabled referral themes for public links and /portal. */
+export function resolveActiveThemes(
+  themes: ReferralThemeItem[] | undefined,
+  preset: BusinessPresetId = 'consorcio',
+): ReferralThemeItem[] {
+  return resolveConfiguredThemes(themes, preset).filter((item) => item.enabled);
+}
+
+/** Match a ?tema= slug against active themes. */
+export function findActiveThemeBySlug(
+  themes: ReferralThemeItem[],
+  slug?: string | null,
+): ReferralThemeItem | null {
+  const normalized = (slug ?? '').trim().toLowerCase();
+  if (!normalized || normalized === 'geral') return null;
+  return themes.find((item) => item.enabled && item.id.toLowerCase() === normalized) ?? null;
+}
+
+/** Pick the best matching active objective for a selected theme. */
 export function matchObjectiveForTheme(
   objectives: string[],
-  theme: ReferralThemeConfig,
+  theme: ReferralThemeItem | null,
 ): string {
   if (objectives.length === 0) return '';
-  if (theme.objectiveKeywords.length === 0) return objectives[0];
-  const found = objectives.find((obj) => {
-    const lower = obj.toLowerCase();
-    return theme.objectiveKeywords.some((kw) => lower.includes(kw));
-  });
-  return found ?? objectives[0];
+  if (!theme?.objectiveLabel) return objectives[0];
+  const exact = objectives.find((obj) => obj === theme.objectiveLabel);
+  if (exact) return exact;
+  const partial = objectives.find((obj) =>
+    obj.toLowerCase().includes(theme.label.toLowerCase()),
+  );
+  return partial ?? objectives[0];
 }
 
-/** Filter templates enabled for referrers (falls back to all if none enabled). */
-export function resolveActiveTemplates(templates: WhatsappTemplate[]): WhatsappTemplate[] {
+/** Filter enabled templates and prioritize those linked to the chosen theme. */
+export function resolveTemplatesForTheme(
+  templates: WhatsappTemplate[],
+  selectedThemeId: string,
+): WhatsappTemplate[] {
   const active = templates.filter((tpl) => tpl.enabled !== false);
-  return active.length > 0 ? active : templates;
+  const pool = active.length > 0 ? active : templates;
+  if (!selectedThemeId || selectedThemeId === 'geral') {
+    const general = pool.filter((tpl) => !tpl.themeId);
+    return general.length > 0 ? general : pool;
+  }
+  const linked = pool.filter((tpl) => tpl.themeId === selectedThemeId);
+  const universal = pool.filter((tpl) => !tpl.themeId);
+  return [...linked, ...universal];
+}
+
+/** Build a clean preset patch for either Consortium or Blank/Custom White-Label onboarding. */
+export function buildBusinessPresetPatch(
+  preset: BusinessPresetId,
+  current: TenantSettings,
+): TenantSettings {
+  if (preset === 'custom') {
+    return {
+      ...current,
+      businessPreset: 'custom',
+      roles: ['Indicador', 'Parceiro', 'Consultor Oficial'],
+      availableTags: ['Quente', 'Bom Indicador', 'Recontato'],
+      creditObjectives: [],
+      referralThemes: [],
+      whatsappTemplates: BLANK_WHATSAPP_TEMPLATES,
+    };
+  }
+  return {
+    ...current,
+    businessPreset: 'consorcio',
+    roles: ['Indicador', 'Parceiro', 'Embaixador', 'Consultor Oficial'],
+    availableTags: [...SUGGESTED_TAGS],
+    creditObjectives: DEFAULT_CREDIT_OBJECTIVES,
+    referralThemes: DEFAULT_CONSORTIUM_THEMES,
+    whatsappTemplates: DEFAULT_WHATSAPP_TEMPLATES,
+  };
 }

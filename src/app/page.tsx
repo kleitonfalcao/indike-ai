@@ -3,6 +3,7 @@ import Link from 'next/link';
 import { KeyRound, ShieldCheck } from 'lucide-react';
 import { createSupabaseAdminClient } from '@/lib/supabase/server';
 import { DEFAULT_TENANT_SETTINGS, resolveActiveObjectives, SUPPORT_MAILTO } from '@/lib/constants';
+import { resolveActiveThemes } from '@/lib/referralThemes';
 import { PublicCaptureView } from '@/components/public/PublicCaptureView';
 import { HowItWorksTrigger } from '@/components/public/HowItWorksTrigger';
 import { Badge, Card } from '@/components/ui/Primitives';
@@ -37,15 +38,21 @@ async function fetchPublicReferrer(ref: string): Promise<PublicReferrerInfo | nu
 
     if (!tenant) return null;
     const settings = (tenant.settings as TenantSettings | null) ?? DEFAULT_TENANT_SETTINGS;
+    const businessPreset = settings.businessPreset ?? 'consorcio';
     const rawFirstName = (person.full_name ?? '').trim().split(/\s+/)[0] || '';
     const canShowName = !person.is_root || settings.showRootReferrerName !== false;
 
     return {
       tenantName: tenant.name,
       companyName: settings.companyName ?? '',
+      businessPreset,
       referrerCode: person.referral_code,
       referrerFirstName: canShowName && rawFirstName ? rawFirstName : undefined,
-      creditObjectives: resolveActiveObjectives(settings.creditObjectives),
+      creditObjectives:
+        businessPreset === 'custom' && Array.isArray(settings.creditObjectives)
+          ? settings.creditObjectives.filter((o) => o.enabled).map((o) => o.label)
+          : resolveActiveObjectives(settings.creditObjectives),
+      referralThemes: resolveActiveThemes(settings.referralThemes, businessPreset),
       whatsappTemplates: settings.whatsappTemplates ?? DEFAULT_TENANT_SETTINGS.whatsappTemplates,
     };
   } catch {

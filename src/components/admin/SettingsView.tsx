@@ -10,14 +10,25 @@ import {
   Sliders,
   Users,
 } from 'lucide-react';
-import { Badge, Button, Card, InputField, SelectField } from '@/components/ui/Primitives';
+import { Badge, Button, Card, InputField } from '@/components/ui/Primitives';
 import { SettingsBackupSection } from '@/components/admin/SettingsBackupSection';
+import { SettingsBonusCard } from '@/components/admin/SettingsBonusCard';
 import { SettingsObjectivesSection } from '@/components/admin/SettingsObjectivesSection';
+import { SettingsPresetCard } from '@/components/admin/SettingsPresetCard';
 import { SettingsStructureSection } from '@/components/admin/SettingsStructureSection';
+import { SettingsThemesSection } from '@/components/admin/SettingsThemesSection';
 import { SettingsWhatsappSection } from '@/components/admin/SettingsWhatsappSection';
-import { DEFAULT_CREDIT_OBJECTIVES, SUGGESTED_TAGS } from '@/lib/constants';
+import {
+  DEFAULT_CREDIT_OBJECTIVES,
+  resolveActiveObjectives,
+  SUGGESTED_TAGS,
+} from '@/lib/constants';
+import {
+  buildBusinessPresetPatch,
+  resolveConfiguredThemes,
+} from '@/lib/referralThemes';
 import type {
-  BonusRuleMode,
+  BusinessPresetId,
   TenantRecord,
   TenantSettings,
   VisibleKpis,
@@ -34,7 +45,7 @@ type SettingsSubTab = 'general' | 'structure' | 'catalog' | 'whatsapp' | 'backup
 const SUB_TABS: Array<{ id: SettingsSubTab; label: string; icon: typeof Sliders }> = [
   { id: 'general', label: 'Geral & Bônus', icon: Sliders },
   { id: 'structure', label: 'Papéis & Campos', icon: Users },
-  { id: 'catalog', label: 'Modalidades & Tags', icon: Layers },
+  { id: 'catalog', label: 'Temas & Catálogo', icon: Layers },
   { id: 'whatsapp', label: 'Mensagens', icon: MessageSquare },
   { id: 'backup', label: 'Backup', icon: Database },
 ];
@@ -66,6 +77,24 @@ export function SettingsView({ tenant, onRefresh, onToast }: SettingsViewProps) 
     setName(tenant.name);
     setSettings(tenant.settings);
     onToast('Alterações descartadas.');
+  }
+
+  const currentPreset: BusinessPresetId = settings.businessPreset ?? 'consorcio';
+  const configuredThemes = resolveConfiguredThemes(settings.referralThemes, currentPreset);
+  const activeObjectivesList = resolveActiveObjectives(settings.creditObjectives);
+
+  function handleSelectPreset(nextPreset: BusinessPresetId) {
+    if (nextPreset === currentPreset) return;
+    const label =
+      nextPreset === 'custom'
+        ? 'Em Branco / Qualquer Negócio (neutro)'
+        : 'Consórcio & Planejamento Patrimonial';
+    const confirmed = window.confirm(
+      `Aplicar o modelo "${label}"? Isso vai carregar modalidades, temas de link e mensagens padrão desse ramo. Nada será gravado no banco até você clicar em "Salvar ajustes".`,
+    );
+    if (!confirmed) return;
+    setSettings((prev) => buildBusinessPresetPatch(nextPreset, prev));
+    onToast(`Modelo "${label}" carregado. Revise e clique em Salvar ajustes.`);
   }
 
   async function saveChanges() {
@@ -145,6 +174,11 @@ export function SettingsView({ tenant, onRefresh, onToast }: SettingsViewProps) 
         <form onSubmit={handleSubmit} className="space-y-5">
           {activeSubTab === 'general' && (
             <div className="space-y-4">
+              <SettingsPresetCard
+                currentPreset={currentPreset}
+                onSelectPreset={handleSelectPreset}
+              />
+
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <Card className="p-5 space-y-4">
                   <h3 className="text-base font-semibold">Identidade White-Label</h3>
@@ -187,88 +221,12 @@ export function SettingsView({ tenant, onRefresh, onToast }: SettingsViewProps) 
                   </label>
                 </Card>
 
-                <Card className="p-5 space-y-4">
-                  <div>
-                    <h3 className="text-base font-semibold">Regra Geral de Bonificação (Padrão)</h3>
-                    <p className="text-xs text-[var(--color-text-muted)]">
-                      Pré-selecionada automaticamente em toda nova venda — você continua podendo personalizar uma a uma.
-                    </p>
-                  </div>
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <SelectField
-                      label="Modo padrão"
-                      value={settings.defaultBonus.mode}
-                      onChange={(e) =>
-                        setSettings((prev) => ({
-                          ...prev,
-                          defaultBonus: {
-                            ...prev.defaultBonus,
-                            mode: e.target.value as BonusRuleMode,
-                          },
-                        }))
-                      }
-                    >
-                      <option value="fixed">Valor Fixo (R$)</option>
-                      <option value="percent_sale">% sobre a Carta</option>
-                      <option value="percent_commission">% sobre a Comissão (10x)</option>
-                    </SelectField>
-                    <InputField
-                      label={
-                        settings.defaultBonus.mode === 'fixed'
-                          ? 'Valor padrão (R$)'
-                          : 'Percentual (%)'
-                      }
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      value={String(settings.defaultBonus.value)}
-                      onChange={(e) =>
-                        setSettings((prev) => ({
-                          ...prev,
-                          defaultBonus: {
-                            ...prev.defaultBonus,
-                            value: Number(e.target.value) || 0,
-                          },
-                        }))
-                      }
-                    />
-                    <SelectField
-                      label="Parcelamento padrão"
-                      value={String(settings.defaultBonus.defaultInstallments)}
-                      onChange={(e) =>
-                        setSettings((prev) => ({
-                          ...prev,
-                          defaultBonus: {
-                            ...prev.defaultBonus,
-                            defaultInstallments: Number(e.target.value),
-                          },
-                        }))
-                      }
-                    >
-                      {Array.from({ length: 12 }, (_, idx) => idx + 1).map((n) => (
-                        <option key={n} value={n}>
-                          {n}x {n === 1 ? '(Única)' : n === 10 ? '(10 meses)' : ''}
-                        </option>
-                      ))}
-                    </SelectField>
-                    <InputField
-                      label="% Comissão padrão do consultor"
-                      type="number"
-                      step="0.01"
-                      min="0"
-                      value={String(settings.defaultBonus.defaultCommissionRate)}
-                      onChange={(e) =>
-                        setSettings((prev) => ({
-                          ...prev,
-                          defaultBonus: {
-                            ...prev.defaultBonus,
-                            defaultCommissionRate: Number(e.target.value) || 0,
-                          },
-                        }))
-                      }
-                    />
-                  </div>
-                </Card>
+                <SettingsBonusCard
+                  defaultBonus={settings.defaultBonus}
+                  onChange={(nextBonus) =>
+                    setSettings((prev) => ({ ...prev, defaultBonus: nextBonus }))
+                  }
+                />
               </div>
 
               <Card className="p-5 space-y-3">
@@ -307,21 +265,34 @@ export function SettingsView({ tenant, onRefresh, onToast }: SettingsViewProps) 
           )}
 
           {activeSubTab === 'catalog' && (
-            <SettingsObjectivesSection
-              objectives={settings.creditObjectives ?? DEFAULT_CREDIT_OBJECTIVES}
-              tags={settings.availableTags ?? [...SUGGESTED_TAGS]}
-              onObjectivesChange={(nextObjectives) =>
-                setSettings((prev) => ({ ...prev, creditObjectives: nextObjectives }))
-              }
-              onTagsChange={(nextTags) =>
-                setSettings((prev) => ({ ...prev, availableTags: nextTags }))
-              }
-            />
+            <div className="space-y-4">
+              <SettingsThemesSection
+                themes={configuredThemes}
+                activeObjectives={activeObjectivesList}
+                onChange={(nextThemes) =>
+                  setSettings((prev) => ({ ...prev, referralThemes: nextThemes }))
+                }
+              />
+              <SettingsObjectivesSection
+                objectives={
+                  settings.creditObjectives ??
+                  (currentPreset === 'custom' ? [] : DEFAULT_CREDIT_OBJECTIVES)
+                }
+                tags={settings.availableTags ?? [...SUGGESTED_TAGS]}
+                onObjectivesChange={(nextObjectives) =>
+                  setSettings((prev) => ({ ...prev, creditObjectives: nextObjectives }))
+                }
+                onTagsChange={(nextTags) =>
+                  setSettings((prev) => ({ ...prev, availableTags: nextTags }))
+                }
+              />
+            </div>
           )}
 
           {activeSubTab === 'whatsapp' && (
             <SettingsWhatsappSection
               templates={settings.whatsappTemplates}
+              themes={configuredThemes}
               onChange={(nextTemplates) =>
                 setSettings((prev) => ({ ...prev, whatsappTemplates: nextTemplates }))
               }

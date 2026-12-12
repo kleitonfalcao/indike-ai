@@ -13,12 +13,12 @@ src/
   app/                  → Pages (`/`, `/portal`, `/login`, `/redefinir-senha`, `/dashboard`, `/admin`, `/privacidade`, `/termos`, `/cookies`, `/faq`) & `/api/v1` REST routes
   components/legal/     → `LegalPageLayout.tsx`, `FaqAccordion.tsx` (LGPD legal pages & FAQ)
   components/ui/        → `Primitives.tsx`, `PasswordField.tsx`, `BrandLogo.tsx`, `HelpGuideModal.tsx`, `Modal.tsx`, `ThemeProvider.tsx`, `ShareLinkPanel.tsx`
-  components/public/    → `PublicCaptureView.tsx` (`?ref=CODE`), `PublicIntentCards.tsx`, `PublicCaptureSuccess.tsx`, `PublicInfoModals.tsx`, `ReferrerPortalView.tsx`, `ReferrerProfileSection.tsx`, `HowItWorksTrigger.tsx`
+  components/public/    → `PublicCaptureView.tsx` (`?ref=CODE`), `PublicIntentCards.tsx`, `PublicBuyerFields.tsx`, `PublicCaptureSuccess.tsx`, `PublicInfoModals.tsx`, `ReferrerPortalView.tsx`, `ReferrerProfileSection.tsx`, `HowItWorksTrigger.tsx`
   components/admin/     → `AdminShell.tsx`, `AdminTopbar.tsx`, `AdminFooter.tsx`, `DashboardOverview.tsx`, `DashboardDrilldownModals.tsx`,
                           `ProspectingQueueSection.tsx`, `NetworkView.tsx`, `NetworkDetailsGrid.tsx`, `NetworkTreePanel.tsx`,
                           `ArchivedPeopleModal.tsx`, `PayoutsView.tsx`, `PersonModal.tsx`, `PersonMissingDataBar.tsx`, `PersonIdentityFields.tsx`,
                           `ParentOriginPicker.tsx`, `PersonFunnelSection.tsx`, `PersonAddressFields.tsx`, `PersonSalesTab.tsx`,
-                          `SettingsView.tsx`, `SettingsStructureSection.tsx`, `SettingsWhatsappSection.tsx`, `SettingsObjectivesSection.tsx`, `SettingsBackupSection.tsx`, `SubscriptionBanner.tsx`,
+                          `SettingsView.tsx`, `SettingsPresetCard.tsx`, `SettingsBonusCard.tsx`, `SettingsThemesSection.tsx`, `SettingsStructureSection.tsx`, `SettingsWhatsappSection.tsx`, `SettingsObjectivesSection.tsx`, `SettingsBackupSection.tsx`, `SubscriptionBanner.tsx`,
                           `SuperAdminView.tsx`, `SuperAdminEditModal.tsx`, `TodayAlertsBar.tsx`,
                           `BatchExtractorView.tsx`, `BatchListRows.tsx`, `AssistedDispatchModal.tsx`
   lib/                  → `masks.ts`, `bonus.ts`, `tree.ts`, `constants.ts`, `referralThemes.ts`, `validators.ts`,

@@ -4,8 +4,11 @@ import { CheckCircle2, Gift, ShieldCheck, TrendingUp } from 'lucide-react';
 import { Modal } from '@/components/ui/Modal';
 import { Badge, Button } from '@/components/ui/Primitives';
 
+import type { BusinessPresetId } from '@/types/domain';
+
 interface PublicInfoModalsProps {
   openModal: 'buyer' | 'referrer' | null;
+  businessPreset: BusinessPresetId;
   tenantName: string;
   companyName?: string;
   creditObjectives: string[];
@@ -45,28 +48,54 @@ const IDEAL_PROFILES = [
   'Profissionais liberais e pessoas bem relacionadas',
 ];
 
-/** "Saiba mais" modals for Consortium Simulation and Referral Partner options on ?ref= pages. */
+const CUSTOM_BUYER_HIGHLIGHTS = [
+  {
+    title: 'Atendimento consultivo sem compromisso',
+    text: 'Converse com um especialista para entender opções, valores e condições ideais para a sua necessidade.',
+  },
+  {
+    title: 'Origem recomendada por quem você conhece',
+    text: 'Você recebeu este convite direto de alguém do seu relacionamento — com atendimento prioritário e transparente.',
+  },
+  {
+    title: 'Você também ganha seu link de indicação',
+    text: 'Além do atendimento, você recebe seu link exclusivo caso queira indicar conhecidos e receber bonificações via Pix.',
+  },
+];
+
+/** "Saiba mais" modals adapted to Consortium or Custom White-Label preset on ?ref= pages. */
 export function PublicInfoModals({
   openModal,
+  businessPreset,
   tenantName,
   companyName,
   creditObjectives,
   onClose,
   onChooseIntent,
 }: PublicInfoModalsProps) {
+  const isCustom = businessPreset === 'custom';
   const brandLabel = companyName?.trim() || tenantName;
+  const buyerHighlights = isCustom ? CUSTOM_BUYER_HIGHLIGHTS : CONSORTIUM_HIGHLIGHTS;
 
   return (
     <>
       <Modal
         open={openModal === 'buyer'}
         onClose={onClose}
-        title={`Por que planejar com consórcio ${companyName?.trim() ? companyName.trim() : ''}`.trim()}
-        subtitle="Um jeito inteligente de investir no seu futuro sem pagar juros de banco."
+        title={
+          isCustom
+            ? `Como funciona o atendimento · ${brandLabel}`
+            : `Por que planejar com consórcio ${companyName?.trim() ? companyName.trim() : ''}`.trim()
+        }
+        subtitle={
+          isCustom
+            ? 'Entenda seu objetivo, compare opções e decida com total transparência.'
+            : 'Um jeito inteligente de investir no seu futuro sem pagar juros de banco.'
+        }
       >
         <div className="space-y-4 text-sm text-[var(--color-text)]">
           <div className="space-y-3">
-            {CONSORTIUM_HIGHLIGHTS.map((item) => (
+            {buyerHighlights.map((item) => (
               <div
                 key={item.title}
                 className="flex items-start gap-2.5 rounded-[var(--radius-md)] bg-[var(--color-surface-elevated)] p-3.5"
@@ -98,9 +127,10 @@ export function PublicInfoModals({
           )}
 
           <p className="rounded-[var(--radius-md)] border border-[var(--color-border)] px-3.5 py-2.5 text-xs text-[var(--color-text-muted)]">
-            <strong>Transparência:</strong> condições, percentuais de lance, rendimento do crédito
-            contemplado e prazos variam conforme o grupo e regulamento da administradora. Sua
-            simulação é 100% gratuita e sem compromisso.
+            <strong>Transparência:</strong>{' '}
+            {isCustom
+              ? 'Seu atendimento e avaliação inicial são 100% gratuitos e sem compromisso de contratação.'
+              : 'condições, percentuais de lance, rendimento do crédito contemplado e prazos variam conforme o grupo e regulamento da administradora. Sua simulação é 100% gratuita e sem compromisso.'}
           </p>
 
           <Button
@@ -111,7 +141,7 @@ export function PublicInfoModals({
             }}
           >
             <TrendingUp className="h-4 w-4" />
-            Quero fazer minha simulação gratuita
+            {isCustom ? 'Quero solicitar atendimento gratuito' : 'Quero fazer minha simulação gratuita'}
           </Button>
         </div>
       </Modal>
@@ -138,7 +168,7 @@ export function PublicInfoModals({
               <ul className="text-xs text-[var(--color-text-muted)] space-y-1 list-disc pl-4">
                 <li>Compartilha seu link exclusivo com conhecidos.</li>
                 <li>Abre a conversa sem pressão e com consentimento.</li>
-                <li>Não precisa negociar, simular nem entender de consórcio.</li>
+                <li>Não precisa negociar, simular nem fazer atendimento técnico.</li>
               </ul>
             </div>
 
@@ -160,7 +190,7 @@ export function PublicInfoModals({
             </p>
             <ol className="space-y-1.5 text-xs text-[var(--color-text-muted)] list-decimal pl-4">
               <li>Você se cadastra em 30 segundos e recebe seu link exclusivo na hora.</li>
-              <li>Envia para pessoas interessadas em comprar imóvel, veículo, investir ou economizar juros.</li>
+              <li>Envia para pessoas interessadas nas soluções da operação.</li>
               <li>O consultor responsável conduz todo o atendimento técnico.</li>
               <li>
                 Quando a indicação fecha e a operação recebe, você recebe sua bonificação via Pix e

@@ -11,6 +11,7 @@ import {
 } from '@/lib/server/security';
 import { publicPortalProfileUpdateSchema, publicPortalSchema } from '@/lib/validators';
 import { DEFAULT_TENANT_SETTINGS } from '@/lib/constants';
+import { resolveActiveThemes } from '@/lib/referralThemes';
 import { computeDescendantsCount, extractFirstName } from '@/lib/tree';
 import { roundMoney } from '@/lib/bonus';
 import { onlyDigits } from '@/lib/masks';
@@ -182,6 +183,7 @@ export async function POST(request: NextRequest) {
     }
 
     const settings = (tenant?.settings as TenantSettings | null) ?? DEFAULT_TENANT_SETTINGS;
+    const businessPreset = settings.businessPreset ?? 'consorcio';
     const profile: ReferrerProfileData = {
       fullName: matched.full_name,
       phone: matched.phone,
@@ -194,6 +196,7 @@ export async function POST(request: NextRequest) {
     const summary: ReferrerPortalSummary = {
       tenantName: tenant?.name ?? 'Indike',
       companyName: settings.companyName ?? '',
+      businessPreset,
       firstName: extractFirstName(matched.full_name),
       referralCode: matched.referral_code,
       hasPixKey: Boolean(matched.pix_key),
@@ -203,6 +206,7 @@ export async function POST(request: NextRequest) {
       paidBonusTotal: roundMoney(paidBonusTotal),
       pendingInstallmentsCount,
       paidInstallmentsCount,
+      referralThemes: resolveActiveThemes(settings.referralThemes, businessPreset),
       whatsappTemplates: settings.whatsappTemplates ?? DEFAULT_TENANT_SETTINGS.whatsappTemplates,
       profile,
       directReferrals,

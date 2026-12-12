@@ -207,6 +207,7 @@ export function ReferrerPortalView({ initialRef }: ReferrerPortalViewProps) {
               ownerName={summary.firstName}
               tenantName={summary.tenantName}
               companyName={summary.companyName}
+              themes={summary.referralThemes}
               templates={summary.whatsappTemplates}
             />
 
