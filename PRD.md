@@ -1,105 +1,119 @@
 # PRD — Indike (Clube de Vantagens & Árvore de Prospecção Contínua)
 
+> **Status:** Em Produção (`https://indike-ai.vercel.app`) · **Última atualização:** 12/12/2026
+
+---
+
 ## 1. Visão Geral do Produto
-**Indike** é uma aplicação web responsiva (Mobile-First e Desktop) hospedada na **Vercel**, projetada para prospecção contínua e geração infinita de contatos qualificados através de um modelo de clube de vantagens e indicação direta, voltado inicialmente ao mercado de consórcios e adaptável a qualquer operação de venda consultiva.
+**Indike** é um Micro-SaaS web responsivo (Mobile-First e Desktop) hospedado na **Vercel** com backend **Supabase**, projetado para prospecção contínua e geração infinita de contatos qualificados através de um clube de vantagens com indicação direta — voltado inicialmente ao mercado de consórcios e adaptável a qualquer operação de venda consultiva.
 
 ### Propósito Central (Regra de Ouro)
-- **Clube de Vantagens com Prospecção Infinita:** Cada participante recebe um link exclusivo com a identidade do **Indike** (ou o nome personalizado configurado pelo consultor), incentivando o compartilhamento orgânico no WhatsApp sem resistência comercial.
-- **Não é Marketing Multinível (MMN) com repasses em cascata:** A árvore mapeia a origem de cada contato em níveis ilimitados para que o consultor nunca fique sem leads para abordar, mas a bonificação financeira é **direta (1 para 1)** para quem gerou o contato da venda.
-- **Funil de Recrutamento ("Formatura"):** Quando um indicador percebe que o retorno é atrativo e passa a gerar volume recorrente, o consultor pode promovê-lo a **Consultor Oficial** dentro do sistema, encerrando o ciclo de bônus pontual externo e integrando-o ao time comercial (preservando todo o histórico da árvore).
-- **Neutralidade & Preparação White-Label:** Não exibe nomes ou logotipos de administradoras específicas por padrão, permitindo uso imediato pelo consultor e futura comercialização como **Micro-SaaS** (assinatura mensal ou implantação personalizada).
+- **Prospecção Infinita sem MMN:** A árvore mapeia a origem de cada contato em níveis ilimitados para manter o funil sempre abastecido, mas **não é Marketing Multinível (MMN)** — a bonificação é **direta (1 para 1)** para quem indicou o comprador.
+- **Funil de Recrutamento ("Formatura"):** Indicadores de alto volume podem ser promovidos a **Consultor Oficial** dentro do painel, preservando integralmente seu histórico na árvore.
+- **Preparação White-Label & SaaS Anual:** Neutro por padrão (sem nomes ou logotipos de administradoras fixos no código), configurável por operação (`{OPERACAO}` e `{EMPRESA}`) e pronto para comercialização por licença anual com gestão centralizada via Super Admin (`/admin`).
+- **Identidade Visual:** Paleta **Grafite Mineral (`#1C1D1F`)** e **Cobre (`#A86544`)**, iniciando em Modo Claro com alternância para Modo Escuro, logos oficiais e de perfil com fundo transparente e imagem Open Graph neutra para prévia de links no WhatsApp.
 
 ---
 
-## 2. Arquitetura Técnica e Segurança
+## 2. Arquitetura Técnica, Segurança e LGPD (Produção)
 
-### Fase 1 (Atual — Hospedagem Vercel + Base Local Criptografada)
-- **Stack:** HTML5, CSS3 moderno (variáveis CSS, layout responsivo Mobile/Desktop) e JavaScript ES6+ modular (estrutura estática otimizada para deploy imediato na Vercel).
-- **Segurança Local (Proteção contra Inspeção no Navegador):**
-  - Os dados são armazenados localmente (`localStorage`), mas **nunca em texto legível**.
-  - **Login:** Senha mestra definida no primeiro acesso, validada via hash **SHA-256 + Salt** (sem senha exposta no código-fonte ou no armazenamento).
-  - **Criptografia de Dados:** O cofre de dados é cifrado com **AES-GCM (256 bits)** derivado da senha via `PBKDF2`. Ao inspecionar o navegador (`F12 > Application`), nomes, CPFs, telefones e valores financeiros permanecem ilegíveis.
-- **Portabilidade e Backup:** Exportação e importação completa em `.JSON` e exportação de relatórios em `.CSV`.
+### 2.1. Stack & Banco Multi-Tenant
+- **Frontend & API:** Next.js 15 (App Router), React 19, TypeScript (strict), Tailwind CSS v4, API REST versionada em `/api/v1/...` com validação **Zod**.
+- **Banco & Autenticação:** Supabase (**PostgreSQL + Auth + Row Level Security**) com isolamento completo por `tenant_id` em 4 tabelas (`tenants`, `people`, `sales`, `bonus_installments`), soft delete (`deleted_at`) e migrations versionadas (`001` a `003`).
+- **Hospedagem:** Vercel com deploy contínuo via GitHub (`main`) e HTTPS forçado.
 
-### Fase 2 (Evolução Planejada — Nuvem / SaaS Multi-Tenant)
-- Modelagem de dados estruturada com IDs únicos (`id`, `parentId`) e separação entre `settings` e `people`, pronta para migração futura para **Supabase (PostgreSQL + Auth + Row Level Security)** com isolamento por `tenant_id`.
+### 2.2. Camadas de Segurança Aplicadas
+- **RLS 100% ativo:** Todas as 4 tabelas possuem políticas `TO authenticated` vinculadas a `auth.uid()` e trigger `protect_tenant_billing_fields()` impedindo adulteração de status/validade de assinatura pelo cliente.
+- **Segredos isolados no servidor:** `SUPABASE_SERVICE_ROLE_KEY` e `SUPER_ADMIN_EMAIL` existem apenas em módulos server-side (zero exposição no front-end ou histórico Git).
+- **Criptografia & Senhas:** Senhas de consultores via bcrypt (Supabase Auth); PINs de 4 dígitos dos indicadores via **Node `scrypt` + salt aleatório de 16 bytes + `timingSafeEqual`**.
+- **Anti-abuso e Força Bruta:** Honeypot invisível no formulário público (`?ref=`), rate limit por IP nas rotas públicas e **trava por número de telefone no PIN** (bloqueio de 15 min após 5 erros).
+- **Headers HTTP & XSS:** `Content-Security-Policy` (CSP), `Permissions-Policy`, `Strict-Transport-Security` (HSTS), `X-Frame-Options: DENY`, `X-Content-Type-Options: nosniff`, `Referrer-Policy`, `poweredByHeader: false` e **zero `dangerouslySetInnerHTML`** em todo o projeto (QR Code via `DataURL`).
+- **Blindagem de Importação/Exportação:** Importação `.JSON` limitada a **2 MB** e **2.000 contatos** com validação Zod; exportação `.CSV` protegida contra **CSV Formula Injection**.
 
----
-
-## 3. Fluxos de Usuário
-
-### 3.1. Fluxo Público — Link de Indicação Sem Fricção (`?ref=ID_DO_INDICADOR`)
-Ao acessar o link de um indicador (ex: `.../indike?ref=IND-XXXXX`), o visitante encontra uma interface amigável com identidade de clube de vantagens, sem senha e sem burocracia:
-1. **Bifurcação de Intenção (Logo no topo):**
-   - **Opção A — "Quero apenas indicar e ganhar bônus" (Zero Fricção):** Solicita apenas **Nome Completo***, **WhatsApp*** e **Chave Pix** (opcional no cadastro inicial).
-   - **Opção B — "Tenho interesse em simular consórcio" (Qualificação de Lead):** Além dos campos básicos, exibe seletores rápidos de **Objetivo** (Imóvel, Automóvel, Motocicleta, Pesados/Agro, Serviços) e **Faixa de Crédito Desejada**, destacando o contato como prioridade na fila comercial.
-2. **Geração Instantânea de Link + Copywriting de Alta Conversão:**
-   - Após o envio, o novo participante recebe imediatamente **seu próprio link exclusivo do Indike** (criando automaticamente o próximo nível na árvore) acompanhado de **3 modelos de mensagens persuasivas** prontas para copiar ou enviar em 1 clique via API do WhatsApp (`wa.me/?text=...`).
-
-### 3.2. Fluxo Administrativo — Painel do Consultor
-1. **Tela de Login:** Autenticação via senha mestra + alternância de tema Claro/Escuro (inicia em Modo Claro por padrão, paleta **Grafite Mineral `#1C1D1F`** e **Cobre `#A86544`**).
-2. **Barra Superior Global:**
-   - Pesquisa instantânea por **Nome, Telefone, E-mail, CPF ou ID**.
-   - Botão `+ Novo Cadastro`.
-   - Botão `Meu Link` (acesso rápido ao link raiz e copys).
-   - Controles de Tema (`Claro/Escuro`) e Bloqueio/Logout (`🔒`).
+### 2.3. Conformidade LGPD & Páginas Institucionais
+- Páginas públicas dedicadas: `/privacidade` (Política de Privacidade LGPD), `/termos` (Termos de Uso), `/cookies` (Política de Cookies — apenas cookies estritamente necessários de sessão/tema, sem rastreadores de terceiros) e `/faq` (Perguntas Frequentes para Consultores e Indicadores).
+- **Aceite obrigatório no `/login`:** Checkbox obrigatório vinculando Termos, Privacidade e Cookies (registrando `lgpd_accepted_at` e `terms_version` no cadastro).
+- **Consentimento no `?ref=ID`:** Checkbox LGPD vinculado à Privacidade e Termos, gravando `lgpd_consent_at`.
+- **Canal de Suporte:** Link `Suporte` (`mailto:`) nos rodapés do sistema e na Política de Privacidade.
 
 ---
 
-## 4. Requisitos Funcionais Detalhados
+## 3. Fluxos Públicos e de Autenticação
 
-### 4.1. Cadastro e Ficha do Participante
-- **Campos Automáticos / Estruturais:**
-  - `ID de Cadastro` (gerado automaticamente).
-  - `Nível na Organização` (calculado dinamicamente pela profundidade na árvore: `0` = Raiz/Consultor, `1` = Indicado direto, `2` = Nível 2, sem limite de profundidade).
-  - `Data e Hora do Cadastro` (timestamp automático).
-  - `Origem (Indicado por)` (vínculo com o nó pai na árvore).
-  - `Nomenclatura / Papel` (selecionável a partir das nomenclaturas criadas nos Ajustes, ex: *Indicador, Parceiro, Embaixador, Consultor Oficial*).
-- **Dados Pessoais e Sanitização:**
-  - `*Nome Completo` (obrigatório).
-  - `*Telefone / WhatsApp` (obrigatório, máscara automática `(00) 00000-0000`).
-  - `E-mail` (opcional, validação de formato).
-  - `CPF` (opcional, máscara `000.000.000-00` e validação matemática dos dígitos verificadores).
-  - `Chave Pix` (para pagamento do bônus).
-  - `Endereço Completo` (seção expansível): **CEP primeiro** com máscara `00000-000` e consulta automática na API **ViaCEP** preenchendo Rua, Bairro, Cidade e Estado (UF), restando apenas Número e Complemento.
-- **Campos Dinâmicos:** Renderização automática dos campos extras criados na aba de Ajustes (Texto, Checkbox ou Lista de Seleção).
+### 3.1. Página Inicial (`/`)
+- Acesso rápido ao **Painel do Consultor** (`/login`), à **Área do Indicador** (`/portal`), popup explicativo **"Como funciona o Indike"** e rodapé com FAQ, Termos, Privacidade, Cookies e Suporte.
 
-### 4.2. Acompanhamento Comercial, Venda e Parcelamento de Bônus
-Dentro do card de edição de cada pessoa:
-- **Checkboxes de Status:**
-  - `[ ] Contato realizado`
-  - `[ ] Venda realizada`
-  - `[ ] Promovido a Consultor Oficial` (sinaliza a transição do indicador para o time comercial).
-- **Módulo Financeiro (Exibido ao marcar `Venda realizada`):**
-  - Exibe quem é o **Beneficiário (Indicador direto)** que receberá o bônus.
-  - `Valor da Venda / Carta (R$)`.
-  - `Regra de Bonificação`: Seletor entre **Padrão do Sistema**, **Valor Fixo Individual (R$)** ou **Percentual Individual (%) sobre a venda**.
-  - `Parcelamento do Bônus`: Seletor de **1x a 12x** (para acompanhar o recebimento das parcelas junto à administradora).
-  - **Checkboxes Dinâmicos de Parcelas:** Ao selecionar `N` parcelas, gera `N` checkboxes individuais com o valor de cada parcela (`1/N`, `2/N`...). Marcar uma parcela move o valor de *"Bônus a Pagar"* para *"Bônus Já Pago"*.
-- **Compartilhamento Individual:** Exibe o link exclusivo da pessoa com botão de copiar e botão para enviar o link + copy pronta diretamente para o WhatsApp dela.
+### 3.2. Vitrine Pública de Captação (`/?ref=CODIGO`)
+- **Abertura personalizada:** Exibe `Convite exclusivo de [Primeiro Nome]` (sempre ativo nos links de indicadores; opcional no link raiz via chavinha nos Ajustes), mantendo a prévia do link no WhatsApp neutra.
+- **Bifurcação de Intenção (Consórcio primeiro + Popups "Saiba mais"):**
+  1. **Card 1 (Pré-selecionado) — "Quero planejar meu patrimônio / Simular consórcio":** Solicita Nome Completo*, WhatsApp* (máscara e validação), PIN de 4 números* (com botão de olho), **Modalidade de Consórcio/Crédito** (lista dinâmica configurável) e **Faixa de Crédito Desejada**. Possui popup **"Saiba mais"** com argumentos de consórcio (sem juros de banco, parcela acessível, lance embutido + FGTS, aposentadoria imobiliária, crédito aplicado e possibilidade de venda de cota contemplada) e nota de compliance.
+  2. **Card 2 — "Quero apenas indicar e ganhar bônus":** Solicita Nome Completo*, WhatsApp*, PIN de 4 números* e Chave Pix (opcional). Possui popup **"Saiba mais"** detalhando a parceria (sem precisar vender, divisão de papéis, 4 passos, perfis ideais, não é MMN e bonificação alinhada com o consultor).
+- **Deduplicação & Entrega Instantânea:** Evita duplicidade por WhatsApp dentro do mesmo consultor (mantendo o indicador original e gerando alerta na ficha). Ao concluir, entrega na hora o **novo link exclusivo**, **QR Code** e **mensagens prontas para WhatsApp** (3 iniciais + botão `Ver mais`).
 
-### 4.3. Dashboard Gerencial (Mensal, Anual e Geral)
-- Filtro de período no topo: **Todo o Período**, **Mensal (Mês/Ano)** e **Anual (Ano)**.
-- **Cards Clicáveis (Drill-down):**
-  1. **Indicações Registradas:** Ao clicar, abre modal detalhando a contagem exata por nível (`Nível 1: X`, `Nível 2: Y`...).
-  2. **Geraram Venda:** Ao clicar, abre modal detalhando quantidade e volume financeiro por nível.
-  3. **Volume de Venda Efetuada (R$):** Soma das cartas fechadas no período.
-  4. **Bonificação a Pagar (R$):** Soma das parcelas pendentes. Ao clicar, lista cada indicador a receber, o comprador de origem, a chave Pix, quantas parcelas faltam e abre o card correspondente em 1 clique.
-  5. **Bonificação Já Paga (R$):** Soma das parcelas quitadas. Ao clicar, exibe o histórico detalhado de pagamentos.
-  6. **Promovidos a Consultores:** Contagem de indicadores que evoluíram para o time oficial.
-- **Fila de Prospecção:** Lista rápida na tela inicial exibindo leads cadastrados que ainda aguardam `Contato realizado`.
+### 3.3. Área do Indicador (`/portal`)
+- Login com **WhatsApp + PIN de 4 números** (com botão de olho) e fluxo **"Esqueci meu PIN"** que monta mensagem pronta já com Nome + WhatsApp para pedir redefinição ao consultor.
+- Exibe contadores de **Indicados Diretos**, **Total na Árvore**, **Bônus a Receber** e **Bônus Já Pago**.
+- Exibe **Link Exclusivo**, **QR Code** e **Mensagens Prontas** (3 iniciais + botão `Ver mais`).
+- **Autoatendimento Cadastral ("Meus Dados"):** Botão de atalho `Meus Dados` no topo + seção expansível (Nome, WhatsApp somente leitura, E-mail, CPF validado, Chave Pix e Endereço completo com ViaCEP) sincronizada em tempo real com a ficha do consultor (`PATCH /api/v1/public/portal`), com alerta automático quando há bônus a receber sem Chave Pix.
 
-### 4.4. Visualização da Rede (3 Modos + Filtros)
-- **Filtros Rápidos (Pills):** `Todos`, `Sem Contato`, `Quer Comprar`, `Venda Realizada`, `Bônus a Pagar`, `Viraram Consultores`.
-- **Alternador de Visualização:**
-  1. **Lista:** Exibe Nível, Nomenclatura, Nome, Telefone, quantidade de sub-indicados e status.
-  2. **Detalhes:** Cards completos com Nível, Nome, Origem, Data/Hora de cadastro, Valor da Venda, Valor do Bônus e progresso das parcelas (`X/Y pagas`).
-  3. **Árvore Visual:** Estrutura hierárquica ramificada descendo por níveis sem limite, exibindo no topo o resumo de quantos cadastrados existem em cada nível e, em cada nó, o contador de pessoas abaixo dele (`+N na rede`), com destaque visual para vendas realizadas e consultores promovidos.
+### 3.4. Login e Recuperação do Consultor (`/login` e `/redefinir-senha`)
+- Autenticação por e-mail e senha (com botão de olho), criação automática de ambiente/nó raiz no primeiro acesso, aceite LGPD obrigatório e recuperação de senha por e-mail via Supabase Auth (`/redefinir-senha`).
 
-### 4.5. Ajustes e Personalização (Preparação White-Label)
-- **Identidade:** Nome da operação/clube (padrão **Indike**, editável para outros consultores no futuro).
-- **Regra Geral de Bônus:** Tipo padrão (`R$ Fixo` ou `% sobre venda`) e valor padrão.
-- **Nomenclaturas dos Níveis:** Criar e remover papéis personalizados (ex: *Indicador, Parceiro, Gerente, Afiliado, Licenciado*).
-- **Construtor de Campos Extras:** Criar campos personalizados (`Texto`, `Checkbox` ou `Seleção com opções`) que passam a integrar todas as fichas de cadastro.
-- **Visibilidade do Dashboard:** Checkboxes para ativar/desativar quais KPIs aparecem na tela inicial.
-- **Backup & Senha:** Exportar `.JSON`, Importar `.JSON`, Exportar `.CSV` e alterar a senha mestra recriptografando o cofre local.
+---
+
+## 4. Painel do Consultor (`/dashboard`)
+
+### 4.1. Barra Superior Global & Alertas Diários
+- Pesquisa instantânea contextual (filtra na aba em que o usuário está sem trocar de aba à força), botão `+ Novo Cadastro`, modal `Meu Link`, tema Claro/Escuro e Logout.
+- **Alertas Diários (Custo Zero):** Banner interno sinalizando retornos (follow-ups) vencidos/hoje e parcelas de bônus vencendo/atrasadas, com ação direta para a aba correspondente.
+
+### 4.2. Aba Dashboard
+- Filtro de período: **Todo o Período**, **Mensal** e **Anual**.
+- **6 KPIs clicáveis (Drill-down):** Indicações Registradas (quebra por nível), Geraram Venda (quantidade e volume por nível), Volume de Venda Efetuada, Bonificação a Pagar (lista de beneficiários com Pix e acesso à ficha), Bonificação Já Paga e Promovidos a Consultores.
+- **Fila de Prospecção & Retornos:** Lista priorizada por data/urgência para contatos sem abordagem inicial ou com follow-up agendado.
+
+### 4.3. Aba Rede (3 Modos + Paginação + Arquivados)
+- **Filtros rápidos:** `Todos`, `Ativos`, `Frios / Geladeira`, `Sem Contato`, `Quer Comprar`, `Venda Realizada`, `Bônus a Pagar`, `Viraram Consultores`.
+- **3 Visualizações:** **Lista** (paginada para alto volume), **Detalhes** (cards completos com progresso de parcelas) e **Árvore Visual** (hierarquia ramificada ilimitada com resumo por nível e contadores `+N na rede`).
+- **Arquivados (Soft Delete):** Modal dedicado para consultar e desarquivar cadastros inativos com segurança.
+
+### 4.4. Aba Pagamentos
+- Fila dedicada de parcelas de bonificação ordenadas por vencimento (**Atrasadas**, **Vencendo Hoje**, **Próximas** e **Pagas**), com resumo por indicador, cópia rápida da Chave Pix e baixa individual em 1 clique.
+
+### 4.5. Aba Campanhas / Lotes (Extrator de Recontato)
+- Segmentação combinada por **Estágio do Funil** (incluindo Geladeira/Frios), **Intenção**, **Modalidade de Crédito**, **Etiqueta (Tag)**, **Nível na Árvore** (dinâmico) e **Trava Anti-Repetição** (`last_contacted_at`).
+- Divisão em lotes seguros (20, 30, 50 ou 100 contatos), exportação compatível com **Flowchat** (`+55 DD 99999-0101, Nome`), `.TXT` e `.CSV` (por lote ou **Baixar Todos**), marcação de lote como abordado e **Disparo Assistido 1-a-1 no WhatsApp**.
+
+### 4.6. Ficha do Participante (`PersonModal` — 3 Abas)
+- **Aba Ficha & Funil:**
+  - Barra inteligente **Dados Faltantes** (detecta E-mail, CPF, Pix e Endereço vazios e gera pedido pronto para WhatsApp apontando para `/portal`).
+  - Seletor pesquisável e alfabético de **Origem (Indicado por)**, Nomenclatura/Papel, redefinição de PIN de 4 números, validação de WhatsApp/CPF/E-mail/CEP (ViaCEP), mini-funil (`Novo`, `Contatado`, `Em Negociação`, `Fechou`, `Frio / Sem Interesse`, `Apenas Indicador`), motivo de perda/geladeira, data de próximo retorno, etiquetas, promoção a Consultor Oficial e campos extras.
+- **Aba Vendas & Bônus (1:N):**
+  - Múltiplas vendas por cliente, seleção de beneficiário, valor da carta, comissão do consultor, regra de bônus (**Padrão**, **Fixo R$**, **% da Carta** ou **% da Comissão 10x**), parcelamento (**1x a 12x**) com datas individuais, baixa parcela a parcela e controle de status da cota (**Ativa**, **Pausada**, **Cancelada** — cancelando parcelas futuras pendentes — ou **Quitada**).
+- **Aba Link & WhatsApp:** Link exclusivo da pessoa, QR Code e envio direto no WhatsApp dela.
+
+### 4.7. Aba Ajustes (5 Sub-abas + Barra Fixa de Salvamento)
+- Navegação limpa em 5 sub-abas com detector automático de alterações pendentes e barra fixa inferior (**Descartar / Salvar ajustes**):
+  1. **Geral & Bônus:** Identidade White-Label (`{OPERACAO}`, `{EMPRESA}`, chavinha de nome no link raiz), Regra Geral de Bonificação Padrão e Visibilidade dos KPIs no Dashboard.
+  2. **Papéis & Campos:** Nomenclaturas dos níveis e Construtor de Campos Extras (Texto, Checkbox, Seleção).
+  3. **Modalidades & Tags:** 14 modalidades padrão de consórcio/crédito (Ademicon) com ativação por checkbox + criação/remoção personalizada, e gestão de Etiquetas (Tags) globais.
+  4. **Mensagens:** 10 modelos profissionais pré-carregados de copywriting para WhatsApp com variáveis `{NOME}`, `{LINK}`, `{OPERACAO}` e `{EMPRESA}` + criação/edição/remoção ilimitada.
+  5. **Backup:** Exportar `.JSON` / `.CSV`, importar `.JSON` validado e alterar senha do consultor (com botão de olho).
+
+### 4.8. Rodapé do Painel
+- Modais interativos **"Como funciona o Indike"** e **"Guia do Sistema (Mapa de Funcionalidades)"**, além de links para `/faq`, `/termos`, `/privacidade`, `/cookies` e **Suporte**.
+
+---
+
+## 5. Super Painel Admin (`/admin`) — Licenciamento SaaS Anual
+- Acesso restrito exclusivamente ao `SUPER_ADMIN_EMAIL` via URL direta `/admin`.
+- Visão consolidada de todos os consultores cadastrados com KPIs globais (Total, Ativos Anuais, Em Teste/Degustação, Expirados/Suspensos), busca instantânea (e-mail, operação, código ou anotação) e filtros de status.
+- Ações em 1 clique por consultor: **`+1 Ano (Pago)`**, **`+30d Degustação`**, **`+7d Trial`**, **`Editar`** (validade customizada e anotações) e **`Suspender`**.
+- Banner de validade e tela de bloqueio automático para consultores com licença expirada/suspensa (oculto para o Super Admin), com botão de ativação/renovação via WhatsApp já preenchido com código da operação, nome, e-mail e telefone.
+
+---
+
+## 6. Roadmap Futuro (Evoluções Opcionais)
+- Checkout automatizado anual (Pix/Cartão via gateway + webhook renovando `plan_expires_at` automaticamente).
+- Domínios customizados por consultor White-Label.
+- Proteção CAPTCHA invisível (Cloudflare Turnstile / Vercel BotID) caso passe a rodar tráfego pago de alto volume no `?ref=`.
