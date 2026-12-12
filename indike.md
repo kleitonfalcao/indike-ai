@@ -52,7 +52,9 @@ PATCH /api/v1/installments/[id] → Toggle paid / update due date & amount
 GET/POST /api/v1/backup      → Export JSON/CSV & import JSON backup
 
 ## Key Files
+PRD.md                       → Complete Product Requirements Document (production state & roadmap)
 BRIEFING_COPYWRITING_IA.md   → Context & variables guide for external AI copywriting generation
+BRIEFING_ESTRATEGIA_IA.md    → Full project context + sales/referral strategy prompt for external AIs
 public/brand/                → Transparent light/dark Indike logos (`indike-logo-*`, `indike-icon-*`) & Open Graph (`indike-og.png`)
 src/app/icon.png             → Favicon & `apple-icon.png` (from Indike Logo perfil)
 src/styles/design-system.css → All CSS design tokens (Mineral Graphite `#1C1D1F` & Copper `#A86544`)
