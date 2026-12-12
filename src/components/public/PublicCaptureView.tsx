@@ -3,20 +3,20 @@
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
 import {
-  Gift,
   KeyRound,
   Moon,
   Sparkles,
   Sun,
-  TrendingUp,
 } from 'lucide-react';
-import { Button, Card, InputField, SelectField } from '@/components/ui/Primitives';
+import { Badge, Button, Card, InputField, SelectField } from '@/components/ui/Primitives';
 import { PasswordField } from '@/components/ui/PasswordField';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 import {
   PublicCaptureSuccess,
   type RegistrationResult,
 } from '@/components/public/PublicCaptureSuccess';
+import { PublicInfoModals } from '@/components/public/PublicInfoModals';
+import { PublicIntentCards } from '@/components/public/PublicIntentCards';
 import { useTheme } from '@/components/ui/ThemeProvider';
 import { CREDIT_RANGES } from '@/lib/constants';
 import {
@@ -34,7 +34,8 @@ interface PublicCaptureViewProps {
 /** Frictionless ?ref=CODE public capture with intent bifurcation and 4-digit PIN. */
 export function PublicCaptureView({ referrer }: PublicCaptureViewProps) {
   const { theme, toggleTheme } = useTheme();
-  const [intent, setIntent] = useState<PersonIntent>('referrer');
+  const [intent, setIntent] = useState<PersonIntent>('buyer');
+  const [infoModal, setInfoModal] = useState<PersonIntent | null>(null);
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [pixKey, setPixKey] = useState('');
@@ -147,55 +148,35 @@ export function PublicCaptureView({ referrer }: PublicCaptureViewProps) {
         ) : (
           <section className="space-y-5">
             <div className="space-y-2">
-              <h1 className="text-2xl font-bold tracking-tight text-[var(--color-text)]">
-                Como você quer participar do {referrer.tenantName}?
-              </h1>
-              <p className="text-sm text-[var(--color-text-muted)]">
-                Escolha uma opção abaixo. Leva menos de 30 segundos.
-              </p>
+              {referrer.referrerFirstName ? (
+                <>
+                  <Badge tone="primary">Convite exclusivo de {referrer.referrerFirstName}</Badge>
+                  <h1 className="text-2xl font-bold tracking-tight text-[var(--color-text)]">
+                    {referrer.referrerFirstName} lembrou de você para esta oportunidade
+                  </h1>
+                  <p className="text-sm text-[var(--color-text-muted)] leading-relaxed">
+                    Boas oportunidades valem ser compartilhadas — seja para planejar seu próximo
+                    patrimônio sem juros abusivos ou para transformar seus contatos em renda extra.
+                  </p>
+                </>
+              ) : (
+                <>
+                  <Badge tone="primary">Convite exclusivo · {referrer.tenantName}</Badge>
+                  <h1 className="text-2xl font-bold tracking-tight text-[var(--color-text)]">
+                    Planeje seu patrimônio ou transforme indicações em renda extra
+                  </h1>
+                  <p className="text-sm text-[var(--color-text-muted)] leading-relaxed">
+                    Escolha abaixo como prefere participar — leva menos de 30 segundos.
+                  </p>
+                </>
+              )}
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3" role="radiogroup" aria-label="Objetivo do cadastro">
-              <button
-                type="button"
-                role="radio"
-                aria-checked={intent === 'referrer'}
-                onClick={() => setIntent('referrer')}
-                className={`flex flex-col items-start gap-2 rounded-[var(--radius-lg)] border p-4 text-left transition-colors cursor-pointer ${
-                  intent === 'referrer'
-                    ? 'border-[var(--color-primary)] bg-[var(--color-primary-soft)]'
-                    : 'border-[var(--color-border)] bg-[var(--color-surface)]'
-                }`}
-              >
-                <Gift className="h-5 w-5 text-[var(--color-primary)]" />
-                <span className="text-sm font-semibold text-[var(--color-text)]">
-                  Quero apenas indicar e ganhar bônus
-                </span>
-                <span className="text-xs text-[var(--color-text-muted)]">
-                  Gere seu link agora e receba bônus direto no Pix por cada venda indicada.
-                </span>
-              </button>
-
-              <button
-                type="button"
-                role="radio"
-                aria-checked={intent === 'buyer'}
-                onClick={() => setIntent('buyer')}
-                className={`flex flex-col items-start gap-2 rounded-[var(--radius-lg)] border p-4 text-left transition-colors cursor-pointer ${
-                  intent === 'buyer'
-                    ? 'border-[var(--color-primary)] bg-[var(--color-primary-soft)]'
-                    : 'border-[var(--color-border)] bg-[var(--color-surface)]'
-                }`}
-              >
-                <TrendingUp className="h-5 w-5 text-[var(--color-primary)]" />
-                <span className="text-sm font-semibold text-[var(--color-text)]">
-                  Tenho interesse em simular consórcio
-                </span>
-                <span className="text-xs text-[var(--color-text-muted)]">
-                  Receba atendimento prioritário e também ganhe seu próprio link de indicação.
-                </span>
-              </button>
-            </div>
+            <PublicIntentCards
+              intent={intent}
+              onSelectIntent={setIntent}
+              onOpenInfo={setInfoModal}
+            />
 
             <Card className="p-5 sm:p-6">
               <form onSubmit={handleSubmit} className="space-y-4" noValidate>
@@ -353,6 +334,15 @@ export function PublicCaptureView({ referrer }: PublicCaptureViewProps) {
           </section>
         )}
       </div>
+
+      <PublicInfoModals
+        openModal={infoModal}
+        tenantName={referrer.tenantName}
+        companyName={referrer.companyName}
+        creditObjectives={referrer.creditObjectives}
+        onClose={() => setInfoModal(null)}
+        onChooseIntent={(chosen) => setIntent(chosen)}
+      />
     </main>
   );
 }

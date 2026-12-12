@@ -56,6 +56,7 @@ export interface CreditObjectiveItem {
 
 export interface TenantSettings {
   companyName?: string;
+  showRootReferrerName?: boolean;
   defaultBonus: DefaultBonusSettings;
   roles: string[];
   availableTags?: string[];
@@ -212,6 +213,7 @@ export interface PublicReferrerInfo {
   tenantName: string;
   companyName?: string;
   referrerCode: string;
+  referrerFirstName?: string;
   creditObjectives: string[];
   whatsappTemplates: WhatsappTemplate[];
 }

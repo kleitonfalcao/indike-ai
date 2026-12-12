@@ -21,7 +21,7 @@ async function fetchPublicReferrer(ref: string): Promise<PublicReferrerInfo | nu
     const admin = createSupabaseAdminClient();
     const { data: person } = await admin
       .from('people')
-      .select('id, tenant_id, referral_code')
+      .select('id, tenant_id, referral_code, full_name, is_root')
       .eq('referral_code', ref.trim().toUpperCase())
       .is('deleted_at', null)
       .maybeSingle();
@@ -37,11 +37,14 @@ async function fetchPublicReferrer(ref: string): Promise<PublicReferrerInfo | nu
 
     if (!tenant) return null;
     const settings = (tenant.settings as TenantSettings | null) ?? DEFAULT_TENANT_SETTINGS;
+    const rawFirstName = (person.full_name ?? '').trim().split(/\s+/)[0] || '';
+    const canShowName = !person.is_root || settings.showRootReferrerName !== false;
 
     return {
       tenantName: tenant.name,
       companyName: settings.companyName ?? '',
       referrerCode: person.referral_code,
+      referrerFirstName: canShowName && rawFirstName ? rawFirstName : undefined,
       creditObjectives: resolveActiveObjectives(settings.creditObjectives),
       whatsappTemplates: settings.whatsappTemplates ?? DEFAULT_TENANT_SETTINGS.whatsappTemplates,
     };

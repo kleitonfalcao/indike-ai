@@ -25,7 +25,7 @@ export async function GET(request: NextRequest) {
     const admin = createSupabaseAdminClient();
     const { data: person } = await admin
       .from('people')
-      .select('id, tenant_id, referral_code')
+      .select('id, tenant_id, referral_code, full_name, is_root')
       .eq('referral_code', ref)
       .is('deleted_at', null)
       .maybeSingle();
@@ -46,10 +46,13 @@ export async function GET(request: NextRequest) {
     }
 
     const settings = (tenant.settings as TenantSettings | null) ?? DEFAULT_TENANT_SETTINGS;
+    const rawFirstName = (person.full_name ?? '').trim().split(/\s+/)[0] || '';
+    const canShowName = !person.is_root || settings.showRootReferrerName !== false;
     const payload: PublicReferrerInfo = {
       tenantName: tenant.name,
       companyName: settings.companyName ?? '',
       referrerCode: person.referral_code,
+      referrerFirstName: canShowName && rawFirstName ? rawFirstName : undefined,
       creditObjectives: resolveActiveObjectives(settings.creditObjectives),
       whatsappTemplates: settings.whatsappTemplates ?? DEFAULT_TENANT_SETTINGS.whatsappTemplates,
     };

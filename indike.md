@@ -13,7 +13,7 @@ src/
   app/                  → Pages (`/`, `/portal`, `/login`, `/redefinir-senha`, `/dashboard`, `/admin`, `/privacidade`, `/termos`, `/cookies`, `/faq`) & `/api/v1` REST routes
   components/legal/     → `LegalPageLayout.tsx`, `FaqAccordion.tsx` (LGPD legal pages & FAQ)
   components/ui/        → `Primitives.tsx`, `PasswordField.tsx`, `BrandLogo.tsx`, `HelpGuideModal.tsx`, `Modal.tsx`, `ThemeProvider.tsx`, `ShareLinkPanel.tsx`
-  components/public/    → `PublicCaptureView.tsx` (`?ref=CODE`), `PublicCaptureSuccess.tsx`, `ReferrerPortalView.tsx` (PIN 4 dígitos), `HowItWorksTrigger.tsx`
+  components/public/    → `PublicCaptureView.tsx` (`?ref=CODE`), `PublicIntentCards.tsx`, `PublicCaptureSuccess.tsx`, `PublicInfoModals.tsx`, `ReferrerPortalView.tsx` (PIN 4 dígitos), `HowItWorksTrigger.tsx`
   components/admin/     → `AdminShell.tsx`, `AdminTopbar.tsx`, `AdminFooter.tsx`, `DashboardOverview.tsx`, `DashboardDrilldownModals.tsx`,
                           `ProspectingQueueSection.tsx`, `NetworkView.tsx`, `NetworkDetailsGrid.tsx`, `NetworkTreePanel.tsx`,
                           `ArchivedPeopleModal.tsx`, `PayoutsView.tsx`, `PersonModal.tsx`, `PersonIdentityFields.tsx`,

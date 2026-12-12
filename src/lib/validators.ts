@@ -134,6 +134,7 @@ export const tenantUpdateSchema = z.object({
   settings: z
     .object({
       companyName: z.string().trim().max(80).optional().default(''),
+      showRootReferrerName: z.boolean().optional(),
       defaultBonus: z.object({
         mode: z.enum(['fixed', 'percent_sale', 'percent_commission']),
         value: z.number().min(0),

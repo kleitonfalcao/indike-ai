@@ -164,6 +164,27 @@ export function SettingsView({ tenant, onRefresh, onToast }: SettingsViewProps) 
                     }
                     hint="Opcional. Usada nas mensagens prontas via {EMPRESA}. Se vazio, usa o nome da operação."
                   />
+                  <label className="flex items-start gap-2.5 rounded-[var(--radius-md)] bg-[var(--color-surface-elevated)] p-3 text-xs text-[var(--color-text-muted)] cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={settings.showRootReferrerName !== false}
+                      onChange={(e) =>
+                        setSettings((prev) => ({
+                          ...prev,
+                          showRootReferrerName: e.target.checked,
+                        }))
+                      }
+                      className="mt-0.5 h-5 w-5 shrink-0 accent-[var(--color-primary)]"
+                    />
+                    <span>
+                      <strong className="text-[var(--color-text)] block">
+                        Mostrar meu primeiro nome na abertura do meu link raiz (?ref=)
+                      </strong>
+                      Quando desmarcado, quem abre o seu link principal vê apenas o nome da
+                      operação (ideal para campanhas institucionais). Os links dos seus indicadores
+                      continuam mostrando o primeiro nome deles.
+                    </span>
+                  </label>
                 </Card>
 
                 <Card className="p-5 space-y-4">
