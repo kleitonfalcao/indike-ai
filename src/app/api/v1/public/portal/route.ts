@@ -15,12 +15,23 @@ import { computeDescendantsCount, extractFirstName } from '@/lib/tree';
 import { roundMoney } from '@/lib/bonus';
 import { onlyDigits } from '@/lib/masks';
 import type {
+  FunnelStage,
   PersonAddress,
   PersonRecord,
+  ReferrerDirectStatusItem,
   ReferrerPortalSummary,
   ReferrerProfileData,
   TenantSettings,
 } from '@/types/domain';
+
+const PUBLIC_STAGE_LABELS: Record<FunnelStage, string> = {
+  new: 'Aguardando contato',
+  contacted: 'Em atendimento',
+  negotiating: 'Em negociação',
+  closed: 'Venda fechada',
+  cold: 'Em acompanhamento',
+  referrer_only: 'Parceiro indicador',
+};
 
 interface PortalMatchedPerson {
   id: string;
@@ -106,29 +117,52 @@ export async function POST(request: NextRequest) {
     clearAuthFailures(failKey);
 
     const admin = createSupabaseAdminClient();
-    const [{ data: tenant }, { data: networkRows }, { data: installments }] = await Promise.all([
-      admin
-        .from('tenants')
-        .select('id, name, settings')
-        .eq('id', matched.tenant_id)
-        .is('deleted_at', null)
-        .single(),
-      admin
-        .from('people')
-        .select('id, parent_id')
-        .eq('tenant_id', matched.tenant_id)
-        .is('deleted_at', null),
-      admin
-        .from('bonus_installments')
-        .select('amount, is_paid, is_cancelled')
-        .eq('tenant_id', matched.tenant_id)
-        .eq('beneficiary_person_id', matched.id)
-        .is('deleted_at', null),
-    ]);
+    const [{ data: tenant }, { data: networkRows }, { data: installments }, { data: activeSales }] =
+      await Promise.all([
+        admin
+          .from('tenants')
+          .select('id, name, settings')
+          .eq('id', matched.tenant_id)
+          .is('deleted_at', null)
+          .single(),
+        admin
+          .from('people')
+          .select('id, parent_id, full_name, funnel_stage, created_at')
+          .eq('tenant_id', matched.tenant_id)
+          .is('deleted_at', null),
+        admin
+          .from('bonus_installments')
+          .select('amount, is_paid, is_cancelled')
+          .eq('tenant_id', matched.tenant_id)
+          .eq('beneficiary_person_id', matched.id)
+          .is('deleted_at', null),
+        admin
+          .from('sales')
+          .select('buyer_person_id, status')
+          .eq('tenant_id', matched.tenant_id)
+          .eq('beneficiary_person_id', matched.id)
+          .neq('status', 'cancelled')
+          .is('deleted_at', null),
+      ]);
 
     const peopleLite = (networkRows ?? []) as PersonRecord[];
-    const directCount = peopleLite.filter((p) => p.parent_id === matched.id).length;
+    const directRows = peopleLite
+      .filter((p) => p.parent_id === matched.id)
+      .sort((a, b) => (b.created_at ?? '').localeCompare(a.created_at ?? ''));
+    const directCount = directRows.length;
     const totalNetworkCount = computeDescendantsCount(peopleLite).get(matched.id) ?? 0;
+    const buyersWithSale = new Set((activeSales ?? []).map((s) => s.buyer_person_id));
+    const directReferrals: ReferrerDirectStatusItem[] = directRows.map((row) => {
+      const hasSale = buyersWithSale.has(row.id) || row.funnel_stage === 'closed';
+      return {
+        firstName: extractFirstName(row.full_name),
+        stageLabel: hasSale
+          ? 'Venda fechada'
+          : PUBLIC_STAGE_LABELS[row.funnel_stage] ?? 'Em atendimento',
+        createdAt: row.created_at,
+        hasSale,
+      };
+    });
 
     let pendingBonusTotal = 0;
     let paidBonusTotal = 0;
@@ -171,6 +205,7 @@ export async function POST(request: NextRequest) {
       paidInstallmentsCount,
       whatsappTemplates: settings.whatsappTemplates ?? DEFAULT_TENANT_SETTINGS.whatsappTemplates,
       profile,
+      directReferrals,
     };
 
     return apiOk(summary, 'Acesso liberado.');

@@ -20,6 +20,11 @@ import { PublicIntentCards } from '@/components/public/PublicIntentCards';
 import { useTheme } from '@/components/ui/ThemeProvider';
 import { CREDIT_RANGES } from '@/lib/constants';
 import {
+  matchObjectiveForTheme,
+  PURCHASE_WINDOW_OPTIONS,
+  resolveReferralTheme,
+} from '@/lib/referralThemes';
+import {
   formatPhone,
   formatPin,
   isValidBrazilianPhone,
@@ -29,19 +34,24 @@ import type { PersonIntent, PublicReferrerInfo } from '@/types/domain';
 
 interface PublicCaptureViewProps {
   referrer: PublicReferrerInfo;
+  initialTema?: string;
 }
 
 /** Frictionless ?ref=CODE public capture with intent bifurcation and 4-digit PIN. */
-export function PublicCaptureView({ referrer }: PublicCaptureViewProps) {
+export function PublicCaptureView({ referrer, initialTema }: PublicCaptureViewProps) {
   const { theme, toggleTheme } = useTheme();
+  const activeTheme = resolveReferralTheme(initialTema);
   const [intent, setIntent] = useState<PersonIntent>('buyer');
   const [infoModal, setInfoModal] = useState<PersonIntent | null>(null);
   const [fullName, setFullName] = useState('');
   const [phone, setPhone] = useState('');
   const [pixKey, setPixKey] = useState('');
   const [pin, setPin] = useState('');
-  const [interestGoal, setInterestGoal] = useState<string>(referrer.creditObjectives[0] ?? '');
+  const [interestGoal, setInterestGoal] = useState<string>(() =>
+    matchObjectiveForTheme(referrer.creditObjectives, activeTheme),
+  );
   const [creditRange, setCreditRange] = useState<string>(CREDIT_RANGES[2]);
+  const [purchaseWindow, setPurchaseWindow] = useState<string>(PURCHASE_WINDOW_OPTIONS[0]);
   const [lgpdConsent, setLgpdConsent] = useState(true);
   const [honeypot, setHoneypot] = useState('');
 
@@ -97,6 +107,7 @@ export function PublicCaptureView({ referrer }: PublicCaptureViewProps) {
           pin,
           interest_goal: intent === 'buyer' ? interestGoal : null,
           credit_range: intent === 'buyer' ? creditRange : null,
+          purchase_window: intent === 'buyer' ? purchaseWindow : null,
           lgpd_consent: lgpdConsent,
           website: honeypot,
         }),
@@ -150,23 +161,30 @@ export function PublicCaptureView({ referrer }: PublicCaptureViewProps) {
             <div className="space-y-2">
               {referrer.referrerFirstName ? (
                 <>
-                  <Badge tone="primary">Convite exclusivo de {referrer.referrerFirstName}</Badge>
+                  <Badge tone="primary">
+                    Convite exclusivo de {referrer.referrerFirstName}
+                    {activeTheme.id !== 'geral' ? ` · ${activeTheme.label}` : ''}
+                  </Badge>
                   <h1 className="text-2xl font-bold tracking-tight text-[var(--color-text)]">
-                    {referrer.referrerFirstName} lembrou de você para esta oportunidade
+                    {referrer.referrerFirstName} {activeTheme.headline}
                   </h1>
                   <p className="text-sm text-[var(--color-text-muted)] leading-relaxed">
-                    Boas oportunidades valem ser compartilhadas — seja para planejar seu próximo
-                    patrimônio sem juros abusivos ou para transformar seus contatos em renda extra.
+                    {activeTheme.subtitle}
                   </p>
                 </>
               ) : (
                 <>
-                  <Badge tone="primary">Convite exclusivo · {referrer.tenantName}</Badge>
+                  <Badge tone="primary">
+                    Convite exclusivo · {referrer.tenantName}
+                    {activeTheme.id !== 'geral' ? ` · ${activeTheme.label}` : ''}
+                  </Badge>
                   <h1 className="text-2xl font-bold tracking-tight text-[var(--color-text)]">
-                    Planeje seu patrimônio ou transforme indicações em renda extra
+                    {activeTheme.id !== 'geral'
+                      ? `Planeje seu objetivo de ${activeTheme.label.toLowerCase()} sem juros bancários`
+                      : 'Planeje seu patrimônio ou transforme indicações em renda extra'}
                   </h1>
                   <p className="text-sm text-[var(--color-text-muted)] leading-relaxed">
-                    Escolha abaixo como prefere participar — leva menos de 30 segundos.
+                    {activeTheme.subtitle}
                   </p>
                 </>
               )}
@@ -275,6 +293,17 @@ export function PublicCaptureView({ referrer }: PublicCaptureViewProps) {
                         ))}
                       </div>
                     </div>
+                    <SelectField
+                      label="Qual seu prazo / cenário atual?"
+                      value={purchaseWindow}
+                      onChange={(e) => setPurchaseWindow(e.target.value)}
+                    >
+                      {PURCHASE_WINDOW_OPTIONS.map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </SelectField>
                   </div>
                 )}
 
@@ -320,6 +349,17 @@ export function PublicCaptureView({ referrer }: PublicCaptureViewProps) {
                     className="rounded-[var(--radius-md)] bg-[var(--color-error-soft)] px-4 py-3 text-sm text-[var(--color-error)]"
                   >
                     {submitError}
+                    <SelectField
+                      label="Qual seu prazo / cenário atual?"
+                      value={purchaseWindow}
+                      onChange={(e) => setPurchaseWindow(e.target.value)}
+                    >
+                      {PURCHASE_WINDOW_OPTIONS.map((opt) => (
+                        <option key={opt} value={opt}>
+                          {opt}
+                        </option>
+                      ))}
+                    </SelectField>
                   </div>
                 )}
 

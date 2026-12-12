@@ -306,7 +306,7 @@ export function PersonModal({
           )}
 
           {person && !person.is_root && (
-            <PersonMissingDataBar person={person} onToast={onToast} />
+            <PersonMissingDataBar person={person} referrer={beneficiary} onToast={onToast} />
           )}
 
           <PersonIdentityFields

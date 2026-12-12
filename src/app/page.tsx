@@ -10,7 +10,7 @@ import { BrandLogo } from '@/components/ui/BrandLogo';
 import type { PublicReferrerInfo, TenantSettings } from '@/types/domain';
 
 interface HomePageProps {
-  searchParams: Promise<{ ref?: string }>;
+  searchParams: Promise<{ ref?: string; tema?: string }>;
 }
 
 async function fetchPublicReferrer(ref: string): Promise<PublicReferrerInfo | null> {
@@ -89,12 +89,12 @@ export async function generateMetadata({ searchParams }: HomePageProps): Promise
 }
 
 export default async function HomePage({ searchParams }: HomePageProps) {
-  const { ref } = await searchParams;
+  const { ref, tema } = await searchParams;
 
   if (ref) {
     const info = await fetchPublicReferrer(ref);
     if (info) {
-      return <PublicCaptureView referrer={info} />;
+      return <PublicCaptureView referrer={info} initialTema={tema} />;
     }
 
     return (

@@ -31,6 +31,7 @@ export function ReferrerPortalView({ initialRef }: ReferrerPortalViewProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [summary, setSummary] = useState<ReferrerPortalSummary | null>(null);
   const [openProfileSignal, setOpenProfileSignal] = useState(0);
+  const [showAllReferrals, setShowAllReferrals] = useState(false);
   const [showPinHelp, setShowPinHelp] = useState(false);
   const [helpName, setHelpName] = useState('');
   const [copiedHelpMsg, setCopiedHelpMsg] = useState(false);
@@ -157,6 +158,48 @@ export function ReferrerPortalView({ initialRef }: ReferrerPortalViewProps) {
                   </p>
                 </div>
               </div>
+
+              {summary.directReferrals.length > 0 && (
+                <div className="space-y-2 border-t border-[var(--color-border)] pt-3.5">
+                  <div className="flex items-center justify-between gap-2">
+                    <p className="text-xs font-semibold uppercase tracking-wide text-[var(--color-text-muted)]">
+                      Andamento das suas indicações ({summary.directReferrals.length})
+                    </p>
+                    <span className="text-[11px] text-[var(--color-text-muted)]">
+                      Privado · apenas 1º nome e etapa
+                    </span>
+                  </div>
+                  <div className="divide-y divide-[var(--color-border)] rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)]">
+                    {(showAllReferrals
+                      ? summary.directReferrals
+                      : summary.directReferrals.slice(0, 5)
+                    ).map((item, idx) => (
+                      <div
+                        key={`${item.firstName}-${item.createdAt}-${idx}`}
+                        className="flex items-center justify-between gap-2 px-3 py-2 text-xs"
+                      >
+                        <span className="font-medium text-[var(--color-text)]">
+                          {item.firstName}
+                        </span>
+                        <Badge tone={item.hasSale ? 'success' : 'neutral'}>
+                          {item.stageLabel}
+                        </Badge>
+                      </div>
+                    ))}
+                  </div>
+                  {summary.directReferrals.length > 5 && (
+                    <button
+                      type="button"
+                      onClick={() => setShowAllReferrals((prev) => !prev)}
+                      className="text-xs font-medium text-[var(--color-primary)] hover:underline cursor-pointer"
+                    >
+                      {showAllReferrals
+                        ? 'Mostrar menos'
+                        : `Ver todas (${summary.directReferrals.length})`}
+                    </button>
+                  )}
+                </div>
+              )}
             </Card>
 
             <ShareLinkPanel

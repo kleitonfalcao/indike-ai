@@ -298,6 +298,37 @@ export const DEFAULT_WHATSAPP_TEMPLATES: WhatsappTemplate[] = [
       '{LINK}',
     ].join('\n'),
   },
+  {
+    id: 'tpl-11',
+    title: '11. Curta e humana (3 linhas — conversa real)',
+    body: [
+      'Fala! Lembrei de você porque conheço um consultor muito sério da *{EMPRESA}* que monta planejamento sem juros de banco.',
+      '',
+      'Pedi para liberar uma comparação sem compromisso pra você também (ou se preferir, você ainda pode indicar conhecidos e ganhar bônus no Pix).',
+      '',
+      'Dá uma olhada aqui: {LINK}',
+    ].join('\n'),
+  },
+  {
+    id: 'tpl-12',
+    title: '12. Clientes — Cashback / Abatimento de Parcela',
+    body: [
+      'Oi! Aqui é *{NOME}*. Estou fazendo meu planejamento pela *{EMPRESA}* sem pagar juros de banco e gostei tanto do atendimento que entrei no *{OPERACAO}*.',
+      '',
+      'Se você também estiver pensando em imóvel, carro ou investimento, entra pelo meu convite para fazer uma conversa sem compromisso (e ainda me ajuda a abater minhas parcelas com o bônus 😉):',
+      '{LINK}',
+    ].join('\n'),
+  },
+  {
+    id: 'tpl-13',
+    title: '13. Indicação transparente (sem prometer contemplação)',
+    body: [
+      'Oi! Estou estudando planejamento com um consultor da *{EMPRESA}* (com total transparência — contemplação por sorteio ou lance, sem data garantida).',
+      '',
+      'Se você também estiver planejando algum objetivo e quiser comparar cenários sem compromisso, posso apresentar vocês por aqui:',
+      '{LINK}',
+    ].join('\n'),
+  },
 ];
 
 export const DEFAULT_TENANT_SETTINGS: TenantSettings = {

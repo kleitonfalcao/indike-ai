@@ -30,6 +30,7 @@ export interface WhatsappTemplate {
   id: string;
   title: string;
   body: string;
+  enabled?: boolean;
 }
 
 export interface VisibleKpis {
@@ -227,6 +228,13 @@ export interface ReferrerProfileData {
   address: PersonAddress;
 }
 
+export interface ReferrerDirectStatusItem {
+  firstName: string;
+  stageLabel: string;
+  createdAt: string;
+  hasSale: boolean;
+}
+
 export interface ReferrerPortalSummary {
   tenantName: string;
   companyName?: string;
@@ -241,4 +249,5 @@ export interface ReferrerPortalSummary {
   paidInstallmentsCount: number;
   whatsappTemplates: WhatsappTemplate[];
   profile: ReferrerProfileData;
+  directReferrals: ReferrerDirectStatusItem[];
 }

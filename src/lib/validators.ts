@@ -56,6 +56,7 @@ export const publicRegisterSchema = z.object({
     .refine((val) => isValidPin(val), 'Crie um PIN de exatamente 4 números.'),
   interest_goal: z.string().trim().max(120).nullable().optional(),
   credit_range: z.string().trim().max(60).nullable().optional(),
+  purchase_window: z.string().trim().max(140).nullable().optional(),
   lgpd_consent: z.literal(true, {
     errorMap: () => ({ message: 'É necessário concordar com o aviso de privacidade (LGPD).' }),
   }),
@@ -189,6 +190,7 @@ export const tenantUpdateSchema = z.object({
             id: z.string().min(1),
             title: z.string().trim().min(1).max(80),
             body: z.string().trim().min(5).max(1000),
+            enabled: z.boolean().optional(),
           }),
         )
         .min(1),

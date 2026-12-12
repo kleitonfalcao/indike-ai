@@ -9,6 +9,11 @@ import {
   buildWhatsappShareUrl,
   renderWhatsappTemplate,
 } from '@/lib/tree';
+import {
+  REFERRAL_THEMES,
+  resolveActiveTemplates,
+  type ReferralThemeId,
+} from '@/lib/referralThemes';
 import type { WhatsappTemplate } from '@/types/domain';
 
 interface ShareLinkPanelProps {
@@ -38,20 +43,42 @@ export function ShareLinkPanel({
   const [showQr, setShowQr] = useState(!compact);
   const [qrDataUrl, setQrDataUrl] = useState('');
   const [showAllTemplates, setShowAllTemplates] = useState(false);
+  const [selectedThemeId, setSelectedThemeId] = useState<ReferralThemeId>('geral');
+
+  const selectedTheme =
+    REFERRAL_THEMES.find((item) => item.id === selectedThemeId) ?? REFERRAL_THEMES[0];
+
+  const activeTemplates = resolveActiveTemplates(templates);
+  const allDisplayTemplates: WhatsappTemplate[] =
+    selectedTheme.id !== 'geral' && selectedTheme.shortTemplateBody
+      ? [
+          {
+            id: `theme-${selectedTheme.id}`,
+            title: selectedTheme.shortTemplateTitle,
+            body: selectedTheme.shortTemplateBody,
+            enabled: true,
+          },
+          ...activeTemplates,
+        ]
+      : activeTemplates;
 
   const visibleTemplates = showAllTemplates
-    ? templates
-    : templates.slice(0, initialVisibleCount);
-  const hiddenCount = Math.max(0, templates.length - initialVisibleCount);
+    ? allDisplayTemplates
+    : allDisplayTemplates.slice(0, initialVisibleCount);
+  const hiddenCount = Math.max(0, allDisplayTemplates.length - initialVisibleCount);
 
   useEffect(() => {
     setOrigin(window.location.origin);
   }, []);
 
-  const referralUrl = buildReferralUrl(
+  const baseReferralUrl = buildReferralUrl(
     origin || process.env.NEXT_PUBLIC_APP_URL || 'https://indike.vercel.app',
     referralCode,
   );
+  const referralUrl =
+    selectedTheme.id === 'geral'
+      ? baseReferralUrl
+      : `${baseReferralUrl}&tema=${encodeURIComponent(selectedTheme.id)}`;
 
   useEffect(() => {
     if (!showQr || !referralUrl) return;
@@ -81,7 +108,29 @@ export function ShareLinkPanel({
   return (
     <div className="space-y-4">
       <Card className="p-4 space-y-3">
-        <div className="flex flex-wrap items-center justify-between gap-2">
+        <div className="space-y-2">
+          <p className="text-xs font-medium text-[var(--color-text-muted)]">
+            Foco do link (personaliza a página e a mensagem para quem vai receber):
+          </p>
+          <div className="flex flex-wrap gap-1.5">
+            {REFERRAL_THEMES.map((themeItem) => (
+              <button
+                key={themeItem.id}
+                type="button"
+                onClick={() => setSelectedThemeId(themeItem.id)}
+                className={`min-h-[36px] rounded-[var(--radius-full)] px-3 text-xs font-medium border transition-colors cursor-pointer ${
+                  selectedThemeId === themeItem.id
+                    ? 'bg-[var(--color-primary)] text-[var(--color-text-inverse)] border-transparent'
+                    : 'bg-[var(--color-surface-elevated)] text-[var(--color-text)] border-[var(--color-border)]'
+                }`}
+              >
+                {themeItem.label}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <div className="flex flex-wrap items-center justify-between gap-2 border-t border-[var(--color-border)] pt-3">
           <div>
             <p className="text-xs font-medium uppercase tracking-wide text-[var(--color-text-muted)]">
               Link exclusivo ({referralCode})
@@ -126,7 +175,7 @@ export function ShareLinkPanel({
           </h3>
           {hiddenCount > 0 && !showAllTemplates && (
             <span className="text-xs text-[var(--color-text-muted)]">
-              Mostrando {visibleTemplates.length} de {templates.length}
+              Mostrando {visibleTemplates.length} de {allDisplayTemplates.length}
             </span>
           )}
         </div>

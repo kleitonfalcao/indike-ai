@@ -127,6 +127,14 @@ export async function POST(request: NextRequest) {
         credit_range: input.intent === 'buyer' ? input.credit_range ?? null : null,
         funnel_stage: funnelStage,
         contacted: false,
+        notes:
+          input.intent === 'buyer' && input.purchase_window
+            ? `Cenário informado no cadastro: ${input.purchase_window}`
+            : null,
+        custom_data:
+          input.intent === 'buyer' && input.purchase_window
+            ? { purchase_window: input.purchase_window }
+            : {},
         lgpd_consent_at: new Date().toISOString(),
       })
       .select('referral_code, full_name')
