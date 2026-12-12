@@ -2,25 +2,12 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { useRouter } from 'next/navigation';
-import {
-  LayoutDashboard,
-  Link2,
-  LogOut,
-  Megaphone,
-  Moon,
-  Network,
-  Plus,
-  Search,
-  Settings,
-  Sun,
-  Wallet,
-} from 'lucide-react';
-import { Badge, Button, Card } from '@/components/ui/Primitives';
-import { BrandLogo } from '@/components/ui/BrandLogo';
+import { Button, Card } from '@/components/ui/Primitives';
 import { Modal } from '@/components/ui/Modal';
 import { ShareLinkPanel } from '@/components/ui/ShareLinkPanel';
 import { useTheme } from '@/components/ui/ThemeProvider';
 import { AdminFooter } from '@/components/admin/AdminFooter';
+import { AdminTopbar, type AdminTab } from '@/components/admin/AdminTopbar';
 import { BatchExtractorView } from '@/components/admin/BatchExtractorView';
 import { DashboardOverview } from '@/components/admin/DashboardOverview';
 import { NetworkView } from '@/components/admin/NetworkView';
@@ -41,9 +28,7 @@ import type {
   TenantRecord,
 } from '@/types/domain';
 
-type AdminTab = 'dashboard' | 'network' | 'payouts' | 'campaigns' | 'settings';
-
-/** Main consultant admin shell: global topbar, search, modals, and 3 operational tabs. */
+/** Main consultant admin shell orchestrating tabs, modals, and live data refresh. */
 export function AdminShell() {
   const router = useRouter();
   const { theme, toggleTheme } = useTheme();
@@ -200,106 +185,26 @@ export function AdminShell() {
 
   return (
     <div className="min-h-screen bg-[var(--color-bg)]">
-      {/* Global Topbar */}
-      <header className="sticky top-0 z-30 border-b border-[var(--color-border)] bg-[var(--color-surface)]">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-2.5">
-            <span className="hidden sm:inline-flex">
-              <BrandLogo variant="wordmark" tenantName={tenant.name} heightClass="h-7" priority />
-            </span>
-            <span className="inline-flex sm:hidden">
-              <BrandLogo variant="icon" tenantName={tenant.name} heightClass="h-8" priority />
-            </span>
-            <Badge tone="primary">Painel</Badge>
-          </div>
+      <AdminTopbar
+        tenantName={tenant.name}
+        networkCount={Math.max(0, people.length - 1)}
+        activeTab={activeTab}
+        searchQuery={searchQuery}
+        theme={theme}
+        dailyAlerts={dailyAlerts}
+        onSearchChange={setSearchQuery}
+        onTabChange={setActiveTab}
+        onNewPerson={openNewPerson}
+        onOpenMyLink={() => setMyLinkOpen(true)}
+        onToggleTheme={toggleTheme}
+        onLogout={handleLogout}
+      />
 
-          <div className="order-3 sm:order-2 w-full sm:w-auto sm:flex-1 sm:max-w-md relative">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-text-muted)]" />
-            <input
-              type="search"
-              aria-label="Pesquisar por Nome, Telefone, E-mail, CPF ou ID"
-              placeholder="Buscar Nome, Telefone, E-mail, CPF ou ID..."
-              value={searchQuery}
-              onChange={(e) => {
-                setSearchQuery(e.target.value);
-                if (e.target.value.trim() && activeTab !== 'network') {
-                  setActiveTab('network');
-                }
-              }}
-              className="min-h-[44px] w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg)] pl-9 pr-3 text-sm text-[var(--color-text)]"
-            />
-          </div>
-
-          <div className="order-2 sm:order-3 flex items-center gap-2">
-            <Button variant="primary" onClick={openNewPerson}>
-              <Plus className="h-4 w-4" />
-              <span className="hidden sm:inline">Novo Cadastro</span>
-            </Button>
-            <Button variant="secondary" onClick={() => setMyLinkOpen(true)}>
-              <Link2 className="h-4 w-4" />
-              <span className="hidden sm:inline">Meu Link</span>
-            </Button>
-            <button
-              type="button"
-              onClick={toggleTheme}
-              aria-label="Alternar tema claro ou escuro"
-              className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] cursor-pointer"
-            >
-              {theme === 'dark' ? <Sun className="h-4 w-4" /> : <Moon className="h-4 w-4" />}
-            </button>
-            <button
-              type="button"
-              onClick={handleLogout}
-              aria-label="Sair do painel"
-              className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] cursor-pointer"
-            >
-              <LogOut className="h-4 w-4" />
-            </button>
-          </div>
-        </div>
-
-        {/* Navigation Tabs */}
-        <nav aria-label="Navegação do painel" className="mx-auto flex max-w-6xl overflow-x-auto gap-1 px-4">
-          {(
-            [
-              [
-                'dashboard',
-                'Dashboard',
-                LayoutDashboard,
-                dailyAlerts.dueFollowupsCount + dailyAlerts.uncontactedBuyersCount,
-                'warning',
-              ],
-              ['network', `Rede (${Math.max(0, people.length - 1)})`, Network, 0, 'neutral'],
-              ['payouts', 'Pagamentos', Wallet, dailyAlerts.totalUrgentPayouts, 'error'],
-              ['campaigns', 'Campanhas / Lotes', Megaphone, 0, 'neutral'],
-              ['settings', 'Ajustes', Settings, 0, 'neutral'],
-            ] as const
-          ).map(([tabKey, label, Icon, alertCount, tone]) => (
-            <button
-              key={tabKey}
-              type="button"
-              onClick={() => setActiveTab(tabKey)}
-              className={`inline-flex shrink-0 min-h-[44px] items-center gap-2 border-b-2 px-4 text-sm font-medium cursor-pointer ${
-                activeTab === tabKey
-                  ? 'border-[var(--color-primary)] text-[var(--color-primary)]'
-                  : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text)]'
-              }`}
-            >
-              <Icon className="h-4 w-4" />
-              {label}
-              {alertCount > 0 && (
-                <Badge tone={tone === 'error' ? 'error' : 'warning'}>{alertCount}</Badge>
-              )}
-            </button>
-          ))}
-        </nav>
-      </header>
-
-      {/* Main Content */}
       <main className="mx-auto max-w-6xl px-4 py-6">
         {tenant.subscription && (
           <SubscriptionBanner tenant={tenant} subscription={tenant.subscription} />
         )}
+
         {activeTab === 'dashboard' && (
           <DashboardOverview
             people={people}
@@ -307,8 +212,11 @@ export function AdminShell() {
             installments={installments}
             visibleKpis={tenant.settings.visibleKpis}
             dailyAlerts={dailyAlerts}
+            searchQuery={searchQuery}
             onOpenPerson={openEditPerson}
             onGoToPayouts={() => setActiveTab('payouts')}
+            onRefresh={loadAll}
+            onToast={showToast}
           />
         )}
 
@@ -329,6 +237,7 @@ export function AdminShell() {
             people={people}
             sales={sales}
             installments={installments}
+            globalSearchQuery={searchQuery}
             onOpenPerson={openEditPerson}
             onRefresh={loadAll}
             onToast={showToast}
@@ -339,6 +248,7 @@ export function AdminShell() {
           <BatchExtractorView
             people={people}
             tenant={tenant}
+            searchQuery={searchQuery}
             onRefresh={loadAll}
             onToast={showToast}
           />
@@ -349,7 +259,6 @@ export function AdminShell() {
         )}
       </main>
 
-      {/* Person Create/Edit Modal */}
       <PersonModal
         open={personModalOpen}
         person={selectedPerson}
@@ -363,7 +272,6 @@ export function AdminShell() {
         onToast={showToast}
       />
 
-      {/* Consultant Root Link Modal */}
       <Modal
         open={myLinkOpen}
         onClose={() => setMyLinkOpen(false)}
@@ -385,7 +293,6 @@ export function AdminShell() {
 
       <AdminFooter tenantName={tenant.name} />
 
-      {/* Live Toast */}
       {toast && (
         <div
           role="status"

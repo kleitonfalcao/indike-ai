@@ -13,10 +13,10 @@ src/
   app/                  → Pages (`/`, `/portal`, `/login`, `/dashboard`, `/admin`) & `/api/v1` REST routes
   components/ui/        → `Primitives.tsx`, `BrandLogo.tsx`, `HelpGuideModal.tsx`, `Modal.tsx`, `ThemeProvider.tsx`, `ShareLinkPanel.tsx`
   components/public/    → `PublicCaptureView.tsx` (`?ref=CODE`), `ReferrerPortalView.tsx` (PIN 4 dígitos), `HowItWorksTrigger.tsx`
-  components/admin/     → `AdminShell.tsx`, `AdminFooter.tsx`, `DashboardOverview.tsx`, `DashboardDrilldownModals.tsx`,
-                          `NetworkView.tsx`, `NetworkDetailsGrid.tsx`, `NetworkTreePanel.tsx`, `ArchivedPeopleModal.tsx`,
-                          `PayoutsView.tsx`, `PersonModal.tsx`, `PersonIdentityFields.tsx`, `PersonFunnelSection.tsx`,
-                          `PersonAddressFields.tsx`, `PersonSalesTab.tsx`, `SaleCreateForm.tsx`, `SettingsView.tsx`,
+  components/admin/     → `AdminShell.tsx`, `AdminTopbar.tsx`, `AdminFooter.tsx`, `DashboardOverview.tsx`, `DashboardDrilldownModals.tsx`,
+                          `ProspectingQueueSection.tsx`, `NetworkView.tsx`, `NetworkDetailsGrid.tsx`, `NetworkTreePanel.tsx`,
+                          `ArchivedPeopleModal.tsx`, `PayoutsView.tsx`, `PersonModal.tsx`, `PersonIdentityFields.tsx`,
+                          `ParentOriginPicker.tsx`, `PersonFunnelSection.tsx`, `PersonAddressFields.tsx`, `PersonSalesTab.tsx`,
                           `SettingsWhatsappSection.tsx`, `SettingsObjectivesSection.tsx`, `SettingsBackupSection.tsx`, `SubscriptionBanner.tsx`,
                           `SuperAdminView.tsx`, `SuperAdminEditModal.tsx`, `TodayAlertsBar.tsx`,
                           `BatchExtractorView.tsx`, `BatchListRows.tsx`, `AssistedDispatchModal.tsx`

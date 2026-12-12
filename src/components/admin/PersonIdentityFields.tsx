@@ -1,6 +1,7 @@
 'use client';
 
 import { InputField, SelectField } from '@/components/ui/Primitives';
+import { ParentOriginPicker } from '@/components/admin/ParentOriginPicker';
 import { formatCpf, formatPhone, formatPin } from '@/lib/masks';
 import type { PersonRecord } from '@/types/domain';
 
@@ -82,19 +83,12 @@ export function PersonIdentityFields({
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
         {!isRoot && (
-          <SelectField
-            label="Origem (Indicado por)"
+          <ParentOriginPicker
             value={values.parentId}
-            onChange={(e) => onChange({ parentId: e.target.value })}
-          >
-            {allPeople
-              .filter((candidate) => candidate.id !== currentPersonId)
-              .map((candidate) => (
-                <option key={candidate.id} value={candidate.id}>
-                  {candidate.full_name} ({candidate.referral_code})
-                </option>
-              ))}
-          </SelectField>
+            currentPersonId={currentPersonId}
+            allPeople={allPeople}
+            onChange={(nextParentId) => onChange({ parentId: nextParentId })}
+          />
         )}
         <SelectField
           label="Nomenclatura / Papel"

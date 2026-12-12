@@ -24,6 +24,7 @@ import type { FunnelStage, PersonIntent, PersonRecord, TenantRecord } from '@/ty
 interface BatchExtractorViewProps {
   people: PersonRecord[];
   tenant: TenantRecord;
+  searchQuery?: string;
   onRefresh: () => Promise<void>;
   onToast: (message: string) => void;
 }
@@ -34,6 +35,7 @@ const BATCH_SIZES = [20, 30, 50, 100] as const;
 export function BatchExtractorView({
   people,
   tenant,
+  searchQuery = '',
   onRefresh,
   onToast,
 }: BatchExtractorViewProps) {
@@ -78,10 +80,22 @@ export function BatchExtractorView({
     return Array.from(set).sort((a, b) => a.localeCompare(b));
   }, [people, tenant.settings.availableTags]);
 
-  const { eligible, skippedByCooldown } = useMemo(
+  const { eligible: rawEligible, skippedByCooldown } = useMemo(
     () => filterPeopleForCampaign(people, levelsMap, filters),
     [people, levelsMap, filters],
   );
+
+  const eligible = useMemo(() => {
+    const q = searchQuery.trim().toLowerCase();
+    if (!q) return rawEligible;
+    const digits = q.replace(/\D/g, '');
+    return rawEligible.filter(
+      (p) =>
+        p.full_name.toLowerCase().includes(q) ||
+        p.referral_code.toLowerCase().includes(q) ||
+        (digits.length >= 2 && p.phone.includes(digits)),
+    );
+  }, [rawEligible, searchQuery]);
 
   const batches = useMemo(() => splitIntoBatches(eligible, batchSize), [eligible, batchSize]);
 

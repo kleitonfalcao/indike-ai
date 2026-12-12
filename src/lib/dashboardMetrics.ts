@@ -150,11 +150,17 @@ export function computeDashboardMetrics(
     })
     .sort((a, b) => {
       const score = (p: PersonRecord) =>
-        (p.intent === 'buyer' ? 4 : 0) +
-        (p.duplicate_alert ? 3 : 0) +
-        (p.next_followup_at && p.next_followup_at <= todayIso ? 2 : 0) +
+        (p.intent === 'buyer' && !p.contacted ? 5 : 0) +
+        (p.duplicate_alert ? 4 : 0) +
+        (p.next_followup_at && p.next_followup_at < todayIso ? 3 : 0) +
+        (p.next_followup_at && p.next_followup_at === todayIso ? 2 : 0) +
         (!p.contacted ? 1 : 0);
-      return score(b) - score(a);
+      const diff = score(b) - score(a);
+      if (diff !== 0) return diff;
+      // Tie-breaker: oldest pending date first so nobody gets forgotten
+      const dateA = a.next_followup_at ?? a.created_at.slice(0, 10);
+      const dateB = b.next_followup_at ?? b.created_at.slice(0, 10);
+      return dateA.localeCompare(dateB);
     });
 
   return {

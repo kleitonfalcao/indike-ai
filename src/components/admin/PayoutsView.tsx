@@ -25,6 +25,7 @@ interface PayoutsViewProps {
   people: PersonRecord[];
   sales: SaleRecord[];
   installments: BonusInstallmentRecord[];
+  globalSearchQuery?: string;
   onOpenPerson: (person: PersonRecord) => void;
   onRefresh: () => Promise<void>;
   onToast: (message: string) => void;
@@ -35,6 +36,7 @@ export function PayoutsView({
   people,
   sales,
   installments,
+  globalSearchQuery = '',
   onOpenPerson,
   onRefresh,
   onToast,
@@ -92,7 +94,7 @@ export function PayoutsView({
   }, [enrichedRows, currentMonthPrefix]);
 
   const filtered = useMemo(() => {
-    const q = search.trim().toLowerCase();
+    const q = (search.trim() || globalSearchQuery.trim()).toLowerCase();
     return enrichedRows.filter((row) => {
       if (filter === 'pending' && row.inst.is_paid) return false;
       if (filter === 'due_now' && !row.isDueThisMonth) return false;
@@ -104,7 +106,7 @@ export function PayoutsView({
         (row.beneficiary?.pix_key ?? '').toLowerCase().includes(q)
       );
     });
-  }, [enrichedRows, filter, search]);
+  }, [enrichedRows, filter, search, globalSearchQuery]);
 
   async function handleTogglePaid(inst: BonusInstallmentRecord) {
     setBusyId(inst.id);
