@@ -63,33 +63,33 @@ export function NetworkToolbar({
   onOpenArchived,
 }: NetworkToolbarProps) {
   return (
-    <Card className="p-4 flex flex-col gap-3">
-      <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filtros rápidos da rede">
-          {NETWORK_FILTER_PILLS.map((pill) => (
-            <button
-              key={pill.key}
-              type="button"
-              onClick={() => onFilterChange(pill.key)}
-              className={`min-h-[44px] rounded-[var(--radius-full)] px-3.5 text-xs font-medium border cursor-pointer ${
-                filter === pill.key
-                  ? 'bg-[var(--color-primary)] text-[var(--color-text-inverse)] border-transparent'
-                  : 'bg-[var(--color-surface-elevated)] text-[var(--color-text)] border-[var(--color-border)]'
-              }`}
-            >
-              {pill.label}
-              {pill.key === 'cold' && coldCount > 0 ? ` (${coldCount})` : ''}
-            </button>
-          ))}
-        </div>
+    <Card className="p-3.5 flex flex-col gap-2.5">
+      <div className="flex flex-wrap items-center gap-1.5" role="group" aria-label="Filtros rápidos da rede">
+        {NETWORK_FILTER_PILLS.map((pill) => (
+          <button
+            key={pill.key}
+            type="button"
+            onClick={() => onFilterChange(pill.key)}
+            className={`min-h-[44px] sm:min-h-[32px] rounded-[var(--radius-full)] px-3 py-1 text-xs font-medium border cursor-pointer transition-colors ${
+              filter === pill.key
+                ? 'bg-[var(--color-primary)] text-[var(--color-text-inverse)] border-transparent'
+                : 'bg-[var(--color-surface-elevated)] text-[var(--color-text)] border-[var(--color-border)] hover:bg-[var(--color-surface)]'
+            }`}
+          >
+            {pill.label}
+            {pill.key === 'cold' && coldCount > 0 ? ` (${coldCount})` : ''}
+          </button>
+        ))}
+      </div>
 
-        <div className="flex flex-wrap items-center gap-2 shrink-0">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pt-2.5 border-t border-[var(--color-border)]">
+        <div className="flex flex-wrap items-center gap-2">
           {levelSummary.length > 0 && (
             <select
               aria-label="Filtrar por linha"
               value={selectedLevel}
               onChange={(e) => onLevelChange(e.target.value)}
-              className="min-h-[44px] rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs"
+              className="min-h-[44px] sm:min-h-[34px] rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-xs"
             >
               <option value="">Todas as linhas</option>
               {levelSummary.map((item) => (
@@ -107,7 +107,7 @@ export function NetworkToolbar({
               aria-label="Filtrar por etiqueta"
               value={selectedTag}
               onChange={(e) => onTagChange(e.target.value)}
-              className="min-h-[44px] rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs"
+              className="min-h-[44px] sm:min-h-[34px] rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-xs"
             >
               <option value="">Todas as tags</option>
               {availableTags.map((tag) => (
@@ -121,44 +121,48 @@ export function NetworkToolbar({
           <button
             type="button"
             onClick={onPrint}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs font-medium text-[var(--color-text)] hover:bg-[var(--color-surface-elevated)] cursor-pointer"
+            className="inline-flex min-h-[44px] sm:min-h-[34px] items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-xs font-medium text-[var(--color-text)] hover:bg-[var(--color-surface-elevated)] cursor-pointer"
           >
-            <Printer className="h-4 w-4 text-[var(--color-primary)]" />
+            <Printer className="h-3.5 w-3.5 text-[var(--color-primary)]" />
             Imprimir
           </button>
 
           <button
             type="button"
             onClick={onOpenArchived}
-            className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-surface-elevated)] cursor-pointer"
+            className="inline-flex min-h-[44px] sm:min-h-[34px] items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-xs font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-surface-elevated)] cursor-pointer"
           >
-            <ArchiveRestore className="h-4 w-4" />
+            <ArchiveRestore className="h-3.5 w-3.5" />
             Arquivados
           </button>
+        </div>
 
-          <div className="flex gap-1.5" role="group" aria-label="Modo de visualização">
-            {(
-              [
-                ['list', 'Lista', List],
-                ['details', 'Detalhes', LayoutGrid],
-                ['tree', 'Árvore', GitFork],
-              ] as const
-            ).map(([mode, label, Icon]) => (
-              <button
-                key={mode}
-                type="button"
-                onClick={() => onViewModeChange(mode)}
-                className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-md)] px-3 text-xs font-medium border cursor-pointer ${
-                  viewMode === mode
-                    ? 'bg-[var(--color-secondary)] text-[var(--color-text-inverse)] border-transparent'
-                    : 'bg-[var(--color-surface)] text-[var(--color-text)] border-[var(--color-border)]'
-                }`}
-              >
-                <Icon className="h-4 w-4" />
-                {label}
-              </button>
-            ))}
-          </div>
+        <div
+          className="inline-flex items-center gap-0.5 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-0.5 self-start sm:self-auto shrink-0"
+          role="group"
+          aria-label="Modo de visualização"
+        >
+          {(
+            [
+              ['list', 'Lista', List],
+              ['details', 'Detalhes', LayoutGrid],
+              ['tree', 'Árvore', GitFork],
+            ] as const
+          ).map(([mode, label, Icon]) => (
+            <button
+              key={mode}
+              type="button"
+              onClick={() => onViewModeChange(mode)}
+              className={`inline-flex min-h-[40px] sm:min-h-[30px] items-center gap-1.5 rounded-[var(--radius-sm)] px-2.5 text-xs font-medium cursor-pointer transition-colors ${
+                viewMode === mode
+                  ? 'bg-[var(--color-secondary)] text-[var(--color-text-inverse)]'
+                  : 'text-[var(--color-text)] hover:bg-[var(--color-surface)]'
+              }`}
+            >
+              <Icon className="h-3.5 w-3.5" />
+              {label}
+            </button>
+          ))}
         </div>
       </div>
     </Card>
