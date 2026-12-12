@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useRef, useState, type FormEvent } from 'react';
 import {
   AlertCircle,
   CheckCircle2,
@@ -27,6 +27,7 @@ interface ReferrerProfileSectionProps {
   initialRef?: string;
   profile: ReferrerProfileData;
   pendingBonusTotal: number;
+  openSignal?: number;
   onUpdated: (data: {
     firstName: string;
     hasPixKey: boolean;
@@ -41,10 +42,20 @@ export function ReferrerProfileSection({
   initialRef,
   profile,
   pendingBonusTotal,
+  openSignal = 0,
   onUpdated,
 }: ReferrerProfileSectionProps) {
+  const sectionRef = useRef<HTMLDivElement | null>(null);
   const needsPixAlert = pendingBonusTotal > 0 && !profile.pixKey.trim();
   const [isOpen, setIsOpen] = useState(needsPixAlert);
+
+  useEffect(() => {
+    if (openSignal <= 0) return;
+    setIsOpen(true);
+    window.requestAnimationFrame(() => {
+      sectionRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    });
+  }, [openSignal]);
 
   const [fullName, setFullName] = useState(profile.fullName);
   const [email, setEmail] = useState(profile.email);
@@ -149,7 +160,8 @@ export function ReferrerProfileSection({
   }
 
   return (
-    <Card className="overflow-hidden">
+    <div ref={sectionRef} id="meus-dados">
+      <Card className="overflow-hidden">
       {needsPixAlert && (
         <div className="flex items-center gap-2 border-b border-[var(--color-border)] bg-[var(--color-warning-soft)] px-4 py-3 text-xs text-[var(--color-text)]">
           <AlertCircle className="h-4 w-4 shrink-0 text-[var(--color-warning)]" />
@@ -310,6 +322,7 @@ export function ReferrerProfileSection({
           </Button>
         </form>
       )}
-    </Card>
+      </Card>
+    </div>
   );
 }

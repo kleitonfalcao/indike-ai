@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 import QRCode from 'qrcode';
-import { Check, Copy, ExternalLink, QrCode, Share2 } from 'lucide-react';
+import { Check, ChevronDown, ChevronUp, Copy, ExternalLink, QrCode, Share2 } from 'lucide-react';
 import { Button, Card } from '@/components/ui/Primitives';
 import {
   buildReferralUrl,
@@ -19,6 +19,7 @@ interface ShareLinkPanelProps {
   templates: WhatsappTemplate[];
   targetPhone?: string;
   compact?: boolean;
+  initialVisibleCount?: number;
 }
 
 /** Reusable referral link + QR Code + high-conversion WhatsApp copy templates. */
@@ -30,11 +31,18 @@ export function ShareLinkPanel({
   templates,
   targetPhone,
   compact = false,
+  initialVisibleCount = 3,
 }: ShareLinkPanelProps) {
   const [origin, setOrigin] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [showQr, setShowQr] = useState(!compact);
   const [qrSvg, setQrSvg] = useState('');
+  const [showAllTemplates, setShowAllTemplates] = useState(false);
+
+  const visibleTemplates = showAllTemplates
+    ? templates
+    : templates.slice(0, initialVisibleCount);
+  const hiddenCount = Math.max(0, templates.length - initialVisibleCount);
 
   useEffect(() => {
     setOrigin(window.location.origin);
@@ -109,11 +117,18 @@ export function ShareLinkPanel({
       </Card>
 
       <div className="space-y-2.5">
-        <h3 className="text-sm font-semibold text-[var(--color-text)]">
-          Mensagens prontas para WhatsApp
-        </h3>
+        <div className="flex items-center justify-between gap-2">
+          <h3 className="text-sm font-semibold text-[var(--color-text)]">
+            Mensagens prontas para WhatsApp
+          </h3>
+          {hiddenCount > 0 && !showAllTemplates && (
+            <span className="text-xs text-[var(--color-text-muted)]">
+              Mostrando {visibleTemplates.length} de {templates.length}
+            </span>
+          )}
+        </div>
         <div className="grid gap-3">
-          {templates.map((tpl) => {
+          {visibleTemplates.map((tpl) => {
             const rendered = renderWhatsappTemplate(tpl.body, {
               name: ownerName,
               link: referralUrl,
@@ -152,6 +167,27 @@ export function ShareLinkPanel({
             );
           })}
         </div>
+
+        {hiddenCount > 0 && (
+          <Button
+            type="button"
+            variant="secondary"
+            fullWidth
+            onClick={() => setShowAllTemplates((prev) => !prev)}
+          >
+            {showAllTemplates ? (
+              <>
+                <ChevronUp className="h-4 w-4" />
+                Mostrar menos mensagens
+              </>
+            ) : (
+              <>
+                <ChevronDown className="h-4 w-4" />
+                Ver mais {hiddenCount} {hiddenCount === 1 ? 'mensagem' : 'mensagens'}
+              </>
+            )}
+          </Button>
+        )}
       </div>
     </div>
   );

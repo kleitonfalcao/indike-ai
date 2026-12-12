@@ -2,7 +2,7 @@
 
 import { useState, type FormEvent } from 'react';
 import Link from 'next/link';
-import { ArrowLeft, Check, Copy, KeyRound, Moon, Sun, Users, Wallet } from 'lucide-react';
+import { ArrowLeft, Check, Copy, KeyRound, Moon, Sun, UserCheck, Users, Wallet } from 'lucide-react';
 import { Badge, Button, Card, InputField } from '@/components/ui/Primitives';
 import { PasswordField } from '@/components/ui/PasswordField';
 import { BrandLogo } from '@/components/ui/BrandLogo';
@@ -30,6 +30,7 @@ export function ReferrerPortalView({ initialRef }: ReferrerPortalViewProps) {
   const [error, setError] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [summary, setSummary] = useState<ReferrerPortalSummary | null>(null);
+  const [openProfileSignal, setOpenProfileSignal] = useState(0);
   const [showPinHelp, setShowPinHelp] = useState(false);
   const [helpName, setHelpName] = useState('');
   const [copiedHelpMsg, setCopiedHelpMsg] = useState(false);
@@ -108,16 +109,25 @@ export function ReferrerPortalView({ initialRef }: ReferrerPortalViewProps) {
         {summary ? (
           <section className="space-y-5">
             <Card className="p-6 space-y-4">
-              <div className="flex items-center justify-between gap-2">
+              <div className="flex flex-wrap items-center justify-between gap-2">
                 <div>
                   <Badge tone="primary">{summary.tenantName}</Badge>
                   <h1 className="mt-2 text-xl font-bold text-[var(--color-text)]">
                     Olá, {summary.firstName}
                   </h1>
                 </div>
-                <Button variant="secondary" onClick={() => setSummary(null)}>
-                  Sair
-                </Button>
+                <div className="flex items-center gap-2">
+                  <Button
+                    variant="secondary"
+                    onClick={() => setOpenProfileSignal((n) => n + 1)}
+                  >
+                    <UserCheck className="h-4 w-4 text-[var(--color-primary)]" />
+                    Meus Dados
+                  </Button>
+                  <Button variant="secondary" onClick={() => setSummary(null)}>
+                    Sair
+                  </Button>
+                </div>
               </div>
 
               <div className="grid grid-cols-2 gap-3">
@@ -163,6 +173,7 @@ export function ReferrerPortalView({ initialRef }: ReferrerPortalViewProps) {
               initialRef={initialRef}
               profile={summary.profile}
               pendingBonusTotal={summary.pendingBonusTotal}
+              openSignal={openProfileSignal}
               onUpdated={(updated) =>
                 setSummary((prev) =>
                   prev
