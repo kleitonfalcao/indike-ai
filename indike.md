@@ -18,7 +18,7 @@ src/
                           `ProspectingQueueSection.tsx`, `NetworkView.tsx`, `NetworkDetailsGrid.tsx`, `NetworkTreePanel.tsx`,
                           `ArchivedPeopleModal.tsx`, `PayoutsView.tsx`, `PersonModal.tsx`, `PersonIdentityFields.tsx`,
                           `ParentOriginPicker.tsx`, `PersonFunnelSection.tsx`, `PersonAddressFields.tsx`, `PersonSalesTab.tsx`,
-                          `SettingsWhatsappSection.tsx`, `SettingsObjectivesSection.tsx`, `SettingsBackupSection.tsx`, `SubscriptionBanner.tsx`,
+                          `SettingsView.tsx`, `SettingsStructureSection.tsx`, `SettingsWhatsappSection.tsx`, `SettingsObjectivesSection.tsx`, `SettingsBackupSection.tsx`, `SubscriptionBanner.tsx`,
                           `SuperAdminView.tsx`, `SuperAdminEditModal.tsx`, `TodayAlertsBar.tsx`,
                           `BatchExtractorView.tsx`, `BatchListRows.tsx`, `AssistedDispatchModal.tsx`
   lib/                  → `masks.ts`, `bonus.ts`, `tree.ts`, `constants.ts`, `validators.ts`,

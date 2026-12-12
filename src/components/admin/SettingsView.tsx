@@ -1,15 +1,23 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
-import { Plus, Save, Trash2 } from 'lucide-react';
-import { Button, Card, InputField, SelectField } from '@/components/ui/Primitives';
+import { useMemo, useState, type FormEvent } from 'react';
+import {
+  Database,
+  Layers,
+  MessageSquare,
+  RotateCcw,
+  Save,
+  Sliders,
+  Users,
+} from 'lucide-react';
+import { Badge, Button, Card, InputField, SelectField } from '@/components/ui/Primitives';
 import { SettingsBackupSection } from '@/components/admin/SettingsBackupSection';
 import { SettingsObjectivesSection } from '@/components/admin/SettingsObjectivesSection';
+import { SettingsStructureSection } from '@/components/admin/SettingsStructureSection';
 import { SettingsWhatsappSection } from '@/components/admin/SettingsWhatsappSection';
 import { DEFAULT_CREDIT_OBJECTIVES, SUGGESTED_TAGS } from '@/lib/constants';
 import type {
   BonusRuleMode,
-  CustomFieldType,
   TenantRecord,
   TenantSettings,
   VisibleKpis,
@@ -21,6 +29,16 @@ interface SettingsViewProps {
   onToast: (message: string) => void;
 }
 
+type SettingsSubTab = 'general' | 'structure' | 'catalog' | 'whatsapp' | 'backup';
+
+const SUB_TABS: Array<{ id: SettingsSubTab; label: string; icon: typeof Sliders }> = [
+  { id: 'general', label: 'Geral & Bônus', icon: Sliders },
+  { id: 'structure', label: 'Papéis & Campos', icon: Users },
+  { id: 'catalog', label: 'Modalidades & Tags', icon: Layers },
+  { id: 'whatsapp', label: 'Mensagens', icon: MessageSquare },
+  { id: 'backup', label: 'Backup', icon: Database },
+];
+
 const KPI_LABELS: Record<keyof VisibleKpis, string> = {
   registrations: 'Indicações Registradas',
   salesCount: 'Geraram Venda',
@@ -30,18 +48,27 @@ const KPI_LABELS: Record<keyof VisibleKpis, string> = {
   promotedConsultants: 'Promovidos a Consultores',
 };
 
-/** White-Label configuration: branding, bonus defaults, roles, custom fields, KPIs, and copies. */
+/** Tabbed White-Label settings with sticky unsaved-changes bar for mobile and desktop. */
 export function SettingsView({ tenant, onRefresh, onToast }: SettingsViewProps) {
+  const [activeSubTab, setActiveSubTab] = useState<SettingsSubTab>('general');
   const [name, setName] = useState(tenant.name);
   const [settings, setSettings] = useState<TenantSettings>(tenant.settings);
-  const [newRole, setNewRole] = useState('');
-  const [newFieldLabel, setNewFieldLabel] = useState('');
-  const [newFieldType, setNewFieldType] = useState<CustomFieldType>('text');
-  const [newFieldOptions, setNewFieldOptions] = useState('');
   const [isSaving, setIsSaving] = useState(false);
 
-  async function handleSaveAll(event: FormEvent) {
-    event.preventDefault();
+  const hasUnsavedChanges = useMemo(
+    () =>
+      name !== tenant.name ||
+      JSON.stringify(settings) !== JSON.stringify(tenant.settings),
+    [name, settings, tenant.name, tenant.settings],
+  );
+
+  function handleDiscard() {
+    setName(tenant.name);
+    setSettings(tenant.settings);
+    onToast('Alterações descartadas.');
+  }
+
+  async function saveChanges() {
     setIsSaving(true);
     try {
       const response = await fetch('/api/v1/tenant', {
@@ -60,302 +87,261 @@ export function SettingsView({ tenant, onRefresh, onToast }: SettingsViewProps) 
     }
   }
 
-  function addRole() {
-    const clean = newRole.trim();
-    if (!clean || settings.roles.includes(clean)) return;
-    setSettings((prev) => ({ ...prev, roles: [...prev.roles, clean] }));
-    setNewRole('');
-  }
-
-  function removeRole(role: string) {
-    if (settings.roles.length <= 1) return;
-    setSettings((prev) => ({
-      ...prev,
-      roles: prev.roles.filter((item) => item !== role),
-    }));
-  }
-
-  function addCustomField() {
-    const label = newFieldLabel.trim();
-    if (!label) return;
-    const options =
-      newFieldType === 'select'
-        ? newFieldOptions
-            .split(',')
-            .map((o) => o.trim())
-            .filter(Boolean)
-        : undefined;
-    setSettings((prev) => ({
-      ...prev,
-      customFields: [
-        ...prev.customFields,
-        { id: `cf-${Date.now()}`, label, type: newFieldType, options },
-      ],
-    }));
-    setNewFieldLabel('');
-    setNewFieldOptions('');
-  }
-
-  function removeCustomField(id: string) {
-    setSettings((prev) => ({
-      ...prev,
-      customFields: prev.customFields.filter((f) => f.id !== id),
-    }));
+  function handleSubmit(event: FormEvent) {
+    event.preventDefault();
+    void saveChanges();
   }
 
   return (
-    <div className="space-y-6">
-      <form onSubmit={handleSaveAll} className="space-y-6">
-        {/* Identity & Default Bonus Rule */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <Card className="p-5 space-y-4">
-            <h3 className="text-base font-semibold">Identidade White-Label</h3>
-            <InputField
-              label="Nome da operação / clube (variável {OPERACAO})"
-              value={name}
-              onChange={(e) => setName(e.target.value)}
-              hint="Exibido no painel, no link público (?ref=ID) e onde você usar {OPERACAO}."
-              required
-            />
-            <InputField
-              label="Empresa / Administradora representada (variável {EMPRESA})"
-              placeholder="Ex.: Ademicon, Porto Seguro, Rodobens..."
-              value={settings.companyName ?? ''}
-              onChange={(e) =>
-                setSettings((prev) => ({ ...prev, companyName: e.target.value }))
-              }
-              hint="Opcional. Usada nas mensagens prontas de WhatsApp via {EMPRESA} para dar autoridade. Se vazio, usa o nome da operação."
-            />
-          </Card>
-
-          <Card className="p-5 space-y-4">
-            <div>
-              <h3 className="text-base font-semibold">Regra Geral de Bonificação (Padrão)</h3>
-              <p className="text-xs text-[var(--color-text-muted)]">
-                Vem pré-selecionada automaticamente em toda nova venda — você continua podendo personalizar venda por venda.
-              </p>
-            </div>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-              <SelectField
-                label="Modo padrão"
-                value={settings.defaultBonus.mode}
-                onChange={(e) =>
-                  setSettings((prev) => ({
-                    ...prev,
-                    defaultBonus: {
-                      ...prev.defaultBonus,
-                      mode: e.target.value as BonusRuleMode,
-                    },
-                  }))
-                }
-              >
-                <option value="fixed">Valor Fixo (R$)</option>
-                <option value="percent_sale">% sobre a Carta</option>
-                <option value="percent_commission">% sobre a Comissão (10x)</option>
-              </SelectField>
-              <InputField
-                label={
-                  settings.defaultBonus.mode === 'fixed' ? 'Valor padrão (R$)' : 'Percentual (%)'
-                }
-                type="number"
-                step="0.01"
-                min="0"
-                value={String(settings.defaultBonus.value)}
-                onChange={(e) =>
-                  setSettings((prev) => ({
-                    ...prev,
-                    defaultBonus: { ...prev.defaultBonus, value: Number(e.target.value) || 0 },
-                  }))
-                }
-              />
-              <SelectField
-                label="Parcelamento padrão"
-                value={String(settings.defaultBonus.defaultInstallments)}
-                onChange={(e) =>
-                  setSettings((prev) => ({
-                    ...prev,
-                    defaultBonus: {
-                      ...prev.defaultBonus,
-                      defaultInstallments: Number(e.target.value),
-                    },
-                  }))
-                }
-              >
-                {Array.from({ length: 12 }, (_, idx) => idx + 1).map((n) => (
-                  <option key={n} value={n}>
-                    {n}x {n === 1 ? '(Única)' : n === 10 ? '(10 meses)' : ''}
-                  </option>
-                ))}
-              </SelectField>
-              <InputField
-                label="% Comissão padrão do consultor"
-                type="number"
-                step="0.01"
-                min="0"
-                value={String(settings.defaultBonus.defaultCommissionRate)}
-                onChange={(e) =>
-                  setSettings((prev) => ({
-                    ...prev,
-                    defaultBonus: {
-                      ...prev.defaultBonus,
-                      defaultCommissionRate: Number(e.target.value) || 0,
-                    },
-                  }))
-                }
-              />
-            </div>
-          </Card>
-        </div>
-
-        {/* Roles & KPI Visibility */}
-        <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
-          <Card className="p-5 space-y-4">
-            <h3 className="text-base font-semibold">Nomenclaturas dos Níveis / Papéis</h3>
-            <div className="flex gap-2">
-              <div className="flex-1">
-                <InputField
-                  label="Novo papel"
-                  placeholder="Ex.: Parceiro Ouro, Licenciado"
-                  value={newRole}
-                  onChange={(e) => setNewRole(e.target.value)}
-                />
-              </div>
-              <div className="self-end">
-                <Button variant="secondary" onClick={addRole}>
-                  <Plus className="h-4 w-4" /> Adicionar
-                </Button>
-              </div>
-            </div>
-            <div className="flex flex-wrap gap-2">
-              {settings.roles.map((role) => (
-                <span
-                  key={role}
-                  className="inline-flex items-center gap-1.5 rounded-[var(--radius-full)] bg-[var(--color-surface-elevated)] border border-[var(--color-border)] px-3 py-1.5 text-xs font-medium"
-                >
-                  {role}
-                  {settings.roles.length > 1 && (
-                    <button
-                      type="button"
-                      onClick={() => removeRole(role)}
-                      aria-label={`Remover ${role}`}
-                      className="text-[var(--color-error)] cursor-pointer"
-                    >
-                      ×
-                    </button>
-                  )}
-                </span>
-              ))}
-            </div>
-          </Card>
-
-          <Card className="p-5 space-y-3">
-            <h3 className="text-base font-semibold">Visibilidade dos KPIs no Dashboard</h3>
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              {(Object.keys(KPI_LABELS) as Array<keyof VisibleKpis>).map((key) => (
-                <label key={key} className="flex items-center gap-2.5 text-sm cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={settings.visibleKpis[key]}
-                    onChange={(e) =>
-                      setSettings((prev) => ({
-                        ...prev,
-                        visibleKpis: { ...prev.visibleKpis, [key]: e.target.checked },
-                      }))
-                    }
-                    className="h-5 w-5 accent-[var(--color-primary)]"
-                  />
-                  {KPI_LABELS[key]}
-                </label>
-              ))}
-            </div>
-          </Card>
-        </div>
-
-        {/* Credit Objectives (Checkboxes) & Global Tags */}
-        <SettingsObjectivesSection
-          objectives={settings.creditObjectives ?? DEFAULT_CREDIT_OBJECTIVES}
-          tags={settings.availableTags ?? [...SUGGESTED_TAGS]}
-          onObjectivesChange={(nextObjectives) =>
-            setSettings((prev) => ({ ...prev, creditObjectives: nextObjectives }))
-          }
-          onTagsChange={(nextTags) =>
-            setSettings((prev) => ({ ...prev, availableTags: nextTags }))
-          }
-        />
-
-        {/* Custom Extra Fields Builder */}
-        <Card className="p-5 space-y-4">
-          <h3 className="text-base font-semibold">Construtor de Campos Extras nas Fichas</h3>
-          <div className="grid grid-cols-1 sm:grid-cols-4 gap-3 items-end">
-            <InputField
-              label="Nome do campo"
-              placeholder="Ex.: Instagram, Profissão"
-              value={newFieldLabel}
-              onChange={(e) => setNewFieldLabel(e.target.value)}
-            />
-            <SelectField
-              label="Tipo"
-              value={newFieldType}
-              onChange={(e) => setNewFieldType(e.target.value as CustomFieldType)}
-            >
-              <option value="text">Texto</option>
-              <option value="checkbox">Checkbox (Sim/Não)</option>
-              <option value="select">Lista de Seleção</option>
-            </SelectField>
-            {newFieldType === 'select' ? (
-              <InputField
-                label="Opções (separadas por vírgula)"
-                placeholder="Ex.: Indicação, Evento, Instagram"
-                value={newFieldOptions}
-                onChange={(e) => setNewFieldOptions(e.target.value)}
-              />
-            ) : (
-              <div />
-            )}
-            <Button variant="secondary" onClick={addCustomField}>
-              <Plus className="h-4 w-4" /> Criar campo
-            </Button>
+    <div className="space-y-5 pb-20">
+      {/* Sub-tabs bar + Quick Save header */}
+      <Card className="p-3 sm:p-4 space-y-3">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <h2 className="text-base font-bold text-[var(--color-text)]">Ajustes da Operação</h2>
+            {hasUnsavedChanges && <Badge tone="warning">Alterações pendentes</Badge>}
           </div>
+          {activeSubTab !== 'backup' && (
+            <Button
+              type="button"
+              onClick={() => void saveChanges()}
+              disabled={isSaving || !hasUnsavedChanges}
+            >
+              <Save className="h-4 w-4" />
+              {isSaving ? 'Salvando...' : 'Salvar ajustes'}
+            </Button>
+          )}
+        </div>
 
-          {settings.customFields.length > 0 && (
-            <div className="divide-y divide-[var(--color-border)] border-t border-[var(--color-border)]">
-              {settings.customFields.map((field) => (
-                <div key={field.id} className="flex items-center justify-between py-2.5 text-sm">
-                  <span>
-                    <strong>{field.label}</strong> ({field.type}
-                    {field.options?.length ? `: ${field.options.join(', ')}` : ''})
-                  </span>
-                  <button
-                    type="button"
-                    onClick={() => removeCustomField(field.id)}
-                    aria-label={`Remover campo ${field.label}`}
-                    className="flex h-10 w-10 items-center justify-center rounded-[var(--radius-md)] text-[var(--color-error)] hover:bg-[var(--color-error-soft)] cursor-pointer"
-                  >
-                    <Trash2 className="h-4 w-4" />
-                  </button>
+        <nav
+          aria-label="Seções de ajustes"
+          className="flex gap-1.5 overflow-x-auto pb-0.5"
+        >
+          {SUB_TABS.map((tab) => {
+            const Icon = tab.icon;
+            const isActive = activeSubTab === tab.id;
+            return (
+              <button
+                key={tab.id}
+                type="button"
+                onClick={() => setActiveSubTab(tab.id)}
+                className={`inline-flex shrink-0 min-h-[44px] items-center gap-2 rounded-[var(--radius-md)] px-3.5 text-xs sm:text-sm font-medium border transition-colors cursor-pointer ${
+                  isActive
+                    ? 'bg-[var(--color-primary)] text-[var(--color-text-inverse)] border-transparent'
+                    : 'bg-[var(--color-surface-elevated)] text-[var(--color-text)] border-[var(--color-border)]'
+                }`}
+              >
+                <Icon className="h-4 w-4" />
+                {tab.label}
+              </button>
+            );
+          })}
+        </nav>
+      </Card>
+
+      {activeSubTab === 'backup' ? (
+        <SettingsBackupSection onRefresh={onRefresh} onToast={onToast} />
+      ) : (
+        <form onSubmit={handleSubmit} className="space-y-5">
+          {activeSubTab === 'general' && (
+            <div className="space-y-4">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                <Card className="p-5 space-y-4">
+                  <h3 className="text-base font-semibold">Identidade White-Label</h3>
+                  <InputField
+                    label="Nome da operação / clube (variável {OPERACAO})"
+                    value={name}
+                    onChange={(e) => setName(e.target.value)}
+                    hint="Exibido no painel, no link público (?ref=ID) e onde você usar {OPERACAO}."
+                    required
+                  />
+                  <InputField
+                    label="Empresa / Administradora representada (variável {EMPRESA})"
+                    placeholder="Ex.: Ademicon, Porto Seguro, Rodobens..."
+                    value={settings.companyName ?? ''}
+                    onChange={(e) =>
+                      setSettings((prev) => ({ ...prev, companyName: e.target.value }))
+                    }
+                    hint="Opcional. Usada nas mensagens prontas via {EMPRESA}. Se vazio, usa o nome da operação."
+                  />
+                </Card>
+
+                <Card className="p-5 space-y-4">
+                  <div>
+                    <h3 className="text-base font-semibold">Regra Geral de Bonificação (Padrão)</h3>
+                    <p className="text-xs text-[var(--color-text-muted)]">
+                      Pré-selecionada automaticamente em toda nova venda — você continua podendo personalizar uma a uma.
+                    </p>
+                  </div>
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <SelectField
+                      label="Modo padrão"
+                      value={settings.defaultBonus.mode}
+                      onChange={(e) =>
+                        setSettings((prev) => ({
+                          ...prev,
+                          defaultBonus: {
+                            ...prev.defaultBonus,
+                            mode: e.target.value as BonusRuleMode,
+                          },
+                        }))
+                      }
+                    >
+                      <option value="fixed">Valor Fixo (R$)</option>
+                      <option value="percent_sale">% sobre a Carta</option>
+                      <option value="percent_commission">% sobre a Comissão (10x)</option>
+                    </SelectField>
+                    <InputField
+                      label={
+                        settings.defaultBonus.mode === 'fixed'
+                          ? 'Valor padrão (R$)'
+                          : 'Percentual (%)'
+                      }
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      value={String(settings.defaultBonus.value)}
+                      onChange={(e) =>
+                        setSettings((prev) => ({
+                          ...prev,
+                          defaultBonus: {
+                            ...prev.defaultBonus,
+                            value: Number(e.target.value) || 0,
+                          },
+                        }))
+                      }
+                    />
+                    <SelectField
+                      label="Parcelamento padrão"
+                      value={String(settings.defaultBonus.defaultInstallments)}
+                      onChange={(e) =>
+                        setSettings((prev) => ({
+                          ...prev,
+                          defaultBonus: {
+                            ...prev.defaultBonus,
+                            defaultInstallments: Number(e.target.value),
+                          },
+                        }))
+                      }
+                    >
+                      {Array.from({ length: 12 }, (_, idx) => idx + 1).map((n) => (
+                        <option key={n} value={n}>
+                          {n}x {n === 1 ? '(Única)' : n === 10 ? '(10 meses)' : ''}
+                        </option>
+                      ))}
+                    </SelectField>
+                    <InputField
+                      label="% Comissão padrão do consultor"
+                      type="number"
+                      step="0.01"
+                      min="0"
+                      value={String(settings.defaultBonus.defaultCommissionRate)}
+                      onChange={(e) =>
+                        setSettings((prev) => ({
+                          ...prev,
+                          defaultBonus: {
+                            ...prev.defaultBonus,
+                            defaultCommissionRate: Number(e.target.value) || 0,
+                          },
+                        }))
+                      }
+                    />
+                  </div>
+                </Card>
+              </div>
+
+              <Card className="p-5 space-y-3">
+                <h3 className="text-base font-semibold">Visibilidade dos KPIs no Dashboard</h3>
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
+                  {(Object.keys(KPI_LABELS) as Array<keyof VisibleKpis>).map((key) => (
+                    <label key={key} className="flex items-center gap-2.5 text-sm cursor-pointer">
+                      <input
+                        type="checkbox"
+                        checked={settings.visibleKpis[key]}
+                        onChange={(e) =>
+                          setSettings((prev) => ({
+                            ...prev,
+                            visibleKpis: { ...prev.visibleKpis, [key]: e.target.checked },
+                          }))
+                        }
+                        className="h-5 w-5 accent-[var(--color-primary)]"
+                      />
+                      {KPI_LABELS[key]}
+                    </label>
+                  ))}
                 </div>
-              ))}
+              </Card>
             </div>
           )}
-        </Card>
 
-        {/* Editable WhatsApp Copywriting Templates */}
-        <SettingsWhatsappSection
-          templates={settings.whatsappTemplates}
-          onChange={(nextTemplates) =>
-            setSettings((prev) => ({ ...prev, whatsappTemplates: nextTemplates }))
-          }
-        />
+          {activeSubTab === 'structure' && (
+            <SettingsStructureSection
+              roles={settings.roles}
+              customFields={settings.customFields}
+              onRolesChange={(roles) => setSettings((prev) => ({ ...prev, roles }))}
+              onCustomFieldsChange={(customFields) =>
+                setSettings((prev) => ({ ...prev, customFields }))
+              }
+            />
+          )}
 
-        <div className="flex justify-end">
-          <Button type="submit" disabled={isSaving}>
-            <Save className="h-4 w-4" />
-            {isSaving ? 'Salvando ajustes...' : 'Salvar todos os ajustes'}
-          </Button>
+          {activeSubTab === 'catalog' && (
+            <SettingsObjectivesSection
+              objectives={settings.creditObjectives ?? DEFAULT_CREDIT_OBJECTIVES}
+              tags={settings.availableTags ?? [...SUGGESTED_TAGS]}
+              onObjectivesChange={(nextObjectives) =>
+                setSettings((prev) => ({ ...prev, creditObjectives: nextObjectives }))
+              }
+              onTagsChange={(nextTags) =>
+                setSettings((prev) => ({ ...prev, availableTags: nextTags }))
+              }
+            />
+          )}
+
+          {activeSubTab === 'whatsapp' && (
+            <SettingsWhatsappSection
+              templates={settings.whatsappTemplates}
+              onChange={(nextTemplates) =>
+                setSettings((prev) => ({ ...prev, whatsappTemplates: nextTemplates }))
+              }
+            />
+          )}
+        </form>
+      )}
+
+      {/* Sticky save bar whenever there are unsaved changes (even across sub-tabs) */}
+      {hasUnsavedChanges && (
+        <div
+          role="region"
+          aria-label="Salvar alterações pendentes"
+          className="sticky bottom-3 z-30 rounded-[var(--radius-lg)] border border-[var(--color-primary)] bg-[var(--color-surface)] p-3.5 flex flex-wrap items-center justify-between gap-3"
+        >
+          <p className="text-xs sm:text-sm font-medium text-[var(--color-text)]">
+            Você tem alterações não salvas nos ajustes.
+          </p>
+          <div className="flex items-center gap-2 w-full sm:w-auto">
+            <Button
+              type="button"
+              variant="secondary"
+              onClick={handleDiscard}
+              disabled={isSaving}
+              className="flex-1 sm:flex-none"
+            >
+              <RotateCcw className="h-4 w-4" />
+              Descartar
+            </Button>
+            <Button
+              type="button"
+              onClick={() => void saveChanges()}
+              disabled={isSaving}
+              className="flex-1 sm:flex-none"
+            >
+              <Save className="h-4 w-4" />
+              {isSaving ? 'Salvando...' : 'Salvar ajustes'}
+            </Button>
+          </div>
         </div>
-      </form>
-
-      <SettingsBackupSection onRefresh={onRefresh} onToast={onToast} />
+      )}
     </div>
   );
 }

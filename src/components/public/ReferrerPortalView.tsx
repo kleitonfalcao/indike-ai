@@ -30,11 +30,18 @@ export function ReferrerPortalView({ initialRef }: ReferrerPortalViewProps) {
   const [isLoading, setIsLoading] = useState(false);
   const [summary, setSummary] = useState<ReferrerPortalSummary | null>(null);
   const [showPinHelp, setShowPinHelp] = useState(false);
+  const [helpName, setHelpName] = useState('');
   const [copiedHelpMsg, setCopiedHelpMsg] = useState(false);
 
   async function handleCopyPinRequest() {
-    const msg =
-      'Oi! Esqueci meu PIN de 4 dígitos para entrar na Área do Indicador do Indike. Pode redefinir um novo PIN pra mim na minha ficha, por favor?';
+    const cleanName = helpName.trim() || '(informe seu nome aqui)';
+    const cleanPhone = phone.trim() || '(informe seu WhatsApp aqui)';
+    const msg = [
+      'Oi! Esqueci meu PIN de 4 dígitos para entrar na Área do Indicador do Indike.',
+      `• Nome: ${cleanName}`,
+      `• WhatsApp cadastrado: ${cleanPhone}`,
+      'Pode redefinir um novo PIN pra mim na minha ficha, por favor?',
+    ].join('\n');
     try {
       await navigator.clipboard.writeText(msg);
       setCopiedHelpMsg(true);
@@ -214,15 +221,35 @@ export function ReferrerPortalView({ initialRef }: ReferrerPortalViewProps) {
               </button>
 
               {showPinHelp && (
-                <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-3.5 text-left text-xs text-[var(--color-text-muted)] space-y-2.5">
-                  <p className="text-[var(--color-text)] font-medium">
-                    Como redefinir seu PIN em segundos:
-                  </p>
-                  <p className="leading-relaxed">
-                    Para sua segurança (e porque seu acesso não exige e-mail), o consultor
-                    responsável pode definir um novo PIN de 4 números diretamente na sua ficha e te
-                    enviar pelo WhatsApp.
-                  </p>
+                <div className="rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-3.5 text-left text-xs text-[var(--color-text-muted)] space-y-3">
+                  <div className="space-y-1">
+                    <p className="text-[var(--color-text)] font-medium">
+                      Como redefinir seu PIN em segundos:
+                    </p>
+                    <p className="leading-relaxed">
+                      Por segurança (LGPD), informe seu nome e WhatsApp abaixo para gerar a
+                      mensagem já preenchida e enviar ao seu consultor. Ele define um novo PIN na
+                      sua ficha em instantes.
+                    </p>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+                    <InputField
+                      label="Seu nome"
+                      placeholder="Ex.: Maria Silva"
+                      value={helpName}
+                      onChange={(e) => setHelpName(e.target.value)}
+                    />
+                    <InputField
+                      label="Seu WhatsApp cadastrado"
+                      type="tel"
+                      inputMode="tel"
+                      placeholder="(11) 99999-9999"
+                      value={phone}
+                      onChange={(e) => setPhone(formatPhone(e.target.value))}
+                    />
+                  </div>
+
                   <Button
                     type="button"
                     variant="secondary"
@@ -232,12 +259,12 @@ export function ReferrerPortalView({ initialRef }: ReferrerPortalViewProps) {
                     {copiedHelpMsg ? (
                       <>
                         <Check className="h-4 w-4 text-[var(--color-success)]" />
-                        Mensagem copiada! Cole no WhatsApp do consultor
+                        Mensagem copiada com seus dados! Cole no WhatsApp
                       </>
                     ) : (
                       <>
                         <Copy className="h-4 w-4" />
-                        Copiar mensagem para pedir novo PIN
+                        Copiar mensagem pronta para o consultor
                       </>
                     )}
                   </Button>
