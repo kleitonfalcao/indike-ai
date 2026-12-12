@@ -46,17 +46,15 @@ export function PersonIdentityFields({
           error={errors.fullName}
           required
         />
-        {!isRoot && (
-          <InputField
-            label="WhatsApp / Telefone *"
-            type="tel"
-            placeholder="(00) 00000-0000"
-            value={values.phone}
-            onChange={(e) => onChange({ phone: formatPhone(e.target.value) })}
-            error={errors.phone}
-            required
-          />
-        )}
+        <InputField
+          label={isRoot ? 'WhatsApp / Telefone (opcional)' : 'WhatsApp / Telefone *'}
+          type="tel"
+          placeholder="(00) 00000-0000"
+          value={values.phone}
+          onChange={(e) => onChange({ phone: formatPhone(e.target.value) })}
+          error={errors.phone}
+          required={!isRoot}
+        />
       </div>
 
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">

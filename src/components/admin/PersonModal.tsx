@@ -96,9 +96,10 @@ export function PersonModal({
     setSubmitError('');
 
     if (person) {
+      const hasRealPhone = Boolean(person.phone && !person.phone.startsWith('00000'));
       setIdentity({
         fullName: person.full_name,
-        phone: person.is_root ? '' : formatPhone(person.phone),
+        phone: hasRealPhone ? formatPhone(person.phone) : '',
         email: person.email ?? '',
         cpf: person.cpf ? formatCpf(person.cpf) : '',
         pixKey: person.pix_key ?? '',
@@ -151,7 +152,10 @@ export function PersonModal({
   function validateForm(): boolean {
     const next: Record<string, string> = {};
     if (identity.fullName.trim().length < 2) next.fullName = 'Informe o nome completo.';
-    if (!person?.is_root && !isValidBrazilianPhone(identity.phone)) {
+    if (
+      (!person?.is_root && !isValidBrazilianPhone(identity.phone)) ||
+      (person?.is_root && identity.phone.trim() && !isValidBrazilianPhone(identity.phone))
+    ) {
       next.phone = 'Telefone inválido. Use formato (00) 00000-0000.';
     }
     if (identity.email.trim() && !isValidEmail(identity.email)) next.email = 'E-mail inválido.';
@@ -179,7 +183,9 @@ export function PersonModal({
         body: JSON.stringify({
           parent_id: identity.parentId || null,
           full_name: identity.fullName.trim(),
-          phone: person?.is_root ? person.phone : identity.phone,
+          ...(person?.is_root && !identity.phone.trim()
+            ? {}
+            : { phone: identity.phone }),
           email: identity.email.trim() || null,
           cpf: identity.cpf.trim() || null,
           pix_key: identity.pixKey.trim() || null,
