@@ -223,6 +223,7 @@ export function AdminShell() {
 
         {activeTab === 'network' && (
           <NetworkView
+            tenantName={tenant.name}
             people={people}
             sales={sales}
             installments={installments}

@@ -85,7 +85,7 @@
 
 ## CENA 5 — FUNIL, VENDAS 1:N, BONIFICAÇÕES E GELADEIRA (6:30 – 8:45)
 
-**[TELA]:** Voltar ao `/dashboard`. Mostrar **Alertas Diários** → **Dashboard (6 KPIs + Fila de Prospecção)** → clicar em um contato abrindo `PersonModal` (mostrar *Dados Faltantes*, *Feedback ao Indicador*, *Vendas & Bônus*, *Cancelamento de Cota*) → aba **Pagamentos** → aba **Campanhas / Lotes** → aba **Rede (Árvore Visual)**.
+**[TELA]:** Voltar ao `/dashboard`. Mostrar **Alertas Diários** → **Dashboard (6 KPIs + Fila de Prospecção)** → clicar em um contato abrindo `PersonModal` (mostrar *Dados Faltantes*, *Feedback ao Indicador*, *Vendas & Bônus*, *Cancelamento de Cota*) → aba **Pagamentos** → aba **Campanhas / Lotes** → aba **Rede (Lista, Árvore Visual, botão `Ver linha` + Breadcrumb, filtro por Linha e botão `Imprimir` A4)**.
 
 **[FALA]:**
 > "Na sua rotina diária de consultor, o Indike te guia em 5 minutos:
@@ -97,7 +97,7 @@
 >   - Fechou a venda? Vá na aba **Vendas & Bônus** dentro da ficha. Você pode lançar **várias cotas para a mesma pessoa**, escolher quem é o beneficiário do bônus, o valor da carta, a regra de bônus e parcelar em **1x até 12x** acompanhando o seu recebimento da administradora. E se um dia a cota cancelar? Você muda o status para **Cancelada** e o sistema cancela automaticamente as parcelas futuras ainda não pagas, protegendo o seu caixa!
 > - Na aba **Pagamentos**, todas as parcelas ficam organizadas por data de vencimento: você copia a chave Pix em 1 clique, paga no banco e marca como paga — e o indicador já vê o valor atualizado como *Pago* no portal dele!
 > - E quem não fechou agora? Você coloca em **Frio / Sem Interesse (Geladeira)** com o motivo. Meses depois, na aba **Campanhas / Lotes**, você filtra sua Geladeira, usa a **Trava Anti-Repetição**, exporta em lotes para o Flowchat ou usa o **Disparo Assistido 1-a-1** para recuperar vendas esquecidas.
-> - Por fim, na aba **Rede**, você visualiza toda a sua **Árvore Visual** e, quando notar um indicador gerando alto volume, basta marcar **Promovido a Consultor Oficial** para trazê-lo para o seu time comercial!"
+> - Por fim, na aba **Rede**, você visualiza toda a sua base em **Lista**, **Detalhes** ou **Árvore Visual** (com botões **Expandir tudo / Recolher tudo**). Quer analisar só os contatos abaixo de um parceiro específico da sua 2ª ou 3ª linha? Clique em **Ver linha**: todos os filtros e o seletor de **Linha / Nível** passam a mostrar só a rede dele, com trilha de navegação no topo para voltar à sua raiz em 1 clique! E se você quiser trabalhar longe do computador, clique em **Imprimir** para gerar uma folha A4 limpinha já com o filtro que está na tela, caixinhas de check e coluna de anotações. E quando notar um indicador gerando alto volume, basta marcar **Promovido a Consultor Oficial** para trazê-lo para o seu time comercial!"
 
 ---
 

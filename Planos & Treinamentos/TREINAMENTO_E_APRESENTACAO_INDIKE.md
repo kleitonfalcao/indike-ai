@@ -98,8 +98,10 @@ Sempre que você alterar qualquer item em qualquer sub-aba, um aviso **"Alteraç
 - **Fila de Prospecção & Retornos:** sua lista de trabalho do dia organizada por urgência/data (leads novos sem contato + retornos agendados).
 
 ### 4.3. Aba `Rede` — Controle Total em Qualquer Escala
-- **Filtros rápidos:** `Todos`, `Ativos`, `Frios / Geladeira`, `Sem Contato`, `Quer Comprar`, `Venda Realizada`, `Bônus a Pagar` e `Viraram Consultores`.
-- **3 Modos de Visualização:** **Lista** (paginada para suportar centenas/milhares de contatos sem travar), **Detalhes** (cards completos com progresso de parcelas `X/Y`) e **Árvore Visual** (mapa hierárquico ilimitado com contadores `+N na rede`).
+- **Filtros rápidos + Linha/Nível + Tag:** `Ativos`, `Geladeira (Frios)`, `Todos`, `Sem Contato`, `Quer Comprar`, `Venda Realizada`, `Bônus a Pagar`, `Viraram Consultores`, filtro por **Etiqueta (Tag)** e seletor de **Linha / Nível** (`Todas as linhas`, `Linha 1`, `Linha 2`...).
+- **Botão `Ver linha` (Foco em Subárvore):** quer analisar a rede a partir de um indicador da sua 2ª ou 3ª linha? Clique em **`Ver linha`** (disponível na Lista, Detalhes e Árvore — sem atrapalhar o clique normal que abre a edição). A partir daí, **todos os filtros e linhas passam a ser relativos àquela pessoa**, exibindo uma trilha clicável no topo (*Breadcrumb*, ex.: `Minha Raiz › João › Maria`) e o botão **`← Voltar para minha raiz`** para retornar à visão geral em 1 clique.
+- **3 Modos de Visualização:** **Lista** (paginada para suportar centenas/milhares de contatos sem travar), **Detalhes** (cards completos com progresso de parcelas `X/Y`) e **Árvore Visual** (mapa hierárquico ilimitado com contadores `+N na rede` e botões **`Expandir tudo` / `Recolher tudo`**).
+- **Botão `Imprimir` (Folha de Prospecção A4 / PDF):** precisa continuar trabalhando longe do computador ou levar para uma reunião com parceiro? Clique em **`Imprimir`** para gerar uma folha A4 limpa com **todos os contatos do filtro ativo** (com checkbox `[ ]`, WhatsApp, interesse/crédito e coluna em branco para **Anotações** à mão).
 - **Arquivados:** cadastros arquivados nunca são destruídos — ficam acessíveis pelo botão **Arquivados** e podem ser restaurados quando quiser.
 
 ### 4.4. Ficha do Participante (`PersonModal` — 3 Abas Poderosas)

@@ -80,6 +80,50 @@ export function countByLevel(
     .map(([level, count]) => ({ level, count }));
 }
 
+/** Collect a person and all descendants with relative depth levels (focus = 0, direct = 1...). */
+export function collectSubtree(
+  people: PersonRecord[],
+  focusRootId: string,
+): { subtreePeople: PersonRecord[]; relativeLevelsMap: Map<string, number> } {
+  const byId = new Map(people.map((p) => [p.id, p]));
+  const childrenMap = buildChildrenMap(people);
+  const root = byId.get(focusRootId);
+  const relativeLevelsMap = new Map<string, number>();
+  const subtreePeople: PersonRecord[] = [];
+  if (!root) return { subtreePeople, relativeLevelsMap };
+
+  const visited = new Set<string>();
+  function visit(node: PersonRecord, depth: number) {
+    if (visited.has(node.id)) return;
+    visited.add(node.id);
+    subtreePeople.push(node);
+    relativeLevelsMap.set(node.id, depth);
+    for (const child of childrenMap.get(node.id) ?? []) {
+      visit(child, depth + 1);
+    }
+  }
+
+  visit(root, 0);
+  return { subtreePeople, relativeLevelsMap };
+}
+
+/** Build breadcrumb path from main root down to the focused person. */
+export function getAncestorTrail(
+  personById: Map<string, PersonRecord>,
+  focusRootId: string,
+): PersonRecord[] {
+  const trail: PersonRecord[] = [];
+  const seen = new Set<string>();
+  let current = personById.get(focusRootId);
+  while (current && !seen.has(current.id)) {
+    seen.add(current.id);
+    trail.unshift(current);
+    if (current.is_root || !current.parent_id) break;
+    current = personById.get(current.parent_id);
+  }
+  return trail;
+}
+
 /** Extract safe first name for public displays. */
 export function extractFirstName(fullName: string): string {
   const trimmed = fullName.trim();

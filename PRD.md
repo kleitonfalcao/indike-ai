@@ -72,9 +72,11 @@
 - **6 KPIs clicáveis (Drill-down):** Indicações Registradas (quebra por nível), Geraram Venda (quantidade e volume por nível), Volume de Venda Efetuada, Bonificação a Pagar (lista de beneficiários com Pix e acesso à ficha), Bonificação Já Paga e Promovidos a Consultores.
 - **Fila de Prospecção & Retornos:** Lista priorizada por data/urgência para contatos sem abordagem inicial ou com follow-up agendado.
 
-### 4.3. Aba Rede (3 Modos + Paginação + Arquivados)
-- **Filtros rápidos:** `Todos`, `Ativos`, `Frios / Geladeira`, `Sem Contato`, `Quer Comprar`, `Venda Realizada`, `Bônus a Pagar`, `Viraram Consultores`.
-- **3 Visualizações:** **Lista** (paginada para alto volume), **Detalhes** (cards completos com progresso de parcelas) e **Árvore Visual** (hierarquia ramificada ilimitada com resumo por nível e contadores `+N na rede`).
+### 4.3. Aba Rede (3 Modos + Foco por Subárvore + Filtro de Linha + Impressão A4 + Arquivados)
+- **Filtros rápidos:** `Ativos`, `Geladeira (Frios)`, `Todos`, `Sem Contato`, `Quer Comprar`, `Venda Realizada`, `Bônus a Pagar`, `Viraram Consultores`, além de **Etiqueta (Tag)** e seletor dinâmico de **Linha / Nível** (`Todas as linhas`, `Linha 1`, `Linha 2`...).
+- **Foco em Subárvore ("Ver linha"):** Qualquer participante com descendentes (`+N na rede`) exibe o botão **`Ver linha`** nos 3 modos (mantendo o clique no card/linha abrindo a edição). Ao focar em uma pessoa, todos os filtros, busca e seletor de linhas passam a operar **relativos àquela pessoa** (exibindo `Linha 1 (N4 geral)` para clareza), com **trilha de navegação (Breadcrumb)** clicável (`Minha Raiz › ...`) e botão **`← Voltar para minha raiz`**.
+- **3 Visualizações:** **Lista** (paginada para alto volume), **Detalhes** (cards completos com progresso de parcelas) e **Árvore Visual** (hierarquia ramificada ilimitada com resumo por nível, contadores `+N na rede` e botões **`Expandir tudo` / `Recolher tudo`**).
+- **Impressão Limpa A4 (`Imprimir`):** Gera folha de trabalho formatada em A4 paisagem (ou Salvar como PDF) contendo **todos os contatos do filtro ativo** (sem corte de paginação e sem menus do painel), com cabeçalho da operação, escopo, filtros aplicados, checkbox `[ ]`, WhatsApp, modalidade/faixa de crédito e coluna **`Anotações`** para trabalho fora do computador (preservando indentação hierárquica no modo Árvore).
 - **Arquivados (Soft Delete):** Modal dedicado para consultar e desarquivar cadastros inativos com segurança.
 
 ### 4.4. Aba Pagamentos
@@ -94,10 +96,10 @@
 
 ### 4.7. Aba Ajustes (5 Sub-abas + Barra Fixa de Salvamento)
 - Navegação limpa em 5 sub-abas com detector automático de alterações pendentes e barra fixa inferior (**Descartar / Salvar ajustes**):
-  1. **Geral & Bônus:** Identidade White-Label (`{OPERACAO}`, `{EMPRESA}`, chavinha de nome no link raiz), Regra Geral de Bonificação Padrão e Visibilidade dos KPIs no Dashboard.
+  1. **Geral & Bônus:** Identidade White-Label (`{OPERACAO}`, `{EMPRESA}`, chavinha de nome no link raiz), Regra Geral de Bonificação Padrão, Visibilidade dos KPIs no Dashboard e seletor colapsável de **Preset White-Label** (`Consórcio & Planejamento` vs `Em Branco`).
   2. **Papéis & Campos:** Nomenclaturas dos níveis e Construtor de Campos Extras (Texto, Checkbox, Seleção).
-  3. **Modalidades & Tags:** 14 modalidades padrão de consórcio/crédito (Ademicon) com ativação por checkbox + criação/remoção personalizada, e gestão de Etiquetas (Tags) globais.
-  4. **Mensagens:** 10 modelos profissionais pré-carregados de copywriting para WhatsApp com variáveis `{NOME}`, `{LINK}`, `{OPERACAO}` e `{EMPRESA}` + criação/edição/remoção ilimitada.
+  3. **Temas & Catálogo:** Gestão de **Temas de Link (`?tema=...`)** ativáveis/editáveis/personalizáveis, 14 modalidades padrão de consórcio/crédito (Ademicon) com ativação por checkbox + criação/remoção personalizada, e gestão de Etiquetas (Tags) globais.
+  4. **Mensagens:** 13 modelos profissionais pré-carregados de copywriting para WhatsApp com variáveis `{NOME}`, `{LINK}`, `{OPERACAO}` e `{EMPRESA}`, toggle `Ativa / Oculta` sem precisar apagar e vínculo opcional de **Tema** por mensagem.
   5. **Backup:** Exportar `.JSON` / `.CSV`, importar `.JSON` validado e alterar senha do consultor (com botão de olho).
 
 ### 4.8. Rodapé do Painel

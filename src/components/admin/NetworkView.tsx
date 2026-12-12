@@ -1,48 +1,38 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import {
-  ArchiveRestore,
-  ChevronLeft,
-  ChevronRight,
-  GitFork,
-  LayoutGrid,
-  List,
-  Users,
-} from 'lucide-react';
-import { Badge, Button, Card, EmptyState } from '@/components/ui/Primitives';
+import { ChevronLeft, ChevronRight, Users } from 'lucide-react';
+import { Button, Card, EmptyState } from '@/components/ui/Primitives';
 import { ArchivedPeopleModal } from '@/components/admin/ArchivedPeopleModal';
 import { NetworkDetailsGrid } from '@/components/admin/NetworkDetailsGrid';
+import { NetworkFocusBar } from '@/components/admin/NetworkFocusBar';
+import { NetworkListTable } from '@/components/admin/NetworkListTable';
+import {
+  NETWORK_FILTER_PILLS,
+  NetworkToolbar,
+  type NetworkFilter,
+  type NetworkViewMode,
+} from '@/components/admin/NetworkToolbar';
 import { NetworkTreePanel } from '@/components/admin/NetworkTreePanel';
 import {
   buildChildrenMap,
+  collectSubtree,
   computeDescendantsCount,
   computeLevelsMap,
   countByLevel,
+  getAncestorTrail,
 } from '@/lib/tree';
-import { formatPhone } from '@/lib/masks';
-import { FUNNEL_STAGE_LABELS } from '@/lib/constants';
+import { printNetworkReport } from '@/lib/networkPrint';
 import type {
   BonusInstallmentRecord,
   PersonRecord,
   SaleRecord,
 } from '@/types/domain';
 
-type NetworkFilter =
-  | 'active'
-  | 'cold'
-  | 'all'
-  | 'no_contact'
-  | 'buyer'
-  | 'sold'
-  | 'bonus_pending'
-  | 'promoted';
-
-type ViewMode = 'list' | 'details' | 'tree';
-
 const PAGE_SIZE = 30;
 
 interface NetworkViewProps {
+  tenantName: string;
   people: PersonRecord[];
   sales: SaleRecord[];
   installments: BonusInstallmentRecord[];
@@ -52,19 +42,9 @@ interface NetworkViewProps {
   onToast: (message: string) => void;
 }
 
-const FILTER_PILLS: Array<{ key: NetworkFilter; label: string }> = [
-  { key: 'active', label: 'Ativos' },
-  { key: 'cold', label: 'Geladeira (Frios)' },
-  { key: 'all', label: 'Todos' },
-  { key: 'no_contact', label: 'Sem Contato' },
-  { key: 'buyer', label: 'Quer Comprar' },
-  { key: 'sold', label: 'Venda Realizada' },
-  { key: 'bonus_pending', label: 'Bônus a Pagar' },
-  { key: 'promoted', label: 'Viraram Consultores' },
-];
-
-/** Network explorer with Active/Cold queue separation, tag filter, pagination, and 3 view modes. */
+/** Network explorer with sub-tree line focus, level filter, clean A4 print, and 3 view modes. */
 export function NetworkView({
+  tenantName,
   people,
   sales,
   installments,
@@ -75,23 +55,48 @@ export function NetworkView({
 }: NetworkViewProps) {
   const [filter, setFilter] = useState<NetworkFilter>('active');
   const [selectedTag, setSelectedTag] = useState('');
-  const [viewMode, setViewMode] = useState<ViewMode>('list');
+  const [selectedLevel, setSelectedLevel] = useState('');
+  const [focusPersonId, setFocusPersonId] = useState<string | null>(null);
+  const [viewMode, setViewMode] = useState<NetworkViewMode>('list');
   const [page, setPage] = useState(1);
   const [archivedOpen, setArchivedOpen] = useState(false);
 
-  const levelsMap = useMemo(() => computeLevelsMap(people), [people]);
+  const globalLevelsMap = useMemo(() => computeLevelsMap(people), [people]);
   const descendantsMap = useMemo(() => computeDescendantsCount(people), [people]);
   const childrenMap = useMemo(() => buildChildrenMap(people), [people]);
   const personById = useMemo(() => new Map(people.map((p) => [p.id, p])), [people]);
-  const levelSummary = useMemo(() => countByLevel(people, levelsMap), [people, levelsMap]);
+
+  const focusPerson = useMemo(() => {
+    if (!focusPersonId) return null;
+    const found = personById.get(focusPersonId) ?? null;
+    return found && !found.is_root ? found : null;
+  }, [focusPersonId, personById]);
+
+  const { scopePeople, relativeLevelsMap } = useMemo(() => {
+    if (!focusPerson) {
+      return { scopePeople: people, relativeLevelsMap: globalLevelsMap };
+    }
+    const { subtreePeople, relativeLevelsMap: relMap } = collectSubtree(people, focusPerson.id);
+    return { scopePeople: subtreePeople, relativeLevelsMap: relMap };
+  }, [focusPerson, people, globalLevelsMap]);
+
+  const levelSummary = useMemo(
+    () => countByLevel(scopePeople, relativeLevelsMap),
+    [scopePeople, relativeLevelsMap],
+  );
+  const focusGlobalLevel = focusPerson ? globalLevelsMap.get(focusPerson.id) ?? 0 : 0;
+  const focusTrail = useMemo(
+    () => (focusPerson ? getAncestorTrail(personById, focusPerson.id) : []),
+    [focusPerson, personById],
+  );
 
   const availableTags = useMemo(() => {
     const set = new Set<string>();
-    for (const p of people) {
+    for (const p of scopePeople) {
       for (const tag of p.tags ?? []) set.add(tag);
     }
     return Array.from(set).sort((a, b) => a.localeCompare(b));
-  }, [people]);
+  }, [scopePeople]);
 
   const salesByBuyer = useMemo(() => {
     const map = new Map<string, SaleRecord[]>();
@@ -128,9 +133,16 @@ export function NetworkView({
   const filteredPeople = useMemo(() => {
     const q = searchQuery.trim().toLowerCase();
     const digitsQ = q.replace(/\D/g, '');
+    const targetLevel = selectedLevel ? Number(selectedLevel) : null;
 
-    return people.filter((person) => {
-      if (person.is_root && filter !== 'all' && filter !== 'active') return false;
+    return scopePeople.filter((person) => {
+      const isScopeRoot = focusPerson ? person.id === focusPerson.id : person.is_root;
+      if (isScopeRoot && filter !== 'all' && filter !== 'active' && targetLevel === null) {
+        return false;
+      }
+      if (targetLevel !== null && (relativeLevelsMap.get(person.id) ?? 0) !== targetLevel) {
+        return false;
+      }
       if (selectedTag && !(person.tags ?? []).includes(selectedTag)) return false;
 
       if (q) {
@@ -143,7 +155,6 @@ export function NetworkView({
           digitsQ.length >= 2 &&
           (person.phone.includes(digitsQ) || (person.cpf ?? '').includes(digitsQ));
         if (!hitText && !hitDigits) return false;
-        // Global search always surfaces cold/archived-stage contacts even when filter is "Ativos"
         if (filter === 'active') return true;
       }
 
@@ -158,98 +169,104 @@ export function NetworkView({
       if (filter === 'promoted') return person.is_promoted_consultant;
       return true;
     });
-  }, [people, searchQuery, filter, selectedTag, salesByBuyer, pendingBeneficiaryIds]);
+  }, [
+    scopePeople,
+    focusPerson,
+    searchQuery,
+    filter,
+    selectedTag,
+    selectedLevel,
+    relativeLevelsMap,
+    salesByBuyer,
+    pendingBeneficiaryIds,
+  ]);
 
   useEffect(() => {
     setPage(1);
-  }, [filter, selectedTag, searchQuery, viewMode]);
+  }, [filter, selectedTag, selectedLevel, focusPersonId, searchQuery, viewMode]);
+
+  function handleSelectFocus(nextPersonId: string | null) {
+    setFocusPersonId(nextPersonId);
+    setSelectedLevel('');
+    setSelectedTag('');
+    setPage(1);
+  }
+
+  function handlePrint() {
+    const activePillLabel = NETWORK_FILTER_PILLS.find((p) => p.key === filter)?.label ?? 'Todos';
+    const parts = [activePillLabel];
+    if (selectedLevel) {
+      parts.push(
+        focusPerson
+          ? `Linha ${selectedLevel} (N${focusGlobalLevel + Number(selectedLevel)} geral)`
+          : `Linha ${selectedLevel}`,
+      );
+    }
+    if (selectedTag) parts.push(`Tag #${selectedTag}`);
+    if (searchQuery.trim()) parts.push(`Busca: "${searchQuery.trim()}"`);
+
+    printNetworkReport({
+      tenantName,
+      viewMode,
+      focusPerson,
+      filterSummary: parts.join(' · '),
+      filteredPeople,
+      rootNodes,
+      childrenMap,
+      personById,
+      relativeLevelsMap,
+      globalLevelsMap,
+      descendantsMap,
+      salesByBuyer,
+      matchedIds,
+    });
+  }
 
   const totalPages = Math.max(1, Math.ceil(filteredPeople.length / PAGE_SIZE));
   const safePage = Math.min(page, totalPages);
   const startIdx = (safePage - 1) * PAGE_SIZE;
   const paginatedPeople = filteredPeople.slice(startIdx, startIdx + PAGE_SIZE);
-
   const matchedIds = useMemo(() => new Set(filteredPeople.map((p) => p.id)), [filteredPeople]);
-  const rootNodes = people.filter((p) => p.is_root || !p.parent_id);
+  const rootNodes = focusPerson
+    ? [focusPerson]
+    : people.filter((p) => p.is_root || !p.parent_id);
   const coldCount = useMemo(
-    () => people.filter((p) => !p.is_root && p.funnel_stage === 'cold').length,
-    [people],
+    () =>
+      scopePeople.filter(
+        (p) => (focusPerson ? p.id !== focusPerson.id : !p.is_root) && p.funnel_stage === 'cold',
+      ).length,
+    [scopePeople, focusPerson],
   );
 
   return (
     <div className="space-y-4">
-      <Card className="p-4 flex flex-col gap-3">
-        <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-3">
-          <div className="flex flex-wrap gap-2" role="group" aria-label="Filtros rápidos da rede">
-            {FILTER_PILLS.map((pill) => (
-              <button
-                key={pill.key}
-                type="button"
-                onClick={() => setFilter(pill.key)}
-                className={`min-h-[44px] rounded-[var(--radius-full)] px-3.5 text-xs font-medium border cursor-pointer ${
-                  filter === pill.key
-                    ? 'bg-[var(--color-primary)] text-[var(--color-text-inverse)] border-transparent'
-                    : 'bg-[var(--color-surface-elevated)] text-[var(--color-text)] border-[var(--color-border)]'
-                }`}
-              >
-                {pill.label}
-                {pill.key === 'cold' && coldCount > 0 ? ` (${coldCount})` : ''}
-              </button>
-            ))}
-          </div>
+      {focusPerson && (
+        <NetworkFocusBar
+          focusPerson={focusPerson}
+          focusGlobalLevel={focusGlobalLevel}
+          descendantsCount={descendantsMap.get(focusPerson.id) ?? 0}
+          trail={focusTrail}
+          onSelectPerson={handleSelectFocus}
+        />
+      )}
 
-          <div className="flex flex-wrap items-center gap-2 shrink-0">
-            {availableTags.length > 0 && (
-              <select
-                aria-label="Filtrar por etiqueta"
-                value={selectedTag}
-                onChange={(e) => setSelectedTag(e.target.value)}
-                className="min-h-[44px] rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs"
-              >
-                <option value="">Todas as tags</option>
-                {availableTags.map((tag) => (
-                  <option key={tag} value={tag}>
-                    Tag: {tag}
-                  </option>
-                ))}
-              </select>
-            )}
-
-            <button
-              type="button"
-              onClick={() => setArchivedOpen(true)}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 text-xs font-medium text-[var(--color-text-muted)] hover:bg-[var(--color-surface-elevated)] cursor-pointer"
-            >
-              <ArchiveRestore className="h-4 w-4" />
-              Arquivados
-            </button>
-
-            <div className="flex gap-1.5" role="group" aria-label="Modo de visualização">
-              {(
-                [
-                  ['list', 'Lista', List],
-                  ['details', 'Detalhes', LayoutGrid],
-                  ['tree', 'Árvore', GitFork],
-                ] as const
-              ).map(([mode, label, Icon]) => (
-                <button
-                  key={mode}
-                  type="button"
-                  onClick={() => setViewMode(mode)}
-                  className={`inline-flex min-h-[44px] items-center gap-1.5 rounded-[var(--radius-md)] px-3 text-xs font-medium border cursor-pointer ${
-                    viewMode === mode
-                      ? 'bg-[var(--color-secondary)] text-[var(--color-text-inverse)] border-transparent'
-                      : 'bg-[var(--color-surface)] text-[var(--color-text)] border-[var(--color-border)]'
-                  }`}
-                >
-                  <Icon className="h-4 w-4" />
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-        </div>
-      </Card>
+      <NetworkToolbar
+        filter={filter}
+        coldCount={coldCount}
+        selectedLevel={selectedLevel}
+        selectedTag={selectedTag}
+        viewMode={viewMode}
+        isFocused={Boolean(focusPerson)}
+        focusGlobalLevel={focusGlobalLevel}
+        levelSummary={levelSummary}
+        availableTags={availableTags}
+        onFilterChange={setFilter}
+        onLevelChange={setSelectedLevel}
+        onTagChange={setSelectedTag}
+        onViewModeChange={setViewMode}
+        onPrint={handlePrint}
+        onOpenArchived={() => setArchivedOpen(true)}
+      />
 
       {filteredPeople.length === 0 && viewMode !== 'tree' ? (
         <EmptyState
@@ -258,91 +275,47 @@ export function NetworkView({
           description="Ajuste os filtros ou a busca acima, ou clique em + Novo Cadastro."
         />
       ) : viewMode === 'list' ? (
-        <Card className="overflow-x-auto">
-          <table className="w-full text-left text-sm border-collapse">
-            <thead>
-              <tr className="border-b border-[var(--color-border)] text-xs text-[var(--color-text-muted)]">
-                <th className="px-4 py-3 font-medium">Nível / Papel</th>
-                <th className="px-4 py-3 font-medium">Nome</th>
-                <th className="px-4 py-3 font-medium">WhatsApp</th>
-                <th className="px-4 py-3 font-medium">Rede</th>
-                <th className="px-4 py-3 font-medium">Status &amp; Tags</th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-[var(--color-border)]">
-              {paginatedPeople.map((person) => {
-                const personSales = salesByBuyer.get(person.id) ?? [];
-                return (
-                  <tr
-                    key={person.id}
-                    onClick={() => onOpenPerson(person)}
-                    className="hover:bg-[var(--color-surface-elevated)] cursor-pointer"
-                  >
-                    <td className="px-4 py-3 whitespace-nowrap">
-                      <div className="flex items-center gap-1.5">
-                        <Badge tone="neutral">N{levelsMap.get(person.id) ?? 0}</Badge>
-                        <span className="text-xs text-[var(--color-text-muted)]">
-                          {person.role_name}
-                        </span>
-                      </div>
-                    </td>
-                    <td className="px-4 py-3">
-                      <p className="font-medium text-[var(--color-text)]">{person.full_name}</p>
-                      <p className="text-xs font-mono text-[var(--color-text-muted)]">
-                        {person.referral_code}
-                        {person.loss_reason ? ` · ${person.loss_reason}` : ''}
-                      </p>
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap text-xs">
-                      {person.is_root ? 'Raiz' : formatPhone(person.phone)}
-                    </td>
-                    <td className="px-4 py-3 whitespace-nowrap">
-                      <Badge tone="neutral">+{descendantsMap.get(person.id) ?? 0}</Badge>
-                    </td>
-                    <td className="px-4 py-3">
-                      <div className="flex flex-wrap gap-1">
-                        {person.intent === 'buyer' && <Badge tone="primary">Quer Comprar</Badge>}
-                        {personSales.length > 0 && (
-                          <Badge tone="success">{personSales.length} venda(s)</Badge>
-                        )}
-                        {person.is_promoted_consultant && !person.is_root && (
-                          <Badge tone="primary">Consultor</Badge>
-                        )}
-                        <Badge tone={person.funnel_stage === 'cold' ? 'warning' : 'neutral'}>
-                          {FUNNEL_STAGE_LABELS[person.funnel_stage]}
-                        </Badge>
-                        {(person.tags ?? []).slice(0, 2).map((tag) => (
-                          <Badge key={tag} tone="neutral">
-                            #{tag}
-                          </Badge>
-                        ))}
-                      </div>
-                    </td>
-                  </tr>
-                );
-              })}
-            </tbody>
-          </table>
-        </Card>
+        <NetworkListTable
+          people={paginatedPeople}
+          isFocused={Boolean(focusPerson)}
+          focusPersonId={focusPerson?.id ?? null}
+          relativeLevelsMap={relativeLevelsMap}
+          globalLevelsMap={globalLevelsMap}
+          descendantsMap={descendantsMap}
+          salesByBuyer={salesByBuyer}
+          onOpenPerson={onOpenPerson}
+          onFocusLine={(p) => handleSelectFocus(p.id)}
+        />
       ) : viewMode === 'details' ? (
         <NetworkDetailsGrid
           people={paginatedPeople}
-          levelsMap={levelsMap}
+          isFocused={Boolean(focusPerson)}
+          focusPersonId={focusPerson?.id ?? null}
+          relativeLevelsMap={relativeLevelsMap}
+          globalLevelsMap={globalLevelsMap}
+          descendantsMap={descendantsMap}
           personById={personById}
           salesByBuyer={salesByBuyer}
           installmentsBySale={installmentsBySale}
           onOpenPerson={onOpenPerson}
+          onFocusLine={(p) => handleSelectFocus(p.id)}
         />
       ) : (
         <NetworkTreePanel
           rootNodes={rootNodes}
+          scopePeople={scopePeople}
+          isFocused={Boolean(focusPerson)}
+          focusPersonId={focusPerson?.id ?? null}
+          focusGlobalLevel={focusGlobalLevel}
           childrenMap={childrenMap}
-          levelsMap={levelsMap}
+          relativeLevelsMap={relativeLevelsMap}
+          globalLevelsMap={globalLevelsMap}
           descendantsMap={descendantsMap}
           levelSummary={levelSummary}
           salesByBuyer={salesByBuyer}
           matchedIds={matchedIds}
           onOpenPerson={onOpenPerson}
+          onFocusLine={(p) => handleSelectFocus(p.id)}
         />
       )}
 
@@ -370,6 +343,7 @@ export function NetworkView({
           </div>
         </Card>
       )}
+
       <ArchivedPeopleModal
         open={archivedOpen}
         onClose={() => setArchivedOpen(false)}
