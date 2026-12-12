@@ -2,15 +2,64 @@ import { NextRequest } from 'next/server';
 import { createSupabaseAdminClient } from '@/lib/supabase/server';
 import { apiError, apiOk } from '@/lib/server/api';
 import { checkRateLimit, getClientIp, verifyPin } from '@/lib/server/security';
-import { publicPortalSchema } from '@/lib/validators';
+import { publicPortalProfileUpdateSchema, publicPortalSchema } from '@/lib/validators';
 import { DEFAULT_TENANT_SETTINGS } from '@/lib/constants';
 import { computeDescendantsCount, extractFirstName } from '@/lib/tree';
 import { roundMoney } from '@/lib/bonus';
-import type { PersonRecord, ReferrerPortalSummary, TenantSettings } from '@/types/domain';
+import { onlyDigits } from '@/lib/masks';
+import type {
+  PersonAddress,
+  PersonRecord,
+  ReferrerPortalSummary,
+  ReferrerProfileData,
+  TenantSettings,
+} from '@/types/domain';
+
+interface PortalMatchedPerson {
+  id: string;
+  tenant_id: string;
+  referral_code: string;
+  full_name: string;
+  phone: string;
+  email: string | null;
+  cpf: string | null;
+  pix_key: string | null;
+  address: PersonAddress | null;
+  pin_hash: string | null;
+}
+
+async function authenticateReferrer(
+  phone: string,
+  pin: string,
+  ref?: string,
+): Promise<PortalMatchedPerson | null> {
+  const admin = createSupabaseAdminClient();
+  let query = admin
+    .from('people')
+    .select('id, tenant_id, referral_code, full_name, phone, email, cpf, pix_key, address, pin_hash')
+    .eq('phone', phone)
+    .is('deleted_at', null);
+
+  if (ref) {
+    const { data: refNode } = await admin
+      .from('people')
+      .select('tenant_id')
+      .eq('referral_code', ref.toUpperCase())
+      .is('deleted_at', null)
+      .maybeSingle();
+    if (refNode) {
+      query = query.eq('tenant_id', refNode.tenant_id);
+    }
+  }
+
+  const { data: candidates } = await query.limit(5);
+  const matched = (candidates ?? []).find((row) => verifyPin(pin, row.pin_hash));
+  return (matched as PortalMatchedPerson | undefined) ?? null;
+}
 
 /**
  * POST /api/v1/public/portal
- * Authenticates a referrer using WhatsApp + 4-digit PIN and returns their safe summary.
+ * Authenticates a referrer using WhatsApp + 4-digit PIN and returns their safe summary & profile.
  */
 export async function POST(request: NextRequest) {
   const ip = getClientIp(request);
@@ -33,32 +82,12 @@ export async function POST(request: NextRequest) {
 
   const { phone, pin, ref } = parsed.data;
   try {
-    const admin = createSupabaseAdminClient();
-    let query = admin
-      .from('people')
-      .select('id, tenant_id, referral_code, full_name, pix_key, pin_hash')
-      .eq('phone', phone)
-      .is('deleted_at', null);
-
-    if (ref) {
-      const { data: refNode } = await admin
-        .from('people')
-        .select('tenant_id')
-        .eq('referral_code', ref.toUpperCase())
-        .is('deleted_at', null)
-        .maybeSingle();
-      if (refNode) {
-        query = query.eq('tenant_id', refNode.tenant_id);
-      }
-    }
-
-    const { data: candidates } = await query.limit(5);
-    const matched = (candidates ?? []).find((row) => verifyPin(pin, row.pin_hash));
-
+    const matched = await authenticateReferrer(phone, pin, ref);
     if (!matched) {
       return apiError('WhatsApp ou PIN de 4 dígitos incorreto.', 401);
     }
 
+    const admin = createSupabaseAdminClient();
     const [{ data: tenant }, { data: networkRows }, { data: installments }] = await Promise.all([
       admin
         .from('tenants')
@@ -101,6 +130,15 @@ export async function POST(request: NextRequest) {
     }
 
     const settings = (tenant?.settings as TenantSettings | null) ?? DEFAULT_TENANT_SETTINGS;
+    const profile: ReferrerProfileData = {
+      fullName: matched.full_name,
+      phone: matched.phone,
+      email: matched.email ?? '',
+      cpf: matched.cpf ?? '',
+      pixKey: matched.pix_key ?? '',
+      address: matched.address ?? {},
+    };
+
     const summary: ReferrerPortalSummary = {
       tenantName: tenant?.name ?? 'Indike',
       companyName: settings.companyName ?? '',
@@ -114,10 +152,85 @@ export async function POST(request: NextRequest) {
       pendingInstallmentsCount,
       paidInstallmentsCount,
       whatsappTemplates: settings.whatsappTemplates ?? DEFAULT_TENANT_SETTINGS.whatsappTemplates,
+      profile,
     };
 
     return apiOk(summary, 'Acesso liberado.');
   } catch {
     return apiError('Erro ao consultar área do indicador.', 500);
+  }
+}
+
+/**
+ * PATCH /api/v1/public/portal
+ * Allows an authenticated referrer (WhatsApp + 4-digit PIN) to complete/update their own profile.
+ */
+export async function PATCH(request: NextRequest) {
+  const ip = getClientIp(request);
+  const limit = checkRateLimit(`pub-portal-patch:${ip}`, 15, 60_000);
+  if (!limit.allowed) {
+    return apiError('Muitas tentativas. Aguarde 1 minuto e tente novamente.', 429);
+  }
+
+  let body: unknown;
+  try {
+    body = await request.json();
+  } catch {
+    return apiError('Corpo da requisição inválido.', 400);
+  }
+
+  const parsed = publicPortalProfileUpdateSchema.safeParse(body);
+  if (!parsed.success) {
+    return apiError(parsed.error.issues[0]?.message || 'Dados inválidos.', 422);
+  }
+
+  const { phone, pin, ref, full_name, email, cpf, pix_key, address } = parsed.data;
+  try {
+    const matched = await authenticateReferrer(phone, pin, ref);
+    if (!matched) {
+      return apiError('Sessão inválida. Entre novamente com seu WhatsApp e PIN.', 401);
+    }
+
+    const cleanCpf = cpf ? onlyDigits(cpf) : null;
+    const cleanEmail = email?.trim() ? email.trim() : null;
+    const cleanPix = pix_key?.trim() ? pix_key.trim() : null;
+    const cleanAddress: PersonAddress = address ?? {};
+
+    const admin = createSupabaseAdminClient();
+    const { error: updateError } = await admin
+      .from('people')
+      .update({
+        full_name: full_name.trim(),
+        email: cleanEmail,
+        cpf: cleanCpf,
+        pix_key: cleanPix,
+        address: cleanAddress,
+      })
+      .eq('id', matched.id)
+      .eq('tenant_id', matched.tenant_id);
+
+    if (updateError) {
+      return apiError('Não foi possível atualizar seus dados cadastrais.', 500);
+    }
+
+    const updatedProfile: ReferrerProfileData = {
+      fullName: full_name.trim(),
+      phone: matched.phone,
+      email: cleanEmail ?? '',
+      cpf: cleanCpf ?? '',
+      pixKey: cleanPix ?? '',
+      address: cleanAddress,
+    };
+
+    return apiOk(
+      {
+        firstName: extractFirstName(full_name.trim()),
+        hasPixKey: Boolean(cleanPix),
+        profile: updatedProfile,
+      },
+      'Dados cadastrais atualizados com sucesso.',
+    );
+  } catch {
+    return apiError('Erro ao salvar seus dados cadastrais.', 500);
   }
 }

@@ -231,12 +231,14 @@ export function PublicCaptureView({ referrer }: PublicCaptureViewProps) {
                   required
                 />
 
-                <InputField
-                  label="Chave Pix (opcional — pode informar depois)"
-                  placeholder="CPF, e-mail, telefone ou chave aleatória"
-                  value={pixKey}
-                  onChange={(e) => setPixKey(e.target.value)}
-                />
+                {intent === 'referrer' && (
+                  <InputField
+                    label="Chave Pix (opcional — pode informar depois no seu portal)"
+                    placeholder="CPF, e-mail, telefone ou chave aleatória"
+                    value={pixKey}
+                    onChange={(e) => setPixKey(e.target.value)}
+                  />
+                )}
 
                 {intent === 'buyer' && (
                   <div className="space-y-4 rounded-[var(--radius-md)] bg-[var(--color-surface-elevated)] p-4">

@@ -13,10 +13,10 @@ src/
   app/                  → Pages (`/`, `/portal`, `/login`, `/redefinir-senha`, `/dashboard`, `/admin`, `/privacidade`, `/termos`, `/cookies`, `/faq`) & `/api/v1` REST routes
   components/legal/     → `LegalPageLayout.tsx`, `FaqAccordion.tsx` (LGPD legal pages & FAQ)
   components/ui/        → `Primitives.tsx`, `PasswordField.tsx`, `BrandLogo.tsx`, `HelpGuideModal.tsx`, `Modal.tsx`, `ThemeProvider.tsx`, `ShareLinkPanel.tsx`
-  components/public/    → `PublicCaptureView.tsx` (`?ref=CODE`), `PublicIntentCards.tsx`, `PublicCaptureSuccess.tsx`, `PublicInfoModals.tsx`, `ReferrerPortalView.tsx` (PIN 4 dígitos), `HowItWorksTrigger.tsx`
+  components/public/    → `PublicCaptureView.tsx` (`?ref=CODE`), `PublicIntentCards.tsx`, `PublicCaptureSuccess.tsx`, `PublicInfoModals.tsx`, `ReferrerPortalView.tsx`, `ReferrerProfileSection.tsx`, `HowItWorksTrigger.tsx`
   components/admin/     → `AdminShell.tsx`, `AdminTopbar.tsx`, `AdminFooter.tsx`, `DashboardOverview.tsx`, `DashboardDrilldownModals.tsx`,
                           `ProspectingQueueSection.tsx`, `NetworkView.tsx`, `NetworkDetailsGrid.tsx`, `NetworkTreePanel.tsx`,
-                          `ArchivedPeopleModal.tsx`, `PayoutsView.tsx`, `PersonModal.tsx`, `PersonIdentityFields.tsx`,
+                          `ArchivedPeopleModal.tsx`, `PayoutsView.tsx`, `PersonModal.tsx`, `PersonMissingDataBar.tsx`, `PersonIdentityFields.tsx`,
                           `ParentOriginPicker.tsx`, `PersonFunnelSection.tsx`, `PersonAddressFields.tsx`, `PersonSalesTab.tsx`,
                           `SettingsView.tsx`, `SettingsStructureSection.tsx`, `SettingsWhatsappSection.tsx`, `SettingsObjectivesSection.tsx`, `SettingsBackupSection.tsx`, `SubscriptionBanner.tsx`,
                           `SuperAdminView.tsx`, `SuperAdminEditModal.tsx`, `TodayAlertsBar.tsx`,
@@ -41,7 +41,7 @@ GET  /api/v1/admin/tenants   → Super Admin list tenants with usage metrics
 PATCH /api/v1/admin/tenants/[id] → Super Admin +1 year / +7d trial / suspend / custom notes
 GET  /api/v1/public/referrer → Safe public metadata for `?ref=CODE`
 POST /api/v1/public/register → Public lead/referrer capture with deduplication & 4-digit PIN
-POST /api/v1/public/portal   → Referrer PIN auth & anonymized network/bonus summary
+POST/PATCH /api/v1/public/portal → Referrer PIN auth, anonymized summary & self-service profile update
 GET/PATCH /api/v1/tenant     → Consultant tenant auto-provisioning & White-Label settings
 GET/POST /api/v1/people      → List & create participants
 POST /api/v1/people/batch-contact → Mark campaign batch as contacted (anti-spam cooldown)

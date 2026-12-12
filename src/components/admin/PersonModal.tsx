@@ -9,6 +9,7 @@ import { PersonSalesTab } from '@/components/admin/PersonSalesTab';
 import { PersonAddressFields } from '@/components/admin/PersonAddressFields';
 import { PersonFunnelSection } from '@/components/admin/PersonFunnelSection';
 import { PersonIdentityFields } from '@/components/admin/PersonIdentityFields';
+import { PersonMissingDataBar } from '@/components/admin/PersonMissingDataBar';
 import { resolveActiveObjectives, SUGGESTED_TAGS } from '@/lib/constants';
 import {
   formatCpf,
@@ -302,6 +303,10 @@ export function PersonModal({
                 Marcar ciente
               </Button>
             </Card>
+          )}
+
+          {person && !person.is_root && (
+            <PersonMissingDataBar person={person} onToast={onToast} />
           )}
 
           <PersonIdentityFields

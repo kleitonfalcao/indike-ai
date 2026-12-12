@@ -218,6 +218,15 @@ export interface PublicReferrerInfo {
   whatsappTemplates: WhatsappTemplate[];
 }
 
+export interface ReferrerProfileData {
+  fullName: string;
+  phone: string;
+  email: string;
+  cpf: string;
+  pixKey: string;
+  address: PersonAddress;
+}
+
 export interface ReferrerPortalSummary {
   tenantName: string;
   companyName?: string;
@@ -231,4 +240,5 @@ export interface ReferrerPortalSummary {
   pendingInstallmentsCount: number;
   paidInstallmentsCount: number;
   whatsappTemplates: WhatsappTemplate[];
+  profile: ReferrerProfileData;
 }

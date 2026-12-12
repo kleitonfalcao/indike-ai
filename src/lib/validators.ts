@@ -71,6 +71,20 @@ export const publicPortalSchema = z.object({
   ref: z.string().trim().max(32).optional(),
 });
 
+export const publicPortalProfileUpdateSchema = z.object({
+  phone: phoneSchema,
+  pin: z
+    .string()
+    .trim()
+    .refine((val) => isValidPin(val), 'Informe o PIN de 4 números.'),
+  ref: z.string().trim().max(32).optional(),
+  full_name: z.string().trim().min(3, 'Informe seu nome completo.').max(120),
+  email: optionalEmail,
+  cpf: optionalCpf,
+  pix_key: z.string().trim().max(140).nullable().optional(),
+  address: addressSchema.optional(),
+});
+
 export const personCreateSchema = z.object({
   parent_id: z.string().uuid().nullable().optional(),
   full_name: z.string().trim().min(2, 'Nome obrigatório.').max(120),

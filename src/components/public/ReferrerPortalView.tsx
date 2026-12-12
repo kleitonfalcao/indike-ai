@@ -7,6 +7,7 @@ import { Badge, Button, Card, InputField } from '@/components/ui/Primitives';
 import { PasswordField } from '@/components/ui/PasswordField';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 import { ShareLinkPanel } from '@/components/ui/ShareLinkPanel';
+import { ReferrerProfileSection } from '@/components/public/ReferrerProfileSection';
 import { useTheme } from '@/components/ui/ThemeProvider';
 import {
   formatCurrency,
@@ -154,6 +155,26 @@ export function ReferrerPortalView({ initialRef }: ReferrerPortalViewProps) {
               tenantName={summary.tenantName}
               companyName={summary.companyName}
               templates={summary.whatsappTemplates}
+            />
+
+            <ReferrerProfileSection
+              authPhone={phone}
+              authPin={pin}
+              initialRef={initialRef}
+              profile={summary.profile}
+              pendingBonusTotal={summary.pendingBonusTotal}
+              onUpdated={(updated) =>
+                setSummary((prev) =>
+                  prev
+                    ? {
+                        ...prev,
+                        firstName: updated.firstName,
+                        hasPixKey: updated.hasPixKey,
+                        profile: updated.profile,
+                      }
+                    : prev,
+                )
+              }
             />
           </section>
         ) : (
