@@ -1,7 +1,14 @@
 import { NextRequest } from 'next/server';
 import { createSupabaseAdminClient } from '@/lib/supabase/server';
 import { apiError, apiOk } from '@/lib/server/api';
-import { checkRateLimit, getClientIp, verifyPin } from '@/lib/server/security';
+import {
+  checkRateLimit,
+  clearAuthFailures,
+  getClientIp,
+  isLockedOut,
+  recordAuthFailure,
+  verifyPin,
+} from '@/lib/server/security';
 import { publicPortalProfileUpdateSchema, publicPortalSchema } from '@/lib/validators';
 import { DEFAULT_TENANT_SETTINGS } from '@/lib/constants';
 import { computeDescendantsCount, extractFirstName } from '@/lib/tree';
@@ -81,11 +88,22 @@ export async function POST(request: NextRequest) {
   }
 
   const { phone, pin, ref } = parsed.data;
+  const failKey = `pub-portal-pin-fail:${phone}`;
+  const lockStatus = isLockedOut(failKey, 5);
+  if (lockStatus.locked) {
+    return apiError(
+      'Muitas tentativas incorretas de PIN para este WhatsApp. Aguarde 15 minutos ou peça ao consultor para redefinir seu PIN.',
+      429,
+    );
+  }
+
   try {
     const matched = await authenticateReferrer(phone, pin, ref);
     if (!matched) {
+      recordAuthFailure(failKey, 15 * 60_000);
       return apiError('WhatsApp ou PIN de 4 dígitos incorreto.', 401);
     }
+    clearAuthFailures(failKey);
 
     const admin = createSupabaseAdminClient();
     const [{ data: tenant }, { data: networkRows }, { data: installments }] = await Promise.all([
@@ -185,11 +203,21 @@ export async function PATCH(request: NextRequest) {
   }
 
   const { phone, pin, ref, full_name, email, cpf, pix_key, address } = parsed.data;
+  const failKey = `pub-portal-pin-fail:${phone}`;
+  if (isLockedOut(failKey, 5).locked) {
+    return apiError(
+      'Acesso temporariamente bloqueado por excesso de tentativas incorretas. Aguarde 15 minutos.',
+      429,
+    );
+  }
+
   try {
     const matched = await authenticateReferrer(phone, pin, ref);
     if (!matched) {
+      recordAuthFailure(failKey, 15 * 60_000);
       return apiError('Sessão inválida. Entre novamente com seu WhatsApp e PIN.', 401);
     }
+    clearAuthFailures(failKey);
 
     const cleanCpf = cpf ? onlyDigits(cpf) : null;
     const cleanEmail = email?.trim() ? email.trim() : null;

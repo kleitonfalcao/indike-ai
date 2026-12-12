@@ -36,7 +36,7 @@ export function ShareLinkPanel({
   const [origin, setOrigin] = useState('');
   const [copiedId, setCopiedId] = useState<string | null>(null);
   const [showQr, setShowQr] = useState(!compact);
-  const [qrSvg, setQrSvg] = useState('');
+  const [qrDataUrl, setQrDataUrl] = useState('');
   const [showAllTemplates, setShowAllTemplates] = useState(false);
 
   const visibleTemplates = showAllTemplates
@@ -56,12 +56,12 @@ export function ShareLinkPanel({
   useEffect(() => {
     if (!showQr || !referralUrl) return;
     let active = true;
-    QRCode.toString(referralUrl, { type: 'svg', margin: 1, width: 168 })
-      .then((svg) => {
-        if (active) setQrSvg(svg);
+    QRCode.toDataURL(referralUrl, { margin: 1, width: 168 })
+      .then((url) => {
+        if (active) setQrDataUrl(url);
       })
       .catch(() => {
-        if (active) setQrSvg('');
+        if (active) setQrDataUrl('');
       });
     return () => {
       active = false;
@@ -102,12 +102,15 @@ export function ShareLinkPanel({
           </div>
         </div>
 
-        {showQr && qrSvg && (
+        {showQr && qrDataUrl && (
           <div className="flex flex-col sm:flex-row items-center gap-4 border-t border-[var(--color-border)] pt-3">
-            <div
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img
+              src={qrDataUrl}
+              width={168}
+              height={168}
+              alt="QR Code do link de indicação"
               className="rounded-[var(--radius-md)] bg-white p-2 border border-[var(--color-border)]"
-              aria-label="QR Code do link de indicação"
-              dangerouslySetInnerHTML={{ __html: qrSvg }}
             />
             <p className="text-sm text-[var(--color-text-muted)]">
               Mostre este QR Code presencialmente para que conhecidos acessem seu convite na hora.

@@ -8,12 +8,19 @@ import {
   SALES_COLUMNS,
 } from '@/lib/server/api';
 import { computeLevelsMap } from '@/lib/tree';
-import { formatCpf, formatDateTimeBr, formatPhone } from '@/lib/masks';
+import { formatCpf, formatDateTimeBr, formatPhone, onlyDigits } from '@/lib/masks';
+import { tenantUpdateSchema } from '@/lib/validators';
+import { generateReferralCode } from '@/lib/server/security';
 import type { PersonRecord } from '@/types/domain';
 
+const MAX_BACKUP_BYTES = 2 * 1024 * 1024;
+const MAX_IMPORT_PEOPLE = 2000;
+
 function csvEscape(value: string | number | null | undefined): string {
-  const str = String(value ?? '');
-  return `"${str.replace(/"/g, '""')}"`;
+  const raw = String(value ?? '');
+  // Neutralize CSV formula injection (Excel/Sheets cells starting with =, +, -, @, tab, CR)
+  const safe = /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw;
+  return `"${safe.replace(/"/g, '""')}"`;
 }
 
 /** GET /api/v1/backup?format=json|csv — exports complete tenant backup or CSV spreadsheet. */
@@ -111,9 +118,25 @@ export async function POST(request: NextRequest) {
   const auth = await requireAuthenticatedTenant();
   if (!auth.ok) return auth.response;
 
+  const contentLength = Number(request.headers.get('content-length') ?? 0);
+  if (contentLength > MAX_BACKUP_BYTES) {
+    return apiError('Arquivo de backup excede o limite máximo permitido de 2 MB.', 413);
+  }
+
+  let rawText: string;
+  try {
+    rawText = await request.text();
+  } catch {
+    return apiError('Não foi possível ler o arquivo enviado.', 400);
+  }
+
+  if (Buffer.byteLength(rawText, 'utf8') > MAX_BACKUP_BYTES) {
+    return apiError('Arquivo de backup excede o limite máximo permitido de 2 MB.', 413);
+  }
+
   let payload: { tenant?: { name?: string; settings?: unknown }; people?: PersonRecord[] };
   try {
-    payload = await request.json();
+    payload = JSON.parse(rawText);
   } catch {
     return apiError('Arquivo JSON inválido.', 400);
   }
@@ -122,21 +145,35 @@ export async function POST(request: NextRequest) {
     return apiError('Estrutura de backup inválida (lista de pessoas ausente).', 422);
   }
 
+  if (payload.people.length > MAX_IMPORT_PEOPLE) {
+    return apiError(`Limite máximo de ${MAX_IMPORT_PEOPLE} contatos por importação.`, 422);
+  }
+
   if (payload.tenant?.name || payload.tenant?.settings) {
-    const tenantPatch: Record<string, unknown> = {};
-    if (payload.tenant.name) tenantPatch.name = payload.tenant.name;
-    if (payload.tenant.settings) tenantPatch.settings = payload.tenant.settings;
-    await auth.ctx.supabase
-      .from('tenants')
-      .update(tenantPatch)
-      .eq('id', auth.ctx.tenant.id);
+    const validatedTenant = tenantUpdateSchema.safeParse({
+      name: payload.tenant.name,
+      settings: payload.tenant.settings,
+    });
+    if (validatedTenant.success) {
+      const tenantPatch: Record<string, unknown> = {};
+      if (validatedTenant.data.name) tenantPatch.name = validatedTenant.data.name;
+      if (validatedTenant.data.settings) tenantPatch.settings = validatedTenant.data.settings;
+      if (Object.keys(tenantPatch).length > 0) {
+        await auth.ctx.supabase
+          .from('tenants')
+          .update(tenantPatch)
+          .eq('id', auth.ctx.tenant.id);
+      }
+    }
   }
 
   let imported = 0;
   let skipped = 0;
 
   for (const person of payload.people) {
-    if (person.is_root || !person.phone || !person.full_name) {
+    const cleanPhone = typeof person.phone === 'string' ? onlyDigits(person.phone) : '';
+    const cleanName = typeof person.full_name === 'string' ? person.full_name.trim().slice(0, 120) : '';
+    if (person.is_root || cleanPhone.length < 10 || cleanPhone.length > 11 || cleanName.length < 2) {
       skipped += 1;
       continue;
     }
@@ -144,7 +181,7 @@ export async function POST(request: NextRequest) {
       .from('people')
       .select('id')
       .eq('tenant_id', auth.ctx.tenant.id)
-      .eq('phone', person.phone)
+      .eq('phone', cleanPhone)
       .is('deleted_at', null)
       .maybeSingle();
 
@@ -153,28 +190,39 @@ export async function POST(request: NextRequest) {
       continue;
     }
 
+    const cleanCode =
+      typeof person.referral_code === 'string' && /^[A-Z0-9-]{4,32}$/.test(person.referral_code.trim())
+        ? person.referral_code.trim()
+        : generateReferralCode('IND');
+    const cleanCpf = typeof person.cpf === 'string' ? onlyDigits(person.cpf) : '';
+
     const { error } = await auth.ctx.supabase.from('people').insert({
       tenant_id: auth.ctx.tenant.id,
-      referral_code: person.referral_code,
+      referral_code: cleanCode,
       parent_id: auth.ctx.tenant.root_person_id,
       is_root: false,
-      full_name: person.full_name,
-      phone: person.phone,
-      email: person.email ?? null,
-      cpf: person.cpf ?? null,
-      pix_key: person.pix_key ?? null,
-      role_name: person.role_name || 'Indicador',
-      intent: person.intent || 'referrer',
-      interest_goal: person.interest_goal ?? null,
-      credit_range: person.credit_range ?? null,
-      funnel_stage: person.funnel_stage || 'new',
+      full_name: cleanName,
+      phone: cleanPhone,
+      email: typeof person.email === 'string' && person.email.trim() ? person.email.trim().slice(0, 160) : null,
+      cpf: cleanCpf.length === 11 ? cleanCpf : null,
+      pix_key: typeof person.pix_key === 'string' && person.pix_key.trim() ? person.pix_key.trim().slice(0, 140) : null,
+      role_name: typeof person.role_name === 'string' && person.role_name.trim() ? person.role_name.trim().slice(0, 60) : 'Indicador',
+      intent: person.intent === 'buyer' ? 'buyer' : 'referrer',
+      interest_goal: typeof person.interest_goal === 'string' ? person.interest_goal.slice(0, 120) : null,
+      credit_range: typeof person.credit_range === 'string' ? person.credit_range.slice(0, 60) : null,
+      funnel_stage: ['new', 'contacted', 'negotiating', 'closed', 'cold', 'referrer_only'].includes(person.funnel_stage)
+        ? person.funnel_stage
+        : 'new',
       contacted: Boolean(person.contacted),
-      next_followup_at: person.next_followup_at ?? null,
-      notes: person.notes ?? null,
+      next_followup_at:
+        typeof person.next_followup_at === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(person.next_followup_at)
+          ? person.next_followup_at
+          : null,
+      notes: typeof person.notes === 'string' ? person.notes.slice(0, 2000) : null,
       is_promoted_consultant: Boolean(person.is_promoted_consultant),
       promoted_at: person.promoted_at ?? null,
-      address: person.address ?? {},
-      custom_data: person.custom_data ?? {},
+      address: person.address && typeof person.address === 'object' ? person.address : {},
+      custom_data: person.custom_data && typeof person.custom_data === 'object' ? person.custom_data : {},
     });
 
     if (error) skipped += 1;

@@ -2,8 +2,11 @@
 
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { Download, KeyRound, Upload } from 'lucide-react';
-import { Button, Card, InputField } from '@/components/ui/Primitives';
+import { Button, Card } from '@/components/ui/Primitives';
+import { PasswordField } from '@/components/ui/PasswordField';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
+
+const MAX_IMPORT_FILE_BYTES = 2 * 1024 * 1024;
 
 interface SettingsBackupSectionProps {
   onRefresh: () => Promise<void>;
@@ -48,6 +51,16 @@ export function SettingsBackupSection({
   async function handleImportJson(event: ChangeEvent<HTMLInputElement>) {
     const file = event.target.files?.[0];
     if (!file) return;
+    if (!file.name.toLowerCase().endsWith('.json')) {
+      onToast('Selecione um arquivo de backup válido no formato .JSON.');
+      event.target.value = '';
+      return;
+    }
+    if (file.size > MAX_IMPORT_FILE_BYTES) {
+      onToast('O arquivo .JSON excede o limite máximo de 2 MB.');
+      event.target.value = '';
+      return;
+    }
     setIsImporting(true);
     try {
       const text = await file.text();
@@ -144,20 +157,20 @@ export function SettingsBackupSection({
           </h3>
         </div>
         <form onSubmit={handleChangePassword} className="space-y-3">
-          <InputField
+          <PasswordField
             label="Nova senha"
-            type="password"
             minLength={6}
             value={newPassword}
             onChange={(e) => setNewPassword(e.target.value)}
+            autoComplete="new-password"
             required
           />
-          <InputField
+          <PasswordField
             label="Confirmar nova senha"
-            type="password"
             minLength={6}
             value={confirmPassword}
             onChange={(e) => setConfirmPassword(e.target.value)}
+            autoComplete="new-password"
             error={passError}
             required
           />

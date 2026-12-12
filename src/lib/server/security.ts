@@ -63,6 +63,41 @@ export function checkRateLimit(
   return { allowed: true, retryAfterSec: 0 };
 }
 
+/** Check if a failure-tracking bucket has reached its lockout limit without incrementing. */
+export function isLockedOut(
+  key: string,
+  maxFailures: number,
+): { locked: boolean; retryAfterSec: number } {
+  const now = Date.now();
+  const bucket = rateBuckets.get(key);
+  if (!bucket || now > bucket.resetAt) {
+    return { locked: false, retryAfterSec: 0 };
+  }
+  if (bucket.count >= maxFailures) {
+    return {
+      locked: true,
+      retryAfterSec: Math.max(1, Math.ceil((bucket.resetAt - now) / 1000)),
+    };
+  }
+  return { locked: false, retryAfterSec: 0 };
+}
+
+/** Record a failed auth attempt against a key (e.g., per-phone PIN lockout). */
+export function recordAuthFailure(key: string, windowMs: number): void {
+  const now = Date.now();
+  const bucket = rateBuckets.get(key);
+  if (!bucket || now > bucket.resetAt) {
+    rateBuckets.set(key, { count: 1, resetAt: now + windowMs });
+    return;
+  }
+  bucket.count += 1;
+}
+
+/** Clear failure counter once authentication succeeds. */
+export function clearAuthFailures(key: string): void {
+  rateBuckets.delete(key);
+}
+
 /** Extract client IP address from request headers for rate limiting. */
 export function getClientIp(request: Request): string {
   const forwarded = request.headers.get('x-forwarded-for');
