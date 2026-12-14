@@ -32,6 +32,10 @@ export function translateAuthError(rawMessage: string | undefined, fallback: str
     return 'A senha precisa ter pelo menos 6 caracteres.';
   }
 
+  if (lower.includes('captcha')) {
+    return 'Conclua a verificação de segurança da Cloudflare e tente novamente.';
+  }
+
   if (lower.includes('unable to validate email') || lower.includes('invalid email')) {
     return 'Informe um endereço de e-mail válido.';
   }

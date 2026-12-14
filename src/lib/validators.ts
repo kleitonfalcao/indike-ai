@@ -61,6 +61,7 @@ export const publicRegisterSchema = z.object({
     errorMap: () => ({ message: 'É necessário concordar com o aviso de privacidade (LGPD).' }),
   }),
   website: z.string().max(0, 'Envio bloqueado.').optional().default(''),
+  captcha_token: z.string().max(4096).optional().default(''),
 });
 
 export const publicPortalSchema = z.object({

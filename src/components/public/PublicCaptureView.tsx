@@ -10,6 +10,7 @@ import {
 } from 'lucide-react';
 import { Badge, Button, Card, InputField } from '@/components/ui/Primitives';
 import { PasswordField } from '@/components/ui/PasswordField';
+import { TurnstileWidget, isTurnstileEnabled } from '@/components/ui/TurnstileWidget';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 import { PublicBuyerFields } from '@/components/public/PublicBuyerFields';
 import {
@@ -57,6 +58,9 @@ export function PublicCaptureView({ referrer, initialTema }: PublicCaptureViewPr
   const [purchaseWindow, setPurchaseWindow] = useState<string>(windowOptions[0]);
   const [lgpdConsent, setLgpdConsent] = useState(true);
   const [honeypot, setHoneypot] = useState('');
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
+  const turnstileActive = isTurnstileEnabled();
 
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [submitError, setSubmitError] = useState('');
@@ -96,6 +100,11 @@ export function PublicCaptureView({ referrer, initialTema }: PublicCaptureViewPr
     setErrors(nextErrors);
     if (Object.values(nextErrors).some(Boolean)) return;
 
+    if (turnstileActive && !captchaToken) {
+      setSubmitError('Aguarde ou conclua a verificação de segurança da Cloudflare.');
+      return;
+    }
+
     setIsSubmitting(true);
     try {
       const response = await fetch('/api/v1/public/register', {
@@ -113,11 +122,13 @@ export function PublicCaptureView({ referrer, initialTema }: PublicCaptureViewPr
           purchase_window: intent === 'buyer' ? purchaseWindow : null,
           lgpd_consent: lgpdConsent,
           website: honeypot,
+          captcha_token: captchaToken ?? '',
         }),
       });
       const json = await response.json();
       if (!response.ok) {
         setSubmitError(json.error || 'Não foi possível concluir seu cadastro.');
+        setCaptchaResetKey((k) => k + 1);
         return;
       }
       setResult(json.data as RegistrationResult);
@@ -322,6 +333,8 @@ export function PublicCaptureView({ referrer, initialTema }: PublicCaptureViewPr
                     {errors.lgpd}
                   </p>
                 )}
+
+                <TurnstileWidget onToken={setCaptchaToken} resetKey={captchaResetKey} />
 
                 {submitError && (
                   <div

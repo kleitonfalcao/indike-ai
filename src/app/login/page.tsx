@@ -9,6 +9,7 @@ import { PasswordField } from '@/components/ui/PasswordField';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 import { useTheme } from '@/components/ui/ThemeProvider';
 import { SignupConfirmCard } from '@/components/auth/SignupConfirmCard';
+import { TurnstileWidget, isTurnstileEnabled } from '@/components/ui/TurnstileWidget';
 import { translateAuthError } from '@/lib/authErrors';
 import {
   createSupabaseBrowserClient,
@@ -26,9 +27,12 @@ export default function LoginPage() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [acceptedLegal, setAcceptedLegal] = useState(false);
+  const [captchaToken, setCaptchaToken] = useState<string | null>(null);
+  const [captchaResetKey, setCaptchaResetKey] = useState(0);
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+  const turnstileActive = isTurnstileEnabled();
 
   useEffect(() => {
     const params = new URLSearchParams(window.location.search);
@@ -70,8 +74,13 @@ export default function LoginPage() {
       return;
     }
 
-    if (mode !== 'forgot' && !acceptedLegal) {
-      setError('Marque a caixa de aceite dos Termos de Uso, Privacidade e Cookies para continuar.');
+    if (mode === 'signup' && !acceptedLegal) {
+      setError('Marque a caixa de aceite dos Termos de Uso, Privacidade e Cookies para criar sua conta.');
+      return;
+    }
+
+    if (turnstileActive && !captchaToken) {
+      setError('Aguarde ou conclua a verificação de segurança da Cloudflare para continuar.');
       return;
     }
 
@@ -82,6 +91,7 @@ export default function LoginPage() {
         const redirectTo = `${window.location.origin}/redefinir-senha`;
         const { error: resetError } = await supabase.auth.resetPasswordForEmail(email.trim(), {
           redirectTo,
+          ...(captchaToken ? { captchaToken } : {}),
         });
         if (resetError) {
           setError(
@@ -90,20 +100,24 @@ export default function LoginPage() {
               'Não foi possível enviar o link de recuperação. Confira o e-mail e tente novamente.',
             ),
           );
+          setCaptchaResetKey((k) => k + 1);
           return;
         }
         setInfo(
           'Se este e-mail estiver cadastrado, enviamos um link de recuperação. Confira sua caixa de entrada e a pasta de spam.',
         );
+        setCaptchaResetKey((k) => k + 1);
         return;
       }
       if (mode === 'login') {
         const { error: signInError } = await supabase.auth.signInWithPassword({
           email: email.trim(),
           password,
+          options: captchaToken ? { captchaToken } : undefined,
         });
         if (signInError) {
           setError(translateAuthError(signInError.message, 'E-mail ou senha incorretos.'));
+          setCaptchaResetKey((k) => k + 1);
           return;
         }
         const nextParam = new URLSearchParams(window.location.search).get('next');
@@ -120,6 +134,7 @@ export default function LoginPage() {
           password,
           options: {
             emailRedirectTo: `${window.location.origin}/login?confirmed=1`,
+            ...(captchaToken ? { captchaToken } : {}),
             data: {
               full_name: fullName.trim() || 'Consultor Principal',
               lgpd_accepted_at: new Date().toISOString(),
@@ -134,6 +149,7 @@ export default function LoginPage() {
               'Não foi possível concluir o cadastro. Verifique seus dados e tente novamente.',
             ),
           );
+          setCaptchaResetKey((k) => k + 1);
           return;
         }
         if (data.session) {
@@ -274,7 +290,7 @@ export default function LoginPage() {
               </div>
             )}
 
-            {mode !== 'forgot' && (
+            {mode === 'signup' && (
               <label className="flex items-start gap-3 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] p-3 text-xs text-[var(--color-text-muted)] cursor-pointer">
                 <input
                   type="checkbox"
@@ -288,36 +304,14 @@ export default function LoginPage() {
                 />
                 <span className="leading-relaxed">
                   Li e concordo com os{' '}
-                  <Link
-                    href="/termos"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-medium text-[var(--color-primary)] underline"
-                  >
-                    Termos de Uso
-                  </Link>
-                  , a{' '}
-                  <Link
-                    href="/privacidade"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-medium text-[var(--color-primary)] underline"
-                  >
-                    Política de Privacidade (LGPD)
-                  </Link>{' '}
-                  e a{' '}
-                  <Link
-                    href="/cookies"
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="font-medium text-[var(--color-primary)] underline"
-                  >
-                    Política de Cookies
-                  </Link>
-                  .
+                  <Link href="/termos" target="_blank" rel="noopener noreferrer" className="font-medium text-[var(--color-primary)] underline">Termos de Uso</Link>, a{' '}
+                  <Link href="/privacidade" target="_blank" rel="noopener noreferrer" className="font-medium text-[var(--color-primary)] underline">Política de Privacidade (LGPD)</Link> e a{' '}
+                  <Link href="/cookies" target="_blank" rel="noopener noreferrer" className="font-medium text-[var(--color-primary)] underline">Política de Cookies</Link>.
                 </span>
               </label>
             )}
+
+            <TurnstileWidget onToken={setCaptchaToken} resetKey={captchaResetKey} />
 
             {error && (
               <div
@@ -343,6 +337,15 @@ export default function LoginPage() {
                     ? 'Criar minha conta'
                     : 'Enviar link de recuperação'}
             </Button>
+
+            {mode === 'login' && (
+              <p className="text-center text-xs text-[var(--color-text-muted)] leading-relaxed">
+                Ao entrar, você concorda com nossos{' '}
+                <Link href="/termos" target="_blank" rel="noopener noreferrer" className="underline hover:text-[var(--color-primary)]">Termos</Link>,{' '}
+                <Link href="/privacidade" target="_blank" rel="noopener noreferrer" className="underline hover:text-[var(--color-primary)]">Privacidade</Link> e{' '}
+                <Link href="/cookies" target="_blank" rel="noopener noreferrer" className="underline hover:text-[var(--color-primary)]">Cookies</Link>.
+              </p>
+            )}
           </form>
 
           <div className="flex flex-col gap-2 border-t border-[var(--color-border)] pt-4 text-center text-sm">
@@ -352,6 +355,7 @@ export default function LoginPage() {
                 setMode(mode === 'login' ? 'signup' : 'login');
                 setError('');
                 setInfo('');
+                setCaptchaResetKey((k) => k + 1);
               }}
               className="min-h-[44px] text-[var(--color-primary)] font-medium cursor-pointer"
             >

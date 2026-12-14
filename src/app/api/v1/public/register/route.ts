@@ -7,6 +7,7 @@ import {
   getClientIp,
   hashPin,
 } from '@/lib/server/security';
+import { verifyTurnstileToken } from '@/lib/server/turnstile';
 import { publicRegisterSchema } from '@/lib/validators';
 import { DEFAULT_TENANT_SETTINGS } from '@/lib/constants';
 import { resolveActiveThemes } from '@/lib/referralThemes';
@@ -41,6 +42,10 @@ export async function POST(request: NextRequest) {
   }
 
   const input = parsed.data;
+  const turnstileCheck = await verifyTurnstileToken(input.captcha_token, ip);
+  if (!turnstileCheck.ok) {
+    return apiError(turnstileCheck.error || 'Falha na verificação de segurança.', 403);
+  }
   try {
     const admin = createSupabaseAdminClient();
     const { data: parent } = await admin
