@@ -1,6 +1,6 @@
 'use client';
 
-import { useState, type FormEvent } from 'react';
+import { useEffect, useState, type FormEvent } from 'react';
 import { useRouter } from 'next/navigation';
 import Link from 'next/link';
 import { AlertTriangle, Lock, Moon, Sun } from 'lucide-react';
@@ -8,6 +8,8 @@ import { Badge, Button, Card, InputField } from '@/components/ui/Primitives';
 import { PasswordField } from '@/components/ui/PasswordField';
 import { BrandLogo } from '@/components/ui/BrandLogo';
 import { useTheme } from '@/components/ui/ThemeProvider';
+import { SignupConfirmCard } from '@/components/auth/SignupConfirmCard';
+import { translateAuthError } from '@/lib/authErrors';
 import {
   createSupabaseBrowserClient,
   isSupabaseConfigured,
@@ -19,6 +21,7 @@ export default function LoginPage() {
   const configured = isSupabaseConfigured();
 
   const [mode, setMode] = useState<'login' | 'signup' | 'forgot'>('login');
+  const [pendingConfirmEmail, setPendingConfirmEmail] = useState<string | null>(null);
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -26,6 +29,36 @@ export default function LoginPage() {
   const [error, setError] = useState('');
   const [info, setInfo] = useState('');
   const [isLoading, setIsLoading] = useState(false);
+
+  useEffect(() => {
+    const params = new URLSearchParams(window.location.search);
+    if (params.get('confirmed') === '1') {
+      setInfo('E-mail confirmado com sucesso! Agora informe seu e-mail e senha para entrar no painel.');
+    }
+  }, []);
+
+  async function handleResendConfirmation(): Promise<string | null> {
+    if (!pendingConfirmEmail) return null;
+    try {
+      const supabase = createSupabaseBrowserClient();
+      const { error: resendErr } = await supabase.auth.resend({
+        type: 'signup',
+        email: pendingConfirmEmail,
+        options: {
+          emailRedirectTo: `${window.location.origin}/login?confirmed=1`,
+        },
+      });
+      if (resendErr) {
+        return translateAuthError(
+          resendErr.message,
+          'Não foi possível reenviar agora. Aguarde um instante e tente novamente.',
+        );
+      }
+      return null;
+    } catch {
+      return 'Não foi possível conectar ao servidor de autenticação.';
+    }
+  }
 
   async function handleSubmit(event: FormEvent) {
     event.preventDefault();
@@ -51,7 +84,12 @@ export default function LoginPage() {
           redirectTo,
         });
         if (resetError) {
-          setError('Não foi possível enviar o link de recuperação. Confira o e-mail e tente novamente.');
+          setError(
+            translateAuthError(
+              resetError.message,
+              'Não foi possível enviar o link de recuperação. Confira o e-mail e tente novamente.',
+            ),
+          );
           return;
         }
         setInfo(
@@ -65,7 +103,7 @@ export default function LoginPage() {
           password,
         });
         if (signInError) {
-          setError('E-mail ou senha incorretos.');
+          setError(translateAuthError(signInError.message, 'E-mail ou senha incorretos.'));
           return;
         }
         const nextParam = new URLSearchParams(window.location.search).get('next');
@@ -76,10 +114,12 @@ export default function LoginPage() {
         router.push(safeNext);
         router.refresh();
       } else {
+        const normalizedEmail = email.trim();
         const { data, error: signUpError } = await supabase.auth.signUp({
-          email: email.trim(),
+          email: normalizedEmail,
           password,
           options: {
+            emailRedirectTo: `${window.location.origin}/login?confirmed=1`,
             data: {
               full_name: fullName.trim() || 'Consultor Principal',
               lgpd_accepted_at: new Date().toISOString(),
@@ -88,15 +128,28 @@ export default function LoginPage() {
           },
         });
         if (signUpError) {
-          setError(signUpError.message);
+          setError(
+            translateAuthError(
+              signUpError.message,
+              'Não foi possível concluir o cadastro. Verifique seus dados e tente novamente.',
+            ),
+          );
           return;
         }
         if (data.session) {
           router.push('/dashboard');
           router.refresh();
-        } else {
-          setInfo('Conta criada! Verifique seu e-mail para confirmar o acesso e faça login.');
+        } else if (
+          data.user &&
+          Array.isArray(data.user.identities) &&
+          data.user.identities.length === 0
+        ) {
+          setError(
+            'Este e-mail já possui cadastro. Volte para o login ou clique em "Esqueci minha senha".',
+          );
           setMode('login');
+        } else {
+          setPendingConfirmEmail(normalizedEmail);
         }
       }
     } catch {
@@ -138,6 +191,18 @@ export default function LoginPage() {
           </Card>
         )}
 
+        {pendingConfirmEmail ? (
+          <SignupConfirmCard
+            email={pendingConfirmEmail}
+            onResend={handleResendConfirmation}
+            onGoToLogin={() => {
+              setPendingConfirmEmail(null);
+              setMode('login');
+              setError('');
+              setInfo('Após clicar no link enviado ao seu e-mail, digite sua senha abaixo para entrar.');
+            }}
+          />
+        ) : (
         <Card className="p-6 space-y-5">
           <div className="space-y-1">
             <div className="flex h-11 w-11 items-center justify-center rounded-[var(--radius-md)] bg-[var(--color-primary-soft)] text-[var(--color-primary)]">
@@ -302,6 +367,7 @@ export default function LoginPage() {
             </Link>
           </div>
         </Card>
+        )}
       </div>
     </main>
   );
