@@ -20,7 +20,7 @@ src/
                           `ArchivedPeopleModal.tsx`, `PayoutsView.tsx`, `PersonModal.tsx`, `PersonMissingDataBar.tsx`, `PersonIdentityFields.tsx`,
                           `ParentOriginPicker.tsx`, `PersonFunnelSection.tsx`, `PersonAddressFields.tsx`, `PersonSalesTab.tsx`,
                           `SettingsView.tsx`, `SettingsPresetCard.tsx`, `SettingsBonusCard.tsx`, `SettingsThemesSection.tsx`, `SettingsStructureSection.tsx`, `SettingsWhatsappSection.tsx`, `SettingsObjectivesSection.tsx`, `SettingsBackupSection.tsx`, `SubscriptionBanner.tsx`,
-                          `SuperAdminView.tsx`, `SuperAdminEditModal.tsx`, `TodayAlertsBar.tsx`,
+                          `SuperAdminView.tsx`, `SuperAdminTenantCard.tsx`, `SuperAdminExpiringBar.tsx`, `SuperAdminDetailModal.tsx`, `SuperAdminEditModal.tsx`, `ConsultantOnboardingModal.tsx`, `TodayAlertsBar.tsx`,
                           `BatchExtractorView.tsx`, `BatchListRows.tsx`, `AssistedDispatchModal.tsx`
   lib/                  → `masks.ts`, `bonus.ts`, `tree.ts`, `networkPrint.ts`, `authErrors.ts`, `constants.ts`, `referralThemes.ts`, `validators.ts`,
                           `dashboardMetrics.ts`, `subscription.ts`, `batchExtractor.ts`, `design-system.ts`, `supabase/`, `server/`

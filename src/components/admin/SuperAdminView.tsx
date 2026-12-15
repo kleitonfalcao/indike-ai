@@ -2,33 +2,16 @@
 
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import Link from 'next/link';
-import {
-  ArrowLeft,
-  CalendarPlus,
-  CheckCircle2,
-  Clock,
-  PauseCircle,
-  Search,
-  Shield,
-  Users,
-} from 'lucide-react';
+import { ArrowLeft, Search, Shield, Users } from 'lucide-react';
 import { Badge, Button, Card, EmptyState } from '@/components/ui/Primitives';
 import { BrandLogo } from '@/components/ui/BrandLogo';
+import { SuperAdminDetailModal } from '@/components/admin/SuperAdminDetailModal';
 import { SuperAdminEditModal } from '@/components/admin/SuperAdminEditModal';
-import { formatCurrency, formatDateBr } from '@/lib/masks';
+import { SuperAdminExpiringBar } from '@/components/admin/SuperAdminExpiringBar';
+import { SuperAdminTenantCard } from '@/components/admin/SuperAdminTenantCard';
 import type { AdminTenantOverview, PlanStatus } from '@/types/domain';
 
 type AdminFilter = 'all' | 'active' | 'trial' | 'expired' | 'suspended';
-
-const STATUS_BADGE: Record<
-  PlanStatus,
-  { label: string; tone: 'success' | 'primary' | 'warning' | 'error' }
-> = {
-  active: { label: 'Ativo (Anual)', tone: 'success' },
-  trial: { label: 'Trial', tone: 'primary' },
-  expired: { label: 'Expirado', tone: 'warning' },
-  suspended: { label: 'Suspenso', tone: 'error' },
-};
 
 /** Super Admin Console (/admin): manage all Indike tenants and annual validity. */
 export function SuperAdminView() {
@@ -37,9 +20,12 @@ export function SuperAdminView() {
   const [error, setError] = useState('');
   const [search, setSearch] = useState('');
   const [filter, setFilter] = useState<AdminFilter>('all');
+  const [selectedState, setSelectedState] = useState('');
+  const [selectedCity, setSelectedCity] = useState('');
   const [busyId, setBusyId] = useState<string | null>(null);
   const [toast, setToast] = useState('');
   const [editing, setEditing] = useState<AdminTenantOverview | null>(null);
+  const [inspecting, setInspecting] = useState<AdminTenantOverview | null>(null);
 
   const notify = useCallback((msg: string) => {
     setToast(msg);
@@ -127,19 +113,44 @@ export function SuperAdminView() {
     return { total: items.length, active, trial, blocked };
   }, [items]);
 
+  const availableStates = useMemo(() => {
+    const set = new Set<string>();
+    for (const item of items) {
+      if (item.owner_state) set.add(item.owner_state);
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [items]);
+
+  const availableCities = useMemo(() => {
+    const set = new Set<string>();
+    for (const item of items) {
+      if (selectedState && item.owner_state !== selectedState) continue;
+      if (item.owner_city) set.add(item.owner_city);
+    }
+    return Array.from(set).sort((a, b) => a.localeCompare(b));
+  }, [items, selectedState]);
+
   const filtered = useMemo(() => {
     const q = search.trim().toLowerCase();
+    const digitsQ = q.replace(/\D/g, '');
     return items.filter((item) => {
       if (filter !== 'all' && item.subscription.status !== filter) return false;
+      if (selectedState && item.owner_state !== selectedState) return false;
+      if (selectedCity && item.owner_city !== selectedCity) return false;
       if (!q) return true;
-      return (
+      const hitText =
         item.name.toLowerCase().includes(q) ||
+        item.owner_name.toLowerCase().includes(q) ||
         item.owner_email.toLowerCase().includes(q) ||
         item.slug.toLowerCase().includes(q) ||
-        (item.billing_notes ?? '').toLowerCase().includes(q)
-      );
+        (item.company_name ?? '').toLowerCase().includes(q) ||
+        (item.owner_city ?? '').toLowerCase().includes(q) ||
+        (item.owner_state ?? '').toLowerCase().includes(q) ||
+        (item.billing_notes ?? '').toLowerCase().includes(q);
+      const hitPhone = digitsQ.length >= 3 && (item.owner_phone ?? '').includes(digitsQ);
+      return hitText || hitPhone;
     });
-  }, [items, search, filter]);
+  }, [items, search, filter, selectedState, selectedCity]);
 
   return (
     <div className="min-h-screen bg-[var(--color-bg)]">
@@ -181,40 +192,81 @@ export function SuperAdminView() {
           </Card>
         </section>
 
-        <Card className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-          <div className="relative flex-1 max-w-md">
-            <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-text-muted)]" />
-            <input
-              type="search"
-              placeholder="Buscar por e-mail, operação ou anotação..."
-              value={search}
-              onChange={(e) => setSearch(e.target.value)}
-              className="min-h-[44px] w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg)] pl-9 pr-3 text-sm"
-            />
-          </div>
-          <div className="flex flex-wrap gap-1.5">
-            {(
-              [
-                ['all', 'Todos'],
-                ['active', 'Ativos'],
-                ['trial', 'Trial'],
-                ['expired', 'Expirados'],
-                ['suspended', 'Suspensos'],
-              ] as const
-            ).map(([key, label]) => (
-              <button
-                key={key}
-                type="button"
-                onClick={() => setFilter(key)}
-                className={`min-h-[44px] rounded-[var(--radius-full)] px-3.5 text-xs font-medium border cursor-pointer ${
-                  filter === key
-                    ? 'bg-[var(--color-primary)] text-[var(--color-text-inverse)] border-transparent'
-                    : 'bg-[var(--color-surface-elevated)] text-[var(--color-text)] border-[var(--color-border)]'
-                }`}
+        {!isLoading && !error && (
+          <SuperAdminExpiringBar tenants={items} onInspect={setInspecting} />
+        )}
+
+        <Card className="p-3.5 space-y-2.5">
+          <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
+            <div className="relative flex-1 max-w-md">
+              <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-text-muted)]" />
+              <input
+                type="search"
+                placeholder="Buscar nome, e-mail, WhatsApp, cidade, empresa..."
+                value={search}
+                onChange={(e) => setSearch(e.target.value)}
+                className="min-h-[44px] sm:min-h-[38px] w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg)] pl-9 pr-3 text-xs sm:text-sm"
+              />
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <select
+                aria-label="Filtrar por estado"
+                value={selectedState}
+                onChange={(e) => {
+                  setSelectedState(e.target.value);
+                  setSelectedCity('');
+                }}
+                className="min-h-[44px] sm:min-h-[38px] rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-xs"
               >
-                {label}
-              </button>
-            ))}
+                <option value="">Todos os estados</option>
+                {availableStates.map((uf) => (
+                  <option key={uf} value={uf}>
+                    Estado: {uf}
+                  </option>
+                ))}
+              </select>
+
+              <select
+                aria-label="Filtrar por cidade"
+                value={selectedCity}
+                onChange={(e) => setSelectedCity(e.target.value)}
+                disabled={availableCities.length === 0}
+                className="min-h-[44px] sm:min-h-[38px] rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-xs disabled:opacity-50"
+              >
+                <option value="">Todas as cidades</option>
+                {availableCities.map((c) => (
+                  <option key={c} value={c}>
+                    {c}
+                  </option>
+                ))}
+              </select>
+
+              <div className="flex flex-wrap gap-1.5">
+                {(
+                  [
+                    ['all', 'Todos'],
+                    ['active', 'Ativos'],
+                    ['trial', 'Trial'],
+                    ['expired', 'Expirados'],
+                    ['suspended', 'Suspensos'],
+                  ] as const
+                ).map(([key, label]) => (
+                  <button
+                    key={key}
+                    type="button"
+                    onClick={() => setFilter(key)}
+                    className={`min-h-[44px] sm:min-h-[34px] rounded-[var(--radius-full)] px-3 text-xs font-medium border cursor-pointer ${
+                      filter === key
+                        ? 'bg-[var(--color-primary)] text-[var(--color-text-inverse)] border-transparent'
+                        : 'bg-[var(--color-surface-elevated)] text-[var(--color-text)] border-[var(--color-border)]'
+                    }`}
+                  >
+                    {label}
+                  </button>
+                ))}
+              </div>
+            </div>
           </div>
         </Card>
 
@@ -237,123 +289,25 @@ export function SuperAdminView() {
           />
         ) : (
           <div className="grid gap-3">
-            {filtered.map((item) => {
-              const badge = STATUS_BADGE[item.subscription.status];
-              const isBusy = busyId === item.id;
-              return (
-                <Card
-                  key={item.id}
-                  className="px-4 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3"
-                >
-                  <div className="min-w-0 flex-1 space-y-1">
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-sm font-semibold text-[var(--color-text)] truncate">
-                        {item.name}
-                      </span>
-                      <Badge tone={badge.tone}>{badge.label}</Badge>
-                      {item.subscription.daysRemaining > 0 && (
-                        <Badge tone="neutral">
-                          <Clock className="h-3 w-3" /> {item.subscription.daysRemaining}d
-                        </Badge>
-                      )}
-                      <code className="text-[11px] font-mono text-[var(--color-text-muted)]">
-                        {item.slug}
-                      </code>
-                    </div>
-                    <p className="text-xs text-[var(--color-text-muted)] truncate">
-                      {item.owner_email} · Vence{' '}
-                      <strong className="text-[var(--color-text)]">
-                        {formatDateBr(item.plan_expires_at)}
-                      </strong>
-                      {item.last_payment_at
-                        ? ` · Pago ${formatDateBr(item.last_payment_at)}`
-                        : ''}
-                      {' · '}Rede: <strong>{item.people_count}</strong> · Vendas:{' '}
-                      <strong>{item.sales_count}</strong> ({formatCurrency(item.sales_volume)})
-                    </p>
-                    {item.billing_notes && (
-                      <p className="text-xs text-[var(--color-primary)] truncate">
-                        Obs.: {item.billing_notes}
-                      </p>
-                    )}
-                  </div>
-
-                  <div className="flex flex-wrap lg:flex-nowrap items-center gap-1.5 shrink-0">
-                    <Button
-                      variant="primary"
-                      className="px-3 text-xs whitespace-nowrap"
-                      disabled={isBusy}
-                      title="Ativar ou renovar plano anual (+365 dias)"
-                      onClick={() =>
-                        runQuickAction(
-                          item,
-                          'activate_year',
-                          `Plano anual (+365 dias) ativado para ${item.name}.`,
-                        )
-                      }
-                    >
-                      <CheckCircle2 className="h-3.5 w-3.5" />
-                      +1 Ano
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      className="px-3 text-xs whitespace-nowrap"
-                      disabled={isBusy}
-                      title="Adicionar 30 dias de degustação"
-                      onClick={() =>
-                        runQuickAction(
-                          item,
-                          'extend_trial_30d',
-                          `+30 dias de degustação liberados para ${item.name}.`,
-                        )
-                      }
-                    >
-                      <CalendarPlus className="h-3.5 w-3.5" />
-                      +30d
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      className="px-3 text-xs whitespace-nowrap"
-                      disabled={isBusy}
-                      title="Adicionar 7 dias de teste"
-                      onClick={() =>
-                        runQuickAction(
-                          item,
-                          'extend_trial_7d',
-                          `+7 dias de teste adicionados para ${item.name}.`,
-                        )
-                      }
-                    >
-                      +7d
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      className="px-3 text-xs whitespace-nowrap"
-                      disabled={isBusy}
-                      onClick={() => setEditing(item)}
-                    >
-                      Editar
-                    </Button>
-                    {item.subscription.status !== 'suspended' && (
-                      <Button
-                        variant="danger"
-                        className="px-3 text-xs whitespace-nowrap"
-                        disabled={isBusy}
-                        onClick={() =>
-                          runQuickAction(item, 'suspend', `Acesso de ${item.name} suspenso.`)
-                        }
-                      >
-                        <PauseCircle className="h-3.5 w-3.5" />
-                        Suspender
-                      </Button>
-                    )}
-                  </div>
-                </Card>
-              );
-            })}
+            {filtered.map((item) => (
+              <SuperAdminTenantCard
+                key={item.id}
+                item={item}
+                isBusy={busyId === item.id}
+                onInspect={setInspecting}
+                onEdit={setEditing}
+                onQuickAction={runQuickAction}
+              />
+            ))}
           </div>
         )}
       </main>
+
+      <SuperAdminDetailModal
+        tenant={inspecting}
+        onClose={() => setInspecting(null)}
+        onEdit={(t) => setEditing(t)}
+      />
 
       <SuperAdminEditModal
         tenant={editing}

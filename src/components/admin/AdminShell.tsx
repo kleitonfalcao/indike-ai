@@ -9,6 +9,7 @@ import { useTheme } from '@/components/ui/ThemeProvider';
 import { AdminFooter } from '@/components/admin/AdminFooter';
 import { AdminTopbar, type AdminTab } from '@/components/admin/AdminTopbar';
 import { BatchExtractorView } from '@/components/admin/BatchExtractorView';
+import { ConsultantOnboardingModal } from '@/components/admin/ConsultantOnboardingModal';
 import { DashboardOverview } from '@/components/admin/DashboardOverview';
 import { NetworkView } from '@/components/admin/NetworkView';
 import { PayoutsView } from '@/components/admin/PayoutsView';
@@ -116,6 +117,14 @@ export function AdminShell() {
     () => people.find((p) => p.is_root || p.id === tenant?.root_person_id) ?? null,
     [people, tenant],
   );
+  const needsConsultantProfile = useMemo(() => {
+    if (!rootPerson || tenant?.isSuperAdmin || tenant?.subscription?.isBlocked) return false;
+    const digits = (rootPerson.phone ?? '').replace(/\D/g, '');
+    const hasPhone = digits.length >= 10 && !digits.startsWith('00000');
+    const hasLocation =
+      Boolean(rootPerson.address?.city?.trim()) && Boolean(rootPerson.address?.state?.trim());
+    return !hasPhone || !hasLocation;
+  }, [rootPerson, tenant]);
   const selectedPerson = useMemo(
     () => (selectedPersonId ? people.find((p) => p.id === selectedPersonId) ?? null : null),
     [people, selectedPersonId],
@@ -298,6 +307,16 @@ export function AdminShell() {
       </Modal>
 
       <AdminFooter tenantName={tenant.name} />
+
+      {needsConsultantProfile && rootPerson && (
+        <ConsultantOnboardingModal
+          rootPerson={rootPerson}
+          onCompleted={async () => {
+            await loadAll();
+            showToast('Perfil de consultor atualizado! Bem-vindo ao Indike.');
+          }}
+        />
+      )}
 
       {toast && (
         <div

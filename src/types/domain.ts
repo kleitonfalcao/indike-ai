@@ -115,6 +115,19 @@ export interface AdminTenantOverview {
   id: string;
   owner_user_id: string;
   owner_email: string;
+  owner_name: string;
+  owner_phone: string | null;
+  owner_city: string | null;
+  owner_state: string | null;
+  owner_address: PersonAddress;
+  root_referral_code: string | null;
+  company_name: string | null;
+  business_preset: BusinessPresetId;
+  email_confirmed_at: string | null;
+  last_sign_in_at: string | null;
+  lgpd_accepted_at: string | null;
+  terms_version: string | null;
+  profile_complete: boolean;
   name: string;
   slug: string;
   plan_status: PlanStatus;
@@ -123,8 +136,18 @@ export interface AdminTenantOverview {
   last_payment_at: string | null;
   created_at: string;
   people_count: number;
+  people_last_7d: number;
+  people_last_30d: number;
+  cold_count: number;
+  promoted_count: number;
+  max_tree_level: number;
+  level_breakdown: Array<{ level: number; count: number }>;
   sales_count: number;
   sales_volume: number;
+  sales_last_30d_count: number;
+  sales_last_30d_volume: number;
+  active_templates_count: number;
+  active_themes_count: number;
   subscription: SubscriptionSummary;
 }
 
