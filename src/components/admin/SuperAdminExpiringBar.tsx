@@ -57,12 +57,12 @@ export function SuperAdminExpiringBar({
           return (
             <div
               key={t.id}
-              className="inline-flex items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-1.5 text-xs"
+              className="flex flex-wrap items-center justify-between gap-2 w-full sm:w-auto rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-3 py-1.5 text-xs"
             >
               <button
                 type="button"
                 onClick={() => onInspect(t)}
-                className="inline-flex items-center gap-1.5 text-left cursor-pointer hover:underline"
+                className="inline-flex flex-wrap items-center gap-1.5 text-left cursor-pointer hover:underline"
               >
                 <Eye className="h-3.5 w-3.5 text-[var(--color-primary)] shrink-0" />
                 <strong className="text-[var(--color-text)]">{t.owner_name}</strong>

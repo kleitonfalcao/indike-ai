@@ -45,15 +45,15 @@ export function SuperAdminTenantCard({
   const badge = STATUS_BADGE[item.subscription.status];
 
   return (
-    <Card className="px-4 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
+    <Card className="w-full min-w-0 overflow-hidden px-4 py-3.5 flex flex-col lg:flex-row lg:items-center lg:justify-between gap-3">
       <button
         type="button"
         onClick={() => onInspect(item)}
-        className="min-w-0 flex-1 space-y-1 text-left cursor-pointer group"
+        className="w-full min-w-0 flex-1 space-y-1.5 text-left cursor-pointer group"
         title="Clique para abrir o Raio-X completo do consultor"
       >
-        <div className="flex flex-wrap items-center gap-2">
-          <span className="text-sm font-semibold text-[var(--color-text)] group-hover:text-[var(--color-primary)] truncate">
+        <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+          <span className="text-sm font-semibold text-[var(--color-text)] group-hover:text-[var(--color-primary)] break-words">
             {item.name}
           </span>
           <Badge tone={badge.tone}>{badge.label}</Badge>
@@ -67,14 +67,14 @@ export function SuperAdminTenantCard({
               <MapPin className="h-3 w-3" /> {item.owner_city}/{item.owner_state}
             </Badge>
           )}
-          <code className="text-[11px] font-mono text-[var(--color-text-muted)]">
+          <code className="text-[11px] font-mono text-[var(--color-text-muted)] break-all">
             {item.slug}
           </code>
-          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--color-primary)] opacity-80 group-hover:opacity-100">
+          <span className="inline-flex items-center gap-1 text-[11px] font-medium text-[var(--color-primary)] opacity-85 group-hover:opacity-100">
             <Eye className="h-3 w-3" /> Raio-X
           </span>
         </div>
-        <p className="text-xs text-[var(--color-text-muted)] truncate">
+        <p className="text-xs leading-relaxed text-[var(--color-text-muted)] break-words lg:truncate">
           <strong className="text-[var(--color-text)]">{item.owner_name}</strong> ·{' '}
           {item.owner_email}
           {item.owner_phone ? ` · ${formatPhone(item.owner_phone)}` : ''} · Vence{' '}
@@ -86,16 +86,16 @@ export function SuperAdminTenantCard({
           <strong>{item.sales_count}</strong> ({formatCurrency(item.sales_volume)})
         </p>
         {item.billing_notes && (
-          <p className="text-xs text-[var(--color-primary)] truncate">
+          <p className="text-xs text-[var(--color-primary)] break-words lg:truncate">
             Obs.: {item.billing_notes}
           </p>
         )}
       </button>
 
-      <div className="flex flex-wrap lg:flex-nowrap items-center gap-1.5 shrink-0">
+      <div className="grid grid-cols-3 sm:flex sm:flex-wrap lg:flex-nowrap items-center gap-1.5 w-full lg:w-auto shrink-0">
         <Button
           variant="primary"
-          className="px-3 text-xs whitespace-nowrap"
+          className="px-2.5 sm:px-3 text-xs whitespace-nowrap"
           disabled={isBusy}
           title="Ativar ou renovar plano anual (+365 dias)"
           onClick={() =>
@@ -111,7 +111,7 @@ export function SuperAdminTenantCard({
         </Button>
         <Button
           variant="secondary"
-          className="px-3 text-xs whitespace-nowrap"
+          className="px-2.5 sm:px-3 text-xs whitespace-nowrap"
           disabled={isBusy}
           title="Adicionar 30 dias de degustação"
           onClick={() =>
@@ -127,7 +127,7 @@ export function SuperAdminTenantCard({
         </Button>
         <Button
           variant="secondary"
-          className="px-3 text-xs whitespace-nowrap"
+          className="px-2.5 sm:px-3 text-xs whitespace-nowrap"
           disabled={isBusy}
           title="Adicionar 7 dias de teste"
           onClick={() =>
@@ -142,7 +142,9 @@ export function SuperAdminTenantCard({
         </Button>
         <Button
           variant="secondary"
-          className="px-3 text-xs whitespace-nowrap"
+          className={`px-2.5 sm:px-3 text-xs whitespace-nowrap ${
+            item.subscription.status === 'suspended' ? 'col-span-3 sm:col-span-1' : ''
+          }`}
           disabled={isBusy}
           onClick={() => onEdit(item)}
         >
@@ -151,7 +153,7 @@ export function SuperAdminTenantCard({
         {item.subscription.status !== 'suspended' && (
           <Button
             variant="danger"
-            className="px-3 text-xs whitespace-nowrap"
+            className="col-span-2 sm:col-span-1 px-2.5 sm:px-3 text-xs whitespace-nowrap"
             disabled={isBusy}
             onClick={() =>
               onQuickAction(item, 'suspend', `Acesso de ${item.name} suspenso.`)

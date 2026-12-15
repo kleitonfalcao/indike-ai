@@ -155,19 +155,25 @@ export function SuperAdminView() {
   return (
     <div className="min-h-screen bg-[var(--color-bg)]">
       <header className="sticky top-0 z-30 border-b border-[var(--color-border)] bg-[var(--color-surface)]">
-        <div className="mx-auto flex max-w-6xl flex-wrap items-center justify-between gap-3 px-4 py-3">
-          <div className="flex items-center gap-2.5">
-            <BrandLogo variant="wordmark" heightClass="h-7" priority />
+        <div className="mx-auto flex max-w-6xl items-center justify-between gap-2 px-4 py-3">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="sm:hidden">
+              <BrandLogo variant="icon" heightClass="h-7" priority />
+            </span>
+            <span className="hidden sm:inline-flex">
+              <BrandLogo variant="wordmark" heightClass="h-7" priority />
+            </span>
             <Badge tone="primary">
               <Shield className="h-3 w-3" /> Super Admin
             </Badge>
           </div>
           <Link
             href="/dashboard"
-            className="inline-flex min-h-[44px] items-center gap-2 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] px-3.5 text-sm font-medium text-[var(--color-text)]"
+            className="inline-flex min-h-[40px] sm:min-h-[44px] shrink-0 items-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] px-3 sm:px-3.5 text-xs sm:text-sm font-medium text-[var(--color-text)]"
           >
             <ArrowLeft className="h-4 w-4" />
-            Voltar ao meu painel
+            <span className="sm:hidden">Meu painel</span>
+            <span className="hidden sm:inline">Voltar ao meu painel</span>
           </Link>
         </div>
       </header>
@@ -198,18 +204,18 @@ export function SuperAdminView() {
 
         <Card className="p-3.5 space-y-2.5">
           <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-2.5">
-            <div className="relative flex-1 max-w-md">
+            <div className="relative flex-1 lg:max-w-md min-w-0">
               <Search className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-[var(--color-text-muted)]" />
               <input
                 type="search"
                 placeholder="Buscar nome, e-mail, WhatsApp, cidade, empresa..."
                 value={search}
                 onChange={(e) => setSearch(e.target.value)}
-                className="min-h-[44px] sm:min-h-[38px] w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg)] pl-9 pr-3 text-xs sm:text-sm"
+                className="min-h-[42px] sm:min-h-[38px] w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-bg)] pl-9 pr-3 text-sm sm:text-xs"
               />
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
+            <div className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
               <select
                 aria-label="Filtrar por estado"
                 value={selectedState}
@@ -217,7 +223,7 @@ export function SuperAdminView() {
                   setSelectedState(e.target.value);
                   setSelectedCity('');
                 }}
-                className="min-h-[44px] sm:min-h-[38px] rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-xs"
+                className="min-h-[42px] sm:min-h-[38px] w-full sm:w-auto rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-xs"
               >
                 <option value="">Todos os estados</option>
                 {availableStates.map((uf) => (
@@ -232,7 +238,7 @@ export function SuperAdminView() {
                 value={selectedCity}
                 onChange={(e) => setSelectedCity(e.target.value)}
                 disabled={availableCities.length === 0}
-                className="min-h-[44px] sm:min-h-[38px] rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-xs disabled:opacity-50"
+                className="min-h-[42px] sm:min-h-[38px] w-full sm:w-auto rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-xs disabled:opacity-50"
               >
                 <option value="">Todas as cidades</option>
                 {availableCities.map((c) => (
@@ -242,7 +248,22 @@ export function SuperAdminView() {
                 ))}
               </select>
 
-              <div className="flex flex-wrap gap-1.5">
+              {/* Mobile: seletor único de status */}
+              <select
+                aria-label="Filtrar por status da assinatura"
+                value={filter}
+                onChange={(e) => setFilter(e.target.value as AdminFilter)}
+                className="col-span-2 sm:hidden min-h-[42px] w-full rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface)] px-2.5 text-xs font-medium"
+              >
+                <option value="all">Status: Todos</option>
+                <option value="active">Status: Ativos (Anual)</option>
+                <option value="trial">Status: Em Trial</option>
+                <option value="expired">Status: Expirados</option>
+                <option value="suspended">Status: Suspensos</option>
+              </select>
+
+              {/* Desktop: pílulas rápidas */}
+              <div className="hidden sm:flex flex-wrap gap-1.5">
                 {(
                   [
                     ['all', 'Todos'],
@@ -256,7 +277,7 @@ export function SuperAdminView() {
                     key={key}
                     type="button"
                     onClick={() => setFilter(key)}
-                    className={`min-h-[44px] sm:min-h-[34px] rounded-[var(--radius-full)] px-3 text-xs font-medium border cursor-pointer ${
+                    className={`min-h-[34px] rounded-[var(--radius-full)] px-3 text-xs font-medium border cursor-pointer ${
                       filter === key
                         ? 'bg-[var(--color-primary)] text-[var(--color-text-inverse)] border-transparent'
                         : 'bg-[var(--color-surface-elevated)] text-[var(--color-text)] border-[var(--color-border)]'
@@ -288,7 +309,7 @@ export function SuperAdminView() {
             description="Ajuste os filtros ou aguarde novos cadastros no Indike."
           />
         ) : (
-          <div className="grid gap-3">
+          <div className="space-y-3">
             {filtered.map((item) => (
               <SuperAdminTenantCard
                 key={item.id}
