@@ -167,27 +167,28 @@ export function PayoutsView({
         </Card>
       </section>
 
-      <Card className="p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2">
+      <Card className="p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div className="grid grid-cols-2 sm:flex sm:flex-wrap gap-1.5 sm:gap-2">
           {(
             [
-              ['pending', 'A Pagar (Por Data)'],
-              ['due_now', 'Atrasados + Este Mês'],
-              ['paid', 'Já Pagos'],
-              ['all', 'Todos'],
+              ['pending', 'A Pagar (Por Data)', 'A Pagar'],
+              ['due_now', 'Atrasados + Este Mês', 'Urgentes / Mês'],
+              ['paid', 'Já Pagos', 'Já Pagos'],
+              ['all', 'Todos', 'Todos'],
             ] as const
-          ).map(([key, label]) => (
+          ).map(([key, label, shortLabel]) => (
             <button
               key={key}
               type="button"
               onClick={() => setFilter(key)}
-              className={`min-h-[44px] rounded-[var(--radius-full)] px-3.5 text-xs font-medium border cursor-pointer ${
+              className={`min-h-[40px] sm:min-h-[34px] rounded-[var(--radius-md)] sm:rounded-[var(--radius-full)] px-3 text-xs font-medium border cursor-pointer ${
                 filter === key
                   ? 'bg-[var(--color-primary)] text-[var(--color-text-inverse)] border-transparent'
                   : 'bg-[var(--color-surface-elevated)] text-[var(--color-text)] border-[var(--color-border)]'
               }`}
             >
-              {label}
+              <span className="sm:hidden">{shortLabel}</span>
+              <span className="hidden sm:inline">{label}</span>
             </button>
           ))}
         </div>

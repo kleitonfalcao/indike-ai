@@ -1,6 +1,7 @@
 'use client';
 
 import {
+  HelpCircle,
   LayoutDashboard,
   Link2,
   LogOut,
@@ -18,7 +19,7 @@ import { BrandLogo } from '@/components/ui/BrandLogo';
 import type { ThemeMode } from '@/lib/design-system';
 import type { DailyAlertsSummary } from '@/components/admin/TodayAlertsBar';
 
-export type AdminTab = 'dashboard' | 'network' | 'payouts' | 'campaigns' | 'settings';
+export type AdminTab = 'dashboard' | 'network' | 'payouts' | 'campaigns' | 'settings' | 'help';
 
 interface AdminTopbarProps {
   tenantName: string;
@@ -63,14 +64,17 @@ export function AdminTopbar({
     [
       'dashboard',
       'Dashboard',
+      'Painel',
       LayoutDashboard,
       dailyAlerts.dueFollowupsCount + dailyAlerts.uncontactedBuyersCount,
       'warning',
+      false,
     ],
-    ['network', `Rede (${networkCount})`, Network, 0, 'neutral'],
-    ['payouts', 'Pagamentos', Wallet, dailyAlerts.totalUrgentPayouts, 'error'],
-    ['campaigns', 'Campanhas / Lotes', Megaphone, 0, 'neutral'],
-    ['settings', 'Ajustes', Settings, 0, 'neutral'],
+    ['network', `Rede (${networkCount})`, 'Rede', Network, 0, 'neutral', false],
+    ['payouts', 'Pagamentos', 'Pix', Wallet, dailyAlerts.totalUrgentPayouts, 'error', false],
+    ['campaigns', 'Campanhas / Lotes', 'Lotes', Megaphone, 0, 'neutral', false],
+    ['settings', 'Ajustes', 'Ajustes', Settings, 0, 'neutral', false],
+    ['help', 'Ajuda & Treinamento', 'Ajuda', HelpCircle, 0, 'neutral', true],
   ] as const;
 
   return (
@@ -128,23 +132,41 @@ export function AdminTopbar({
 
       <nav
         aria-label="Navegação do painel"
-        className="mx-auto flex max-w-6xl overflow-x-auto gap-1 px-4"
+        className="mx-auto max-w-6xl grid grid-cols-6 sm:flex sm:items-center gap-0.5 sm:gap-1 px-1.5 sm:px-4"
       >
-        {tabs.map(([tabKey, label, Icon, alertCount, tone]) => (
+        {tabs.map(([tabKey, label, shortLabel, Icon, alertCount, tone, iconOnlyDesktop]) => (
           <button
             key={tabKey}
             type="button"
             onClick={() => onTabChange(tabKey)}
-            className={`inline-flex shrink-0 min-h-[44px] items-center gap-2 border-b-2 px-4 text-sm font-medium cursor-pointer ${
+            aria-label={label}
+            title={label}
+            className={`relative inline-flex flex-col sm:flex-row items-center justify-center gap-0.5 sm:gap-2 min-h-[48px] sm:min-h-[44px] border-b-2 px-1 ${
+              iconOnlyDesktop ? 'sm:px-3 sm:ml-auto' : 'sm:px-4'
+            } text-[10px] sm:text-sm font-medium cursor-pointer transition-colors ${
               activeTab === tabKey
                 ? 'border-[var(--color-primary)] text-[var(--color-primary)]'
                 : 'border-transparent text-[var(--color-text-muted)] hover:text-[var(--color-text)]'
             }`}
           >
-            <Icon className="h-4 w-4" />
-            {label}
+            <Icon className="h-4 w-4 shrink-0" />
+            <span className="sm:hidden leading-none truncate max-w-full">{shortLabel}</span>
+            {!iconOnlyDesktop && <span className="hidden sm:inline">{label}</span>}
             {alertCount > 0 && (
-              <Badge tone={tone === 'error' ? 'error' : 'warning'}>{alertCount}</Badge>
+              <>
+                <span
+                  className={`sm:hidden absolute top-1 right-1.5 min-w-[16px] h-4 rounded-full px-1 text-[9px] font-bold flex items-center justify-center ${
+                    tone === 'error'
+                      ? 'bg-[var(--color-error)] text-white'
+                      : 'bg-[var(--color-warning)] text-white'
+                  }`}
+                >
+                  {alertCount}
+                </span>
+                <span className="hidden sm:inline-flex">
+                  <Badge tone={tone === 'error' ? 'error' : 'warning'}>{alertCount}</Badge>
+                </span>
+              </>
             )}
           </button>
         ))}

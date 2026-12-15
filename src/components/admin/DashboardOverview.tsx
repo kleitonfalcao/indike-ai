@@ -88,26 +88,31 @@ export function DashboardOverview({
         }}
       />
 
-      <Card className="p-4 flex flex-wrap items-center justify-between gap-3">
-        <div className="flex flex-wrap gap-2" role="group" aria-label="Filtro de período">
+      <Card className="p-3 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+        <div
+          className="grid grid-cols-3 sm:flex gap-1.5 sm:gap-2 w-full sm:w-auto"
+          role="group"
+          aria-label="Filtro de período"
+        >
           {(
             [
-              ['all', 'Todo o Período'],
-              ['month', 'Mensal'],
-              ['year', 'Anual'],
+              ['all', 'Todo o Período', 'Geral'],
+              ['month', 'Mensal', 'Mensal'],
+              ['year', 'Anual', 'Anual'],
             ] as const
-          ).map(([mode, label]) => (
+          ).map(([mode, label, shortLabel]) => (
             <button
               key={mode}
               type="button"
               onClick={() => setPeriodMode(mode)}
-              className={`min-h-[44px] rounded-[var(--radius-md)] px-3.5 text-sm font-medium border cursor-pointer ${
+              className={`min-h-[40px] sm:min-h-[36px] rounded-[var(--radius-md)] px-2.5 sm:px-3.5 text-xs sm:text-sm font-medium border cursor-pointer ${
                 period.mode === mode
                   ? 'bg-[var(--color-primary)] text-[var(--color-text-inverse)] border-transparent'
                   : 'bg-[var(--color-surface-elevated)] text-[var(--color-text)] border-[var(--color-border)]'
               }`}
             >
-              {label}
+              <span className="sm:hidden">{shortLabel}</span>
+              <span className="hidden sm:inline">{label}</span>
             </button>
           ))}
         </div>

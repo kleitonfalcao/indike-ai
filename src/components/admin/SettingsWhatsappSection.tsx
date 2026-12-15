@@ -1,6 +1,7 @@
 'use client';
 
 import { Plus, Trash2 } from 'lucide-react';
+import { HelpTip } from '@/components/ui/HelpTip';
 import { Badge, Button, Card, InputField, SelectField } from '@/components/ui/Primitives';
 import type { ReferralThemeItem, WhatsappTemplate } from '@/types/domain';
 
@@ -51,6 +52,11 @@ export function SettingsWhatsappSection({
             <h3 className="text-base font-semibold">
               Modelos de Mensagens WhatsApp ({templates.length})
             </h3>
+            <HelpTip
+              title="Modelos de Mensagens WhatsApp"
+              description="Textos prontos que aparecem no seu botão Meu Link e no Portal dos seus indicadores para compartilhar com 1 clique. O sistema troca {NOME}, {EMPRESA}, {OPERACAO} e {LINK} automaticamente."
+              example="Desmarque a caixinha de um modelo para ocultá-lo dos indicadores sem precisar apagar."
+            />
             <Badge tone="primary">
               {activeCount} de {templates.length} ativa(s) para indicadores
             </Badge>

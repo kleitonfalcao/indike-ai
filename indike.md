@@ -13,9 +13,9 @@ src/
   app/                  → Pages (`/`, `/portal`, `/login`, `/redefinir-senha`, `/dashboard`, `/admin`, `/privacidade`, `/termos`, `/cookies`, `/faq`) & `/api/v1` REST routes
   components/auth/      → `SignupConfirmCard.tsx` (post-signup email confirmation screen with 60s resend cooldown)
   components/legal/     → `LegalPageLayout.tsx`, `FaqAccordion.tsx` (LGPD legal pages & FAQ)
-  components/ui/        → `Primitives.tsx`, `PasswordField.tsx`, `TurnstileWidget.tsx`, `BrandLogo.tsx`, `HelpGuideModal.tsx`, `Modal.tsx`, `ThemeProvider.tsx`, `ShareLinkPanel.tsx`
+  components/ui/        → `Primitives.tsx`, `PasswordField.tsx`, `TurnstileWidget.tsx`, `BrandLogo.tsx`, `HelpGuideModal.tsx`, `HelpTip.tsx`, `Modal.tsx`, `ThemeProvider.tsx`, `ShareLinkPanel.tsx`
   components/public/    → `PublicCaptureView.tsx` (`?ref=CODE`), `PublicIntentCards.tsx`, `PublicBuyerFields.tsx`, `PublicCaptureSuccess.tsx`, `PublicInfoModals.tsx`, `ReferrerPortalView.tsx`, `ReferrerProfileSection.tsx`, `HowItWorksTrigger.tsx`
-  components/admin/     → `AdminShell.tsx`, `AdminTopbar.tsx`, `AdminFooter.tsx`, `DashboardOverview.tsx`, `DashboardDrilldownModals.tsx`,
+  components/admin/     → `AdminShell.tsx`, `AdminTopbar.tsx`, `AdminFooter.tsx`, `DashboardOverview.tsx`, `DashboardDrilldownModals.tsx`, `HelpCenterView.tsx`,
                           `ProspectingQueueSection.tsx`, `NetworkView.tsx`, `NetworkToolbar.tsx`, `NetworkFocusBar.tsx`, `NetworkListTable.tsx`, `NetworkDetailsGrid.tsx`, `NetworkTreePanel.tsx`,
                           `ArchivedPeopleModal.tsx`, `PayoutsView.tsx`, `PersonModal.tsx`, `PersonMissingDataBar.tsx`, `PersonIdentityFields.tsx`,
                           `ParentOriginPicker.tsx`, `PersonFunnelSection.tsx`, `PersonAddressFields.tsx`, `PersonSalesTab.tsx`,
@@ -74,4 +74,4 @@ supabase/migrations/001_initial_schema.sql → Multi-tenant schema, indexes & RL
 ## Database Tables
 tenants · people · sales · bonus_installments
 
-## Last updated: 2026-12-12
+## Last updated: 2026-12-15

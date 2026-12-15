@@ -2,6 +2,7 @@
 
 import { useState, type ChangeEvent, type FormEvent } from 'react';
 import { Download, KeyRound, Upload } from 'lucide-react';
+import { HelpTip } from '@/components/ui/HelpTip';
 import { Button, Card } from '@/components/ui/Primitives';
 import { PasswordField } from '@/components/ui/PasswordField';
 import { createSupabaseBrowserClient } from '@/lib/supabase/browser';
@@ -118,9 +119,16 @@ export function SettingsBackupSection({
     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
       <Card className="p-5 space-y-4">
         <div>
-          <h3 className="text-base font-semibold text-[var(--color-text)]">
-            Backup &amp; Portabilidade
-          </h3>
+          <div className="flex items-center gap-1.5">
+            <h3 className="text-base font-semibold text-[var(--color-text)]">
+              Backup &amp; Portabilidade
+            </h3>
+            <HelpTip
+              title="Backup & Portabilidade"
+              description="Salva uma cópia de segurança de toda a sua carteira no seu computador. O .JSON permite restaurar tudo depois no Indike; o .CSV abre direto no Excel ou Google Planilhas."
+              example="Recomendamos baixar um backup .JSON uma vez por mês."
+            />
+          </div>
           <p className="text-xs text-[var(--color-text-muted)]">
             Exporte toda a base em .JSON, gere planilhas .CSV ou importe backups anteriores.
           </p>
@@ -155,6 +163,10 @@ export function SettingsBackupSection({
           <h3 className="text-base font-semibold text-[var(--color-text)]">
             Alterar Senha do Painel
           </h3>
+          <HelpTip
+            title="Alterar Senha do Painel"
+            description="Atualiza a senha que você usa para entrar como consultor. Não altera o PIN de 4 dígitos dos seus indicadores."
+          />
         </div>
         <form onSubmit={handleChangePassword} className="space-y-3">
           <PasswordField

@@ -2,6 +2,7 @@
 
 import { useEffect, useMemo, useState } from 'react';
 import { Download, FileText, ShieldCheck } from 'lucide-react';
+import { HelpTip } from '@/components/ui/HelpTip';
 import { Badge, Button, Card, SelectField } from '@/components/ui/Primitives';
 import { AssistedDispatchModal } from '@/components/admin/AssistedDispatchModal';
 import { BatchListRows } from '@/components/admin/BatchListRows';
@@ -161,9 +162,16 @@ export function BatchExtractorView({
       <Card className="p-5 space-y-4">
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h2 className="text-base font-semibold text-[var(--color-text)]">
-              Extrator em Lotes &amp; Campanhas de Recontato
-            </h2>
+            <div className="flex items-center gap-1.5">
+              <h2 className="text-base font-semibold text-[var(--color-text)]">
+                Extrator em Lotes &amp; Campanhas de Recontato
+              </h2>
+              <HelpTip
+                title="Extrator em Lotes & Trava Anti-Repetição"
+                description="Filtra pessoas por estágio (ex.: Geladeira), modalidade, tag ou nível e fatia a lista em lotes seguros. Ao clicar em Marcar abordado em um lote, a Trava Anti-Repetição protege essas pessoas para que não recebam nova mensagem antes do prazo escolhido."
+                example="Ex.: divida 120 contatos em lotes de 30 e exporte um lote por dia para o Flowchat ou dispare 1-a-1."
+              />
+            </div>
             <p className="text-xs text-[var(--color-text-muted)]">
               Segmente contatos da Geladeira ou da base ativa, divida em lotes seguros e exporte em .CSV, .TXT ou dispare 1-a-1 no WhatsApp.
             </p>
@@ -299,25 +307,28 @@ export function BatchExtractorView({
           </SelectField>
         </div>
 
-        <div className="flex flex-wrap items-end justify-between gap-3 border-t border-[var(--color-border)] pt-3">
-          <div className="flex flex-wrap items-center gap-2">
-            <span className="text-xs font-medium text-[var(--color-text-muted)]">
+        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-3 border-t border-[var(--color-border)] pt-3">
+          <div className="space-y-1.5">
+            <span className="block text-xs font-medium text-[var(--color-text-muted)]">
               Tamanho do lote:
             </span>
-            {BATCH_SIZES.map((size) => (
-              <button
-                key={size}
-                type="button"
-                onClick={() => setBatchSize(size)}
-                className={`min-h-[40px] rounded-[var(--radius-md)] px-3 text-xs font-medium border cursor-pointer ${
-                  batchSize === size
-                    ? 'bg-[var(--color-secondary)] text-[var(--color-text-inverse)] border-transparent'
-                    : 'bg-[var(--color-surface-elevated)] text-[var(--color-text)] border-[var(--color-border)]'
-                }`}
-              >
-                {size} contatos
-              </button>
-            ))}
+            <div className="grid grid-cols-4 sm:flex sm:flex-wrap gap-1.5 sm:gap-2">
+              {BATCH_SIZES.map((size) => (
+                <button
+                  key={size}
+                  type="button"
+                  onClick={() => setBatchSize(size)}
+                  className={`min-h-[40px] rounded-[var(--radius-md)] px-2 sm:px-3 text-xs font-medium border cursor-pointer ${
+                    batchSize === size
+                      ? 'bg-[var(--color-secondary)] text-[var(--color-text-inverse)] border-transparent'
+                      : 'bg-[var(--color-surface-elevated)] text-[var(--color-text)] border-[var(--color-border)]'
+                  }`}
+                >
+                  {size}
+                  <span className="hidden sm:inline"> contatos</span>
+                </button>
+              ))}
+            </div>
           </div>
 
           <SelectField

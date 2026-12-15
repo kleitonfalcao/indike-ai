@@ -11,6 +11,7 @@ import { AdminTopbar, type AdminTab } from '@/components/admin/AdminTopbar';
 import { BatchExtractorView } from '@/components/admin/BatchExtractorView';
 import { ConsultantOnboardingModal } from '@/components/admin/ConsultantOnboardingModal';
 import { DashboardOverview } from '@/components/admin/DashboardOverview';
+import { HelpCenterView } from '@/components/admin/HelpCenterView';
 import { NetworkView } from '@/components/admin/NetworkView';
 import { PayoutsView } from '@/components/admin/PayoutsView';
 import { PersonModal } from '@/components/admin/PersonModal';
@@ -267,6 +268,13 @@ export function AdminShell() {
 
         {activeTab === 'settings' && (
           <SettingsView tenant={tenant} onRefresh={loadAll} onToast={showToast} />
+        )}
+
+        {activeTab === 'help' && (
+          <HelpCenterView
+            onGoToTab={setActiveTab}
+            onOpenMyLink={() => setMyLinkOpen(true)}
+          />
         )}
       </main>
 

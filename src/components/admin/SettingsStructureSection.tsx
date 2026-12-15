@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
+import { HelpTip } from '@/components/ui/HelpTip';
 import { Button, Card, InputField, SelectField } from '@/components/ui/Primitives';
 import type { CustomFieldDefinition, CustomFieldType } from '@/types/domain';
 
@@ -62,7 +63,14 @@ export function SettingsStructureSection({
     <div className="space-y-4">
       <Card className="p-5 space-y-4">
         <div>
-          <h3 className="text-base font-semibold">Nomenclaturas dos Níveis / Papéis</h3>
+          <div className="flex items-center gap-1.5">
+            <h3 className="text-base font-semibold">Nomenclaturas dos Níveis / Papéis</h3>
+            <HelpTip
+              title="Nomenclaturas / Papéis"
+              description="São os títulos que você pode atribuir a cada pessoa dentro da sua árvore (ex.: Indicador, Parceiro Ouro, Embaixador). Serve apenas para organizar visualmente a sua rede."
+              example="Após adicionar ou remover um papel, clique em Salvar ajustes no topo."
+            />
+          </div>
           <p className="text-xs text-[var(--color-text-muted)]">
             Defina os títulos disponíveis ao cadastrar ou editar pessoas na sua árvore (ex.: Indicador, Parceiro, Embaixador).
           </p>
@@ -108,7 +116,14 @@ export function SettingsStructureSection({
 
       <Card className="p-5 space-y-4">
         <div>
-          <h3 className="text-base font-semibold">Construtor de Campos Extras nas Fichas</h3>
+          <div className="flex items-center gap-1.5">
+            <h3 className="text-base font-semibold">Construtor de Campos Extras nas Fichas</h3>
+            <HelpTip
+              title="Campos Extras nas Fichas"
+              description="Permite criar anotações padronizadas que passam a aparecer em todas as fichas de clientes na aba Rede (ex.: Profissão, Instagram, Renda Estimada)."
+              example="Ideal para informações extras que só a sua operação acompanha."
+            />
+          </div>
           <p className="text-xs text-[var(--color-text-muted)]">
             Crie informações adicionais que aparecem automaticamente em todas as fichas de cadastro.
           </p>

@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { AlertTriangle, ChevronDown, ChevronUp } from 'lucide-react';
+import { HelpTip } from '@/components/ui/HelpTip';
 import { Button, Card, SelectField } from '@/components/ui/Primitives';
 import type { BusinessPresetId } from '@/types/domain';
 
@@ -32,9 +33,14 @@ export function SettingsPresetCard({
   return (
     <Card className="px-4 py-3 space-y-3">
       <div className="flex flex-wrap items-center justify-between gap-2 text-xs">
-        <span className="text-[var(--color-text-muted)]">
+        <span className="inline-flex items-center gap-1.5 text-[var(--color-text-muted)]">
           Modelo inicial do sistema (avançado):{' '}
           <strong className="text-[var(--color-text)]">{currentLabel}</strong>
+          <HelpTip
+            title="Modelo / Ramo da Operação"
+            description="Uso avançado: troca todo o pacote de modalidades, temas de link e textos prontos de Consórcio para um modo Em Branco neutro (para outros ramos)."
+            example="Se você trabalha com consórcio, não precisa mexer aqui."
+          />
         </span>
         <button
           type="button"

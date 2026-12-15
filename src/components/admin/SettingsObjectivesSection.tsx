@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
+import { HelpTip } from '@/components/ui/HelpTip';
 import { Button, Card, InputField } from '@/components/ui/Primitives';
 import type { CreditObjectiveItem } from '@/types/domain';
 
@@ -63,15 +64,22 @@ export function SettingsObjectivesSection({
     <div className="space-y-4">
       <Card className="p-5 space-y-4">
         <div>
-          <h3 className="text-base font-semibold">
-            Modalidades de Consórcio &amp; Crédito (Ativar / Personalizar)
-          </h3>
+          <div className="flex items-center gap-1.5">
+            <h3 className="text-base font-semibold">
+              Modalidades de Consórcio &amp; Crédito (Ativar / Personalizar)
+            </h3>
+            <HelpTip
+              title="Modalidades de Consórcio & Crédito"
+              description="Define quais opções o cliente vê ao escolher o que deseja simular no seu link público. Você pode desmarcar modalidades que não trabalha ou criar novas."
+              example="Ex.: desmarque Náutico se você atua só com Imóveis e Veículos."
+            />
+          </div>
           <p className="text-xs text-[var(--color-text-muted)]">
             Marque com checkbox quais modalidades aparecem no seu link público, na ficha de cadastro e nos filtros de Campanha.
           </p>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex flex-col sm:flex-row gap-2">
           <div className="flex-1">
             <InputField
               label="Adicionar nova modalidade"
@@ -80,8 +88,8 @@ export function SettingsObjectivesSection({
               onChange={(e) => setNewObjective(e.target.value)}
             />
           </div>
-          <div className="self-end">
-            <Button variant="secondary" onClick={addObjective}>
+          <div className="sm:self-end">
+            <Button variant="secondary" onClick={addObjective} className="w-full sm:w-auto">
               <Plus className="h-4 w-4" /> Adicionar
             </Button>
           </div>
@@ -119,13 +127,20 @@ export function SettingsObjectivesSection({
 
       <Card className="p-5 space-y-4">
         <div>
-          <h3 className="text-base font-semibold">Etiquetas (Tags) de Segmentação</h3>
+          <div className="flex items-center gap-1.5">
+            <h3 className="text-base font-semibold">Etiquetas (Tags) de Segmentação</h3>
+            <HelpTip
+              title="Etiquetas (Tags)"
+              description="Rótulos rápidos para classificar pessoas na ficha (ex.: Investidor, Carta Alta, Indicação Quente) e depois filtrar essas pessoas de uma vez na aba Rede ou em Campanhas / Lotes."
+              example="Depois de adicionar tags aqui, clique em Salvar ajustes no topo."
+            />
+          </div>
           <p className="text-xs text-[var(--color-text-muted)]">
             Crie tags padronizadas para organizar clientes na ficha e filtrar campanhas em lotes.
           </p>
         </div>
 
-        <div className="flex gap-2">
+        <div className="flex flex-col sm:flex-row gap-2">
           <div className="flex-1">
             <InputField
               label="Nova etiqueta"
@@ -134,8 +149,8 @@ export function SettingsObjectivesSection({
               onChange={(e) => setNewTag(e.target.value)}
             />
           </div>
-          <div className="self-end">
-            <Button variant="secondary" onClick={addTag}>
+          <div className="sm:self-end">
+            <Button variant="secondary" onClick={addTag} className="w-full sm:w-auto">
               <Plus className="h-4 w-4" /> Adicionar
             </Button>
           </div>

@@ -1,5 +1,6 @@
 'use client';
 
+import { HelpTip } from '@/components/ui/HelpTip';
 import { Card, InputField, SelectField } from '@/components/ui/Primitives';
 import type { BonusRuleMode, DefaultBonusSettings } from '@/types/domain';
 
@@ -13,7 +14,14 @@ export function SettingsBonusCard({ defaultBonus, onChange }: SettingsBonusCardP
   return (
     <Card className="p-5 space-y-4">
       <div>
-        <h3 className="text-base font-semibold">Regra Geral de Bonificação (Padrão)</h3>
+        <div className="flex items-center gap-1.5">
+          <h3 className="text-base font-semibold">Regra Geral de Bonificação (Padrão)</h3>
+          <HelpTip
+            title="Regra Geral de Bonificação"
+            description="Define o modelo que já vem preenchido automaticamente quando você registra uma venda para qualquer pessoa. Você continua podendo alterar valor ou parcelas individualmente em cada venda."
+            example="Ex.: Valor Fixo de R$ 100 em 1x, ou 20% sobre a sua comissão divididos em 10 parcelas."
+          />
+        </div>
         <p className="text-xs text-[var(--color-text-muted)]">
           Pré-selecionada automaticamente em toda nova venda — você continua podendo personalizar
           uma a uma.

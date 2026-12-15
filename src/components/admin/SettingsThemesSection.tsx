@@ -2,6 +2,7 @@
 
 import { useState } from 'react';
 import { Plus, Trash2 } from 'lucide-react';
+import { HelpTip } from '@/components/ui/HelpTip';
 import { Badge, Button, Card, InputField, SelectField } from '@/components/ui/Primitives';
 import { slugifyThemeId } from '@/lib/referralThemes';
 import type { ReferralThemeItem } from '@/types/domain';
@@ -65,6 +66,11 @@ export function SettingsThemesSection({
       <div className="space-y-1">
         <div className="flex flex-wrap items-center gap-2">
           <h3 className="text-base font-semibold">Temas de Link Personalizados (?tema=...)</h3>
+          <HelpTip
+            title="Temas de Link Personalizados"
+            description="Cria variações do mesmo link de indicação com título e subtítulo sob medida para cada público (ex.: Imóveis, Veículos, Quitação). Ao abrir o link temático, o cliente já vê o assunto certo."
+            example="Desmarque os temas que não usa para deixar a tela dos indicadores mais enxuta."
+          />
           <Badge tone={enabledCount > 0 ? 'primary' : 'neutral'}>
             {enabledCount > 0
               ? `${enabledCount} de ${themes.length} ativo(s)`

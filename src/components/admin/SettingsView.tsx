@@ -11,6 +11,7 @@ import {
   Users,
 } from 'lucide-react';
 import { Badge, Button, Card, InputField } from '@/components/ui/Primitives';
+import { HelpTip } from '@/components/ui/HelpTip';
 import { SettingsBackupSection } from '@/components/admin/SettingsBackupSection';
 import { SettingsBonusCard } from '@/components/admin/SettingsBonusCard';
 import { SettingsObjectivesSection } from '@/components/admin/SettingsObjectivesSection';
@@ -42,12 +43,12 @@ interface SettingsViewProps {
 
 type SettingsSubTab = 'general' | 'structure' | 'catalog' | 'whatsapp' | 'backup';
 
-const SUB_TABS: Array<{ id: SettingsSubTab; label: string; icon: typeof Sliders }> = [
-  { id: 'general', label: 'Geral & Bônus', icon: Sliders },
-  { id: 'structure', label: 'Papéis & Campos', icon: Users },
-  { id: 'catalog', label: 'Temas & Catálogo', icon: Layers },
-  { id: 'whatsapp', label: 'Mensagens', icon: MessageSquare },
-  { id: 'backup', label: 'Backup', icon: Database },
+const SUB_TABS: Array<{ id: SettingsSubTab; label: string; shortLabel: string; icon: typeof Sliders }> = [
+  { id: 'general', label: 'Geral & Bônus', shortLabel: 'Geral', icon: Sliders },
+  { id: 'structure', label: 'Papéis & Campos', shortLabel: 'Papéis', icon: Users },
+  { id: 'catalog', label: 'Temas & Catálogo', shortLabel: 'Temas', icon: Layers },
+  { id: 'whatsapp', label: 'Mensagens', shortLabel: 'Textos', icon: MessageSquare },
+  { id: 'backup', label: 'Backup', shortLabel: 'Backup', icon: Database },
 ];
 
 const KPI_LABELS: Record<keyof VisibleKpis, string> = {
@@ -144,7 +145,7 @@ export function SettingsView({ tenant, onRefresh, onToast }: SettingsViewProps) 
 
         <nav
           aria-label="Seções de ajustes"
-          className="flex gap-1.5 overflow-x-auto pb-0.5"
+          className="grid grid-cols-5 sm:flex gap-1 sm:gap-1.5"
         >
           {SUB_TABS.map((tab) => {
             const Icon = tab.icon;
@@ -154,14 +155,15 @@ export function SettingsView({ tenant, onRefresh, onToast }: SettingsViewProps) 
                 key={tab.id}
                 type="button"
                 onClick={() => setActiveSubTab(tab.id)}
-                className={`inline-flex shrink-0 min-h-[44px] items-center gap-2 rounded-[var(--radius-md)] px-3.5 text-xs sm:text-sm font-medium border transition-colors cursor-pointer ${
+                className={`inline-flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 min-h-[48px] sm:min-h-[40px] rounded-[var(--radius-md)] px-1 sm:px-3.5 text-[10px] sm:text-sm font-medium border transition-colors cursor-pointer ${
                   isActive
                     ? 'bg-[var(--color-primary)] text-[var(--color-text-inverse)] border-transparent'
                     : 'bg-[var(--color-surface-elevated)] text-[var(--color-text)] border-[var(--color-border)]'
                 }`}
               >
-                <Icon className="h-4 w-4" />
-                {tab.label}
+                <Icon className="h-4 w-4 shrink-0" />
+                <span className="sm:hidden leading-none truncate max-w-full">{tab.shortLabel}</span>
+                <span className="hidden sm:inline">{tab.label}</span>
               </button>
             );
           })}
@@ -176,7 +178,14 @@ export function SettingsView({ tenant, onRefresh, onToast }: SettingsViewProps) 
             <div className="space-y-4">
               <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                 <Card className="p-5 space-y-4">
-                  <h3 className="text-base font-semibold">Identidade White-Label</h3>
+                  <div className="flex items-center gap-2">
+                    <h3 className="text-base font-semibold">Identidade White-Label</h3>
+                    <HelpTip
+                      title="Identidade da sua Operação"
+                      description="Define o nome do seu clube ({OPERACAO}) e da administradora que você representa ({EMPRESA}). Esses nomes preenchem automaticamente todas as mensagens prontas de WhatsApp e a tela do seu link."
+                      example='Operação "Clube Falcão" + Empresa "Ademicon".'
+                    />
+                  </div>
                   <InputField
                     label="Nome da operação / clube (variável {OPERACAO})"
                     value={name}
@@ -225,7 +234,13 @@ export function SettingsView({ tenant, onRefresh, onToast }: SettingsViewProps) 
               </div>
 
               <Card className="p-5 space-y-3">
-                <h3 className="text-base font-semibold">Visibilidade dos KPIs no Dashboard</h3>
+                <div className="flex items-center gap-2">
+                  <h3 className="text-base font-semibold">Visibilidade dos KPIs no Dashboard</h3>
+                  <HelpTip
+                    title="Cards do Dashboard"
+                    description="Escolha quais dos 6 indicadores financeiros e de rede aparecem na sua tela inicial. Desmarque o que não quiser mostrar quando estiver apresentando o painel para alguém."
+                  />
+                </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2.5">
                   {(Object.keys(KPI_LABELS) as Array<keyof VisibleKpis>).map((key) => (
                     <label key={key} className="flex items-center gap-2.5 text-sm cursor-pointer">
