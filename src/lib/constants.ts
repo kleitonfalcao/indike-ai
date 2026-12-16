@@ -9,6 +9,12 @@ import type {
 
 export const SUPPORT_EMAIL = 'kleitonbfalcao@gmail.com';
 export const SUPPORT_MAILTO = `mailto:${SUPPORT_EMAIL}?subject=${encodeURIComponent('Suporte Indike')}`;
+export const FLOWCHAT_BASE_URL = 'https://www.useflowchat.com.br/';
+
+/** Returns the FlowChat landing URL tagged with UTM source/medium for Indike cross-sell tracking. */
+export function buildFlowchatUrl(medium: 'campanhas' | 'ajuda'): string {
+  return `${FLOWCHAT_BASE_URL}?utm_source=indike&utm_medium=${medium}`;
+}
 
 export const DEFAULT_CREDIT_OBJECTIVES: CreditObjectiveItem[] = [
   {

@@ -17,7 +17,7 @@ import {
   Wallet,
 } from 'lucide-react';
 import { Badge, Button, Card } from '@/components/ui/Primitives';
-import { SUPPORT_MAILTO } from '@/lib/constants';
+import { buildFlowchatUrl, SUPPORT_MAILTO } from '@/lib/constants';
 import type { AdminTab } from '@/components/admin/AdminTopbar';
 
 interface HelpCenterViewProps {
@@ -229,6 +229,31 @@ export function HelpCenterView({ onGoToTab, onOpenMyLink }: HelpCenterViewProps)
               </div>
             );
           })}
+        </div>
+      </Card>
+
+      <Card className="p-5">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div className="space-y-1.5 max-w-2xl">
+            <Badge tone="primary">Integração recomendada · Campanhas / Lotes</Badge>
+            <h3 className="text-sm sm:text-base font-semibold text-[var(--color-text)]">
+              Turbine seu WhatsApp Web com o FlowChat
+            </h3>
+            <p className="text-xs leading-relaxed text-[var(--color-text-muted)]">
+              Os lotes extraídos em <strong>Campanhas / Lotes</strong> já saem formatados para colar
+              direto no <strong>FlowChat</strong> — um CRM para WhatsApp Web com funil Kanban,
+              respostas rápidas, automação 24h e disparo seguro em lotes com intervalo anti-bloqueio.
+            </p>
+          </div>
+          <a
+            href={buildFlowchatUrl('ajuda')}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex min-h-[44px] shrink-0 items-center justify-center gap-1.5 rounded-[var(--radius-md)] border border-[var(--color-border)] bg-[var(--color-surface-elevated)] px-4 text-xs sm:text-sm font-semibold text-[var(--color-primary)] hover:bg-[var(--color-primary-soft)]"
+          >
+            Conhecer o FlowChat (Teste Grátis)
+            <ExternalLink className="h-3.5 w-3.5" />
+          </a>
         </div>
       </Card>
     </div>

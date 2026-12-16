@@ -1,7 +1,7 @@
 'use client';
 
 import { useEffect, useMemo, useState } from 'react';
-import { Download, FileText, ShieldCheck } from 'lucide-react';
+import { Download, ExternalLink, FileText, ShieldCheck } from 'lucide-react';
 import { HelpTip } from '@/components/ui/HelpTip';
 import { Badge, Button, Card, SelectField } from '@/components/ui/Primitives';
 import { AssistedDispatchModal } from '@/components/admin/AssistedDispatchModal';
@@ -15,6 +15,7 @@ import {
   type CampaignFilters,
 } from '@/lib/batchExtractor';
 import {
+  buildFlowchatUrl,
   FUNNEL_STAGE_LABELS,
   resolveActiveObjectives,
   SUGGESTED_TAGS,
@@ -331,18 +332,31 @@ export function BatchExtractorView({
             </div>
           </div>
 
-          <SelectField
-            label="Formato do .TXT / Copiar"
-            value={txtFormat}
-            onChange={(e) =>
-              setTxtFormat(e.target.value as 'flowchat_phone_name' | 'phones_only')
-            }
-          >
-            <option value="flowchat_phone_name">
-              Flowchat (+55 DD 99999-0101, Nome)
-            </option>
-            <option value="phones_only">Somente números (+55DDD9...)</option>
-          </SelectField>
+          <div className="space-y-1.5 sm:w-[320px]">
+            <SelectField
+              label="Formato do .TXT / Copiar"
+              value={txtFormat}
+              onChange={(e) =>
+                setTxtFormat(e.target.value as 'flowchat_phone_name' | 'phones_only')
+              }
+            >
+              <option value="flowchat_phone_name">
+                Flowchat (+55 DD 99999-0101, Nome)
+              </option>
+              <option value="phones_only">Somente números (+55DDD9...)</option>
+            </SelectField>
+            <p className="text-[11px] leading-snug text-[var(--color-text-muted)]">
+              CRM p/ WhatsApp Web em lotes ·{' '}
+              <a
+                href={buildFlowchatUrl('campanhas')}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center gap-0.5 font-medium text-[var(--color-primary)] hover:underline"
+              >
+                Conhecer FlowChat <ExternalLink className="h-3 w-3" />
+              </a>
+            </p>
+          </div>
         </div>
       </Card>
 
